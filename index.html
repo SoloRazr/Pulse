@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-<meta name="theme-color" content="#f7f4f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pulse">
@@ -17,21 +17,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-    /* Surfaces (Light Mode - Warm Clay Paper) */
-  --bg: #f7f4f0; --surface: #fffdfa; --surface-2: #efeae4;
-  --text: #211d1a; --muted: #5c534c; --subtle: #6e645c; --line: rgba(33, 29, 26, 0.09);
-  --shadow-card: 0 6px 24px -4px rgba(33, 29, 26, 0.06), 0 2px 6px -1px rgba(33, 29, 26, 0.03);
-  --shadow-sm: 0 2px 8px -2px rgba(33, 29, 26, 0.08), 0 1px 3px rgba(33, 29, 26, 0.04);
-  --shadow-sheet: 0 -10px 36px -6px rgba(33, 29, 26, 0.16);
+  /* Surfaces (Light Mode - Warm Editorial Paper) */
+  --bg: #f7f8fa; --surface: #ffffff; --surface-2: #eff2f6;
+  --text: #0f172a; --muted: #475569; --subtle: #64748b; --line: rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 6px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+  --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-sheet: 0 -10px 36px -6px rgba(15, 23, 42, 0.16);
 
-  /* Brand & Interactive (Dusty Terracotta) */
-  --accent: #9a4d36; --accent-hover: #82402c; --accent-ink: #fffaf6; --accent-soft: rgba(154, 77, 54, 0.10);
+  /* Brand & Interactive (Signal Indigo) */
+  --accent: #2563eb; --accent-hover: #1d4ed8; --accent-ink: #ffffff; --accent-soft: rgba(37, 99, 235, 0.10);
 
   /* Semantic Trust, Circle & Alert Tokens */
-  --success: #3f7a4a; --success-soft: rgba(63, 122, 74, 0.13);
-  --circle: #5e5fb8; --circle-soft: rgba(94, 95, 184, 0.10);
-  --danger: #b3264f; --danger-ink: #ffffff;
-  --scrim: rgba(33, 29, 26, 0.45);
+  --success: #059669; --success-soft: rgba(16, 185, 129, 0.12);
+  --circle: #4f46e5; --circle-soft: rgba(79, 70, 229, 0.10);
+  --danger: #e11d48; --danger-soft: rgba(225, 29, 72, 0.10);
+  --scrim: rgba(15, 23, 42, 0.45);
 
   --hair: 1px; --r-lg: 16px; --r-md: 12px; --r-sm: 9px;
   --font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -39,20 +39,20 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-        /* Surfaces (Dark Mode - Warm Charcoal) */
-    --bg: #151312; --surface: #1d1a19; --surface-2: #272322;
-    --text: #efe9e3; --muted: #aaa097; --subtle: #958b82; --line: rgba(239, 233, 227, 0.08);
+    /* Surfaces (Dark Mode - OLED Obsidian) */
+    --bg: #0b0e14; --surface: #131822; --surface-2: #1b2230;
+    --text: #f1f5f9; --muted: #94a3b8; --subtle: #64748b; --line: rgba(241, 245, 249, 0.08);
     --shadow-card: 0 10px 30px -6px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
     --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.45);
     --shadow-sheet: 0 -12px 40px -4px rgba(0, 0, 0, 0.72);
 
     /* Brand & Interactive */
-    --accent: #d9a08c; --accent-hover: #e6b9a8; --accent-ink: #2a0f06; --accent-soft: rgba(217, 160, 140, 0.14);
+    --accent: #60a5fa; --accent-hover: #93c5fd; --accent-ink: #071326; --accent-soft: rgba(96, 165, 250, 0.14);
 
     /* Semantic Trust, Circle & Alert Tokens */
-    --success: #8fd19e; --success-soft: rgba(143, 209, 158, 0.14);
-    --circle: #b3b6ee; --circle-soft: rgba(179, 182, 238, 0.14);
-    --danger: #f58ba3; --danger-ink: #2b0a14;
+    --success: #34d399; --success-soft: rgba(52, 211, 153, 0.14);
+    --circle: #a5b4fc; --circle-soft: rgba(165, 180, 252, 0.14);
+    --danger: #fb7185; --danger-soft: rgba(251, 113, 133, 0.14);
     --scrim: rgba(0, 0, 0, 0.65);
   }
 }
@@ -74,11 +74,13 @@ button { cursor: pointer; background: none; border: 0; }
 .icon-btn svg,
 .icon-tool-btn svg,
 .btn-secondary svg,
+.btn-primary svg,
 .action-btn svg,
 .tab svg,
 .chip svg,
 .act-icon svg,
-.token-badge svg {
+.token-badge svg,
+.tab-stat-ico svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -159,10 +161,10 @@ main {
 .btn-primary { background: var(--accent); color: var(--accent-ink); padding: 0 20px; border-radius: 999px; }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary svg, .btn-secondary svg { width: 15px; height: 15px; stroke-width: 2.1; }
 .btn-secondary { background: var(--surface-2); padding: 0 14px; border-radius: var(--r-sm); font-weight: 600; white-space: nowrap; }
 .btn-secondary:hover { filter: brightness(0.96); }
 @media (prefers-color-scheme: dark) { .btn-secondary:hover { filter: brightness(1.12); } }
-.btn-secondary svg { width: 15px; height: 15px; stroke-width: 2; }
 .btn-danger { color: var(--danger); }
 .btn-primary:active, .btn-secondary:active, .action-btn:active, .seg button:active, .icon-tool-btn:active { transform: scale(.97); }
 .btn-sm { min-height: 36px; padding: 0 14px; }
@@ -197,12 +199,12 @@ main {
 .composer-preview-wrap img { width: 100%; max-height: 300px; object-fit: cover; display: block; }
 .remove-media-btn {
   position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%;
-  background: rgba(28, 24, 21, 0.76); color: #ffffff;
+  background: rgba(15, 23, 42, 0.76); color: #ffffff;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   font-size: 1.25rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
   transition: transform .1s, background-color .15s;
 }
-.remove-media-btn:hover { background: rgba(28, 24, 21, 0.92); }
+.remove-media-btn:hover { background: rgba(15, 23, 42, 0.92); }
 .remove-media-btn:active { transform: scale(.93); }
 .alt-input-row { display: flex; align-items: center; gap: 8px; }
 .alt-tag-label { font-family: var(--font-display); font-size: .72rem; font-weight: 700; color: var(--muted); background: var(--surface); padding: 4px 8px; border-radius: 6px; box-shadow: var(--shadow-sm); flex-shrink: 0; }
@@ -233,13 +235,13 @@ main {
 .post-media img { width: 100%; max-height: 460px; object-fit: cover; display: block; cursor: zoom-in; }
 .alt-badge {
   position: absolute; bottom: 10px; left: 10px; min-height: 26px; padding: 0 9px; border-radius: 999px;
-  background: rgba(28, 24, 21, 0.78); color: #ffffff;
+  background: rgba(15, 23, 42, 0.78); color: #ffffff;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   font-family: var(--font-display); font-size: .7rem; font-weight: 700; letter-spacing: .04em;
   display: inline-flex; align-items: center; justify-content: center;
   transition: background-color .15s, transform .1s;
 }
-.alt-badge:hover { background: rgba(28, 24, 21, 0.94); }
+.alt-badge:hover { background: rgba(15, 23, 42, 0.94); }
 .alt-badge:active { transform: scale(.95); }
 
 .post-actions { display: flex; justify-content: flex-start; gap: 2px; flex-wrap: wrap; border-top: var(--hair) solid var(--line); padding-top: 4px; margin: 0 -8px -8px; }
@@ -253,7 +255,7 @@ main {
 .reply-body { overflow-wrap: anywhere; white-space: pre-wrap; }
 .reply-composer { display: flex; gap: 8px; }
 .reply-composer input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; background: var(--surface-2); border: 0; border-radius: var(--r-sm); outline: 0; font-size: 1rem; }
-.reply-composer input:focus, .form-group input:focus, .form-group textarea:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+.reply-composer input:focus, .form-group input:focus, .form-group textarea:focus, .form-group select:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 
 .btn-secondary.active { background: var(--accent-soft); color: var(--accent); }
 .btn-secondary.circle-active { background: var(--circle-soft); color: var(--circle); }
@@ -295,11 +297,11 @@ main {
 
 .nudge { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); box-shadow: var(--shadow-card), inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); font-size: .9rem; }
 
-/* Tab bar */
+/* Tab bar (5 tabs) */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border-top: var(--hair) solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.tabbar-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
-.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; color: var(--muted); font-family: var(--font-display); font-size: .7rem; font-weight: 600; transition: color .15s; }
-.tab svg { width: 23px; height: 23px; stroke-width: 1.85; transition: transform .12s, stroke-width .12s; }
+.tabbar-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; color: var(--muted); font-family: var(--font-display); font-size: .68rem; font-weight: 600; transition: color .15s; }
+.tab svg { width: 22px; height: 22px; stroke-width: 1.85; transition: transform .12s, stroke-width .12s; }
 .tab:active svg { transform: scale(.9); }
 .tab.active { color: var(--accent); }
 .tab.active svg {
@@ -329,6 +331,7 @@ main {
 .reply-card .reply-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; justify-content: flex-start; font-size: .75rem; }
 .reply-card .reply-body { font-size: .95rem; line-height: 1.5; }
 .avatar.sm { width: 36px; height: 36px; font-size: .9rem; }
+.avatar.xs { width: 28px; height: 28px; font-size: .75rem; }
 .reply-box { gap: 8px; padding-bottom: 12px; }
 .reply-box textarea { width: 100%; min-height: 56px; max-height: 200px; background: transparent; border: 0; outline: 0; font-size: 1rem; line-height: 1.5; resize: none; }
 .reply-box-bar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; border-top: var(--hair) solid var(--line); padding-top: 10px; }
@@ -359,6 +362,86 @@ main {
 .load-more { align-self: center; margin: 4px 0 8px; min-width: 180px; }
 .list-note { text-align: center; color: var(--muted); font-size: .8rem; padding: 4px; }
 
+/* Isolated Getaway Tabs */
+#tabsView, #tabDetailView { display: flex; flex-direction: column; gap: 14px; }
+.tabs-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tabs-head-text h1 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
+.tabs-head-text p { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+.tab-card { cursor: pointer; gap: 10px; transition: transform .1s, box-shadow .15s; }
+.tab-card:hover { box-shadow: var(--shadow-card), inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tab-card:active { transform: scale(.99); }
+.tab-card.archived { opacity: .72; }
+.tab-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.tab-card-title { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; line-height: 1.3; overflow-wrap: anywhere; }
+.tab-card-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.bal-pill { font-family: var(--font-display); font-weight: 700; font-size: .76rem; padding: 5px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.bal-pill.pos { background: var(--success-soft); color: var(--success); }
+.bal-pill.neg { background: var(--danger-soft); color: var(--danger); }
+.bal-pill.even { background: var(--surface-2); color: var(--muted); }
+.tab-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 8px; border-top: var(--hair) solid var(--line); }
+.avatar-stack { display: flex; align-items: center; }
+.avatar-stack .avatar { width: 28px; height: 28px; font-size: .74rem; border: 2px solid var(--surface); margin-left: -7px; }
+.avatar-stack .avatar:first-child { margin-left: 0; }
+.avatar-stack-more { font-family: var(--font-display); font-size: .74rem; font-weight: 700; color: var(--muted); margin-left: 6px; }
+.tab-spend-total { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab-spend-total b { color: var(--text); font-family: var(--font-display); }
+
+.tab-hero { gap: 12px; }
+.tab-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.tab-hero-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.tab-hero-meta { font-size: .82rem; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.curr-badge { font-family: var(--font-display); font-weight: 700; font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tab-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; border-top: var(--hair) solid var(--line); }
+.tab-metric { background: var(--surface-2); border-radius: var(--r-md); padding: 10px; min-width: 0; }
+.tab-metric-lbl { font-size: .72rem; color: var(--muted); }
+.tab-metric-val { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tab-metric-val.pos { color: var(--success); }
+.tab-metric-val.neg { color: var(--danger); }
+.tab-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tab-toolbar .seg { flex: 1; min-width: 230px; }
+.tab-toolbar .seg button { flex: 1; }
+
+.exp-card { gap: 8px; }
+.exp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.exp-main { min-width: 0; flex: 1; }
+.exp-title { font-family: var(--font-display); font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+.exp-sub { font-size: .82rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.exp-amt { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.exp-share-tag { font-size: .74rem; font-weight: 600; color: var(--muted); display: block; }
+.exp-share-tag.pos { color: var(--success); }
+.exp-share-tag.neg { color: var(--danger); }
+.exp-splits-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.split-pill { font-size: .75rem; background: var(--surface-2); color: var(--muted); padding: 3px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.exp-receipt { display: flex; align-items: center; gap: 10px; background: var(--surface-2); padding: 8px 10px; border-radius: var(--r-md); }
+.exp-receipt img { width: 48px; height: 48px; border-radius: var(--r-sm); object-fit: cover; cursor: zoom-in; flex-shrink: 0; background: var(--bg); }
+.exp-receipt-info { min-width: 0; flex: 1; font-size: .82rem; color: var(--muted); }
+.exp-receipt-info b { color: var(--text); font-family: var(--font-display); display: block; font-size: .84rem; }
+
+.settle-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; }
+.settle-flow { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.settle-text { min-width: 0; font-size: .92rem; overflow-wrap: anywhere; }
+.settle-text b { font-family: var(--font-display); }
+.settle-amt { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--accent); font-variant-numeric: tabular-nums; margin-top: 1px; }
+
+.bal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: var(--hair) solid var(--line); }
+.bal-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.bal-row:first-child { padding-top: 0; }
+.bal-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bal-user-name { font-family: var(--font-display); font-weight: 700; font-size: .92rem; overflow-wrap: anywhere; }
+.bal-user-sub { font-size: .76rem; color: var(--muted); }
+.bal-val { font-family: var(--font-display); font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bal-val.pos { color: var(--success); }
+.bal-val.neg { color: var(--danger); }
+
+.member-picker { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; background: var(--surface-2); padding: 8px; border-radius: var(--r-md); }
+.pick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface); cursor: pointer; }
+.pick-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+.pick-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.split-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
+.split-row input[type="number"] { width: 104px; min-height: 38px; padding: 0 10px; text-align: right; background: var(--surface); border: 0; border-radius: var(--r-sm); font-variant-numeric: tabular-nums; }
+.split-summary { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: var(--muted); padding: 6px 2px 0; font-variant-numeric: tabular-nums; }
+.split-summary.warn { color: var(--danger); font-weight: 700; }
+
 /* People modal */
 #peopleModalTabs { display: flex; margin-bottom: 14px; }
 #peopleModalTabs button { flex: 1; }
@@ -374,7 +457,7 @@ main {
   position: fixed; z-index: 90; left: 0; right: 0; margin: 0 auto; width: max-content;
   top: calc(env(safe-area-inset-top, 0px) + 68px);
   background: var(--accent); color: var(--accent-ink); border-radius: 999px;
-  box-shadow: 0 8px 24px -4px color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.4);
   min-height: 36px; padding: 0 18px; font-family: var(--font-display); font-weight: 700; font-size: .85rem;
   animation: rise .2s ease-out;
 }
@@ -385,8 +468,8 @@ main {
 .char-count.warn { color: var(--danger); font-weight: 700; }
 .action-btn.push { margin-left: auto; }
 .action-btn.icon-only { padding: 0 11px; }
-.action-btn[data-action="delete"]:hover { color: var(--danger); background: transparent; }
-.btn-danger-fill { background: var(--danger); color: var(--danger-ink); }
+.action-btn[data-action="delete"]:hover, .action-btn[data-action="delete-expense"]:hover { color: var(--danger); background: transparent; }
+.btn-danger-fill { background: var(--danger); color: #ffffff; }
 .btn-danger-fill:hover { background: var(--danger); filter: brightness(1.08); }
 .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
 
@@ -402,20 +485,21 @@ main {
 .modal form { display: flex; flex-direction: column; gap: 14px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; }
 .form-group label { font-size: .85rem; font-weight: 700; color: var(--muted); }
-.form-group input, .form-group textarea { background: var(--surface-2); border: 0; border-radius: var(--r-sm); min-height: 44px; padding: 10px 12px; font-size: 1rem; outline: 0; resize: none; transition: box-shadow .15s; }
+.form-group input, .form-group textarea, .form-group select { background: var(--surface-2); border: 0; border-radius: var(--r-sm); min-height: 44px; padding: 10px 12px; font-size: 1rem; outline: 0; resize: none; transition: box-shadow .15s; }
 .form-group input[readonly] { color: var(--muted); }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .history-item { padding: 10px 0; border-bottom: var(--hair) solid var(--line); font-size: .95rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .history-item:last-child { border-bottom: 0; }
 .history-time { font-size: .75rem; color: var(--muted); margin-bottom: 2px; }
 .alt-modal-text { font-size: 1rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Full-screen image lightbox */
-.lightbox-overlay { position: fixed; inset: 0; z-index: 1100; background: rgba(12, 10, 9, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
+.lightbox-overlay { position: fixed; inset: 0; z-index: 1100; background: rgba(7, 10, 16, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
 .lightbox-overlay.open { display: flex; }
 .lightbox-close { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #ffffff; font-size: 1.5rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; transition: background-color .15s; }
 .lightbox-close:hover { background: rgba(255, 255, 255, 0.24); }
 .lightbox-img { max-width: 100%; max-height: 76dvh; border-radius: var(--r-md); object-fit: contain; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65); }
-.lightbox-caption { max-width: 640px; color: #ece6e0; font-size: .92rem; line-height: 1.45; text-align: center; background: rgba(255, 255, 255, 0.08); padding: 10px 14px; border-radius: var(--r-md); overflow-wrap: anywhere; }
+.lightbox-caption { max-width: 640px; color: #e2e8f0; font-size: .92rem; line-height: 1.45; text-align: center; background: rgba(255, 255, 255, 0.08); padding: 10px 14px; border-radius: var(--r-md); overflow-wrap: anywhere; }
 
 @media (min-width: 600px) {
   .modal-overlay { align-items: center; padding: 20px; }
@@ -476,7 +560,7 @@ main {
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <button class="icon-btn" id="headerBackBtn" title="Back to Home" aria-label="Back to home" hidden>
+        <button class="icon-btn" id="headerBackBtn" title="Back" aria-label="Back" hidden>
           <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </button>
         <button class="logo" id="logoBtn" aria-label="Pulse home"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Pulse</button>
@@ -563,6 +647,20 @@ main {
       <h2 class="section-title">Activity</h2>
       <div id="activityList"></div>
     </section>
+    <section id="tabsView" hidden>
+      <div class="tabs-head">
+        <div class="tabs-head-text">
+          <h1>Getaway Tabs</h1>
+          <p>Isolated trip &amp; group bill splitting — free edits, receipt photos, zero feed clutter.</p>
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="newTabBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span>New Tab</span>
+        </button>
+      </div>
+      <div id="tabsList"></div>
+    </section>
+    <section id="tabDetailView" hidden></section>
     <section id="threadView" hidden></section>
     <div class="tagbar" id="tagBar" hidden>
       <span>Showing posts tagged <b id="tagLabel"></b></span>
@@ -580,6 +678,13 @@ main {
       <button class="tab" data-tab="search" aria-label="Search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Search</span>
+      </button>
+      <button class="tab" data-tab="tabs" aria-label="Getaway Tabs">
+        <span class="tab-ico">
+          <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+          <i class="tab-dot" id="tabsDot" hidden></i>
+        </span>
+        <span>Tabs</span>
       </button>
       <button class="tab" data-tab="activity" aria-label="Activity">
         <span class="tab-ico">
@@ -645,6 +750,128 @@ main {
   </div>
 </div>
 
+<!-- Create / Edit Getaway Tab Modal -->
+<div class="modal-overlay" id="tabModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tabModalTitle">
+    <div class="modal-header"><h3 id="tabModalTitle">New Getaway Tab</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
+    <form id="tabForm">
+      <div class="form-group">
+        <label for="tabTitleInput">Trip or Group Name</label>
+        <input type="text" id="tabTitleInput" maxlength="80" placeholder="e.g. Batangas Team Weekend" required>
+      </div>
+      <div class="form-group" id="tabCurrencyGroup">
+        <label for="tabCurrencySelect">Currency (locked for this tab)</label>
+        <select id="tabCurrencySelect">
+          <option value="PHP">PHP (₱) — Philippine Peso</option>
+          <option value="USD">USD ($) — US Dollar</option>
+          <option value="JPY">JPY (¥) — Japanese Yen</option>
+          <option value="SGD">SGD (S$) — Singapore Dollar</option>
+          <option value="EUR">EUR (€) — Euro</option>
+          <option value="KRW">KRW (₩) — South Korean Won</option>
+          <option value="THB">THB (฿) — Thai Baht</option>
+          <option value="TWD">TWD (NT$) — Taiwan Dollar</option>
+          <option value="AUD">AUD (A$) — Australian Dollar</option>
+          <option value="GBP">GBP (£) — British Pound</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <label>Members</label>
+          <button type="button" class="btn-secondary btn-sm" id="addCircleToTabBtn">+ Close Circle</button>
+        </div>
+        <div class="member-picker" id="tabMemberPicker"></div>
+      </div>
+      <div class="auth-error" id="tabFormError" role="alert" hidden></div>
+      <button type="submit" class="btn-primary" id="tabFormSaveBtn">Create Tab</button>
+      <button type="button" class="btn-secondary" id="tabArchiveBtn" hidden>Archive Tab</button>
+      <button type="button" class="btn-secondary btn-danger" id="tabDeleteBtn" hidden>Delete Tab</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add / Edit Expense Modal -->
+<div class="modal-overlay" id="expenseModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal-header"><h3 id="expenseModalTitle">Add Expense</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
+    <form id="expenseForm">
+      <div class="form-group">
+        <label for="expTitleInput">Description</label>
+        <input type="text" id="expTitleInput" maxlength="140" placeholder="e.g. Seafood dinner, Van rental, Airbnb" required>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="expAmountInput" id="expAmountLabel">Amount</label>
+          <input type="number" id="expAmountInput" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required>
+        </div>
+        <div class="form-group">
+          <label for="expPaidBySelect">Paid by</label>
+          <select id="expPaidBySelect"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Split method</label>
+        <div class="seg" id="expSplitSeg">
+          <button type="button" class="active" data-split="equal">Equal</button>
+          <button type="button" data-split="exact">Exact</button>
+          <button type="button" data-split="shares">Shares</button>
+        </div>
+        <div id="expSplitList" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;"></div>
+        <div class="split-summary" id="expSplitSummary"></div>
+      </div>
+      <div class="form-group">
+        <label>Receipt photo (optional, compressed to 1024px)</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn-secondary" id="expReceiptBtn">
+            <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span id="expReceiptBtnLbl">Attach Receipt</span>
+          </button>
+        </div>
+        <div class="composer-media" id="expReceiptWrap" hidden>
+          <div class="composer-preview-wrap">
+            <img id="expReceiptPreviewImg" src="" alt="Receipt preview">
+            <button type="button" class="remove-media-btn" id="removeExpReceiptBtn" aria-label="Remove receipt">&times;</button>
+          </div>
+          <div class="alt-input-row">
+            <span class="alt-tag-label">NOTE</span>
+            <input type="text" id="expReceiptAltInput" maxlength="300" placeholder="Receipt note or merchant details…">
+          </div>
+        </div>
+      </div>
+      <div class="auth-error" id="expenseFormError" role="alert" hidden></div>
+      <button type="submit" class="btn-primary" id="expenseSaveBtn">Save Expense</button>
+    </form>
+  </div>
+</div>
+
+<!-- Record Settlement Modal -->
+<div class="modal-overlay" id="settleModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settleModalTitle">
+    <div class="modal-header"><h3 id="settleModalTitle">Record Settlement</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
+    <form id="settleForm">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="settleFromSelect">From (payer)</label>
+          <select id="settleFromSelect"></select>
+        </div>
+        <div class="form-group">
+          <label for="settleToSelect">To (recipient)</label>
+          <select id="settleToSelect"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="settleAmountInput" id="settleAmountLabel">Amount</label>
+        <input type="number" id="settleAmountInput" step="0.01" min="0.01" inputmode="decimal" required>
+      </div>
+      <div class="form-group">
+        <label for="settleNoteInput">Reference / note (optional)</label>
+        <input type="text" id="settleNoteInput" maxlength="120" placeholder="e.g. GCash ref #4821, Maya transfer, Cash">
+      </div>
+      <div class="auth-error" id="settleFormError" role="alert" hidden></div>
+      <button type="submit" class="btn-primary" id="settleSaveBtn">Confirm Settlement</button>
+    </form>
+  </div>
+</div>
+
 <div class="modal-overlay" id="confirmModal">
   <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
     <div class="modal-header"><h3 id="confirmTitle"></h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
@@ -664,6 +891,7 @@ main {
 
 <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" style="display:none;">
 <input type="file" id="postImageInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+<input type="file" id="expReceiptInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
 
 <script src="config.js"></script>
 <script>
@@ -685,6 +913,24 @@ const ICON_DELETE = '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v
 const ICON_USERS = '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
 const ICON_AT = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>';
+const ICON_ARROW = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
+const CURRENCY_SYMBOLS = {
+  PHP: '₱', USD: '$', JPY: '¥', SGD: 'S$', EUR: '€',
+  KRW: '₩', THB: '฿', TWD: 'NT$', AUD: 'A$', GBP: '£'
+};
+const ZERO_DEC_CURRENCIES = { JPY: 1, KRW: 1 };
+function fmtMoney(amount, currency) {
+  const cur = String(currency || 'PHP').toUpperCase();
+  const sym = CURRENCY_SYMBOLS[cur] || (cur + ' ');
+  const val = Math.round((Number(amount) || 0) * 100) / 100;
+  const zeroDec = !!ZERO_DEC_CURRENCIES[cur] && Math.abs(val - Math.round(val)) < 0.005;
+  const numStr = val.toLocaleString(undefined, {
+    minimumFractionDigits: zeroDec ? 0 : 2,
+    maximumFractionDigits: zeroDec ? 0 : 2
+  });
+  return sym + numStr;
+}
 
 /* ---------- device token ---------- */
 function readToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
@@ -693,11 +939,14 @@ function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
 
 /* ---------- state ---------- */
 let token = readToken();
-let me = null, users = {}, posts = [], directory = [], dirMap = {};
+let me = null, users = {}, posts = [], tabs = [], directory = [], dirMap = {};
 let activeTag = null, newCount = 0, confirmResolve = null, draftRestored = false, draftTimer = null, needsReload = false;
 let currentFeed = 'chronological', viewingProfileHandle = null;
 let activeReplyPostId = null, editingPostId = null, loaded = false, snapshot = '';
-let tab = 'home', threadPostId = null, searchQuery = '', searchMode = 'members', searchIds = [], searchDone = '', searchSeq = 0, searchTimer = null;
+let tab = 'home', threadPostId = null, activeTabId = null, tabSubView = 'expenses';
+let editingTabId = null, editingExpenseId = null, expSplitType = 'equal', expSplitValues = {};
+let expReceiptMedia = null, expExistingReceiptId = '', expRemoveReceipt = false, compressingReceipt = false;
+let searchQuery = '', searchMode = 'members', searchIds = [], searchDone = '', searchSeq = 0, searchTimer = null;
 let activity = { items: [], unread: 0, seen: '' }, activitySeenPrev = '', extraPosts = {}, threadFocus = false, threadError = '';
 let hasMore = false, loadingMore = false, profileMore = {};
 let peopleModalHandle = null, peopleModalTab = 'followers', circleModalSnapshot = [];
@@ -727,6 +976,7 @@ const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'"]/g, c => ESC[c]);
 const toTime = (ts) => { const t = new Date(ts).getTime(); return isNaN(t) ? 0 : t; };
 const findPost = (id) => posts.find(p => String(p.id) === String(id)) || extraPosts[String(id)];
+const findTab = (id) => tabs.find(t => String(t.id) === String(id));
 const userOf = (h) => users[h] || { handle: h, name: String(h).replace('@', ''), bio: '', avatar: '', reputation: '' };
 const initial = (u) => (String(u.name || u.handle || 'U').trim().charAt(0) || 'U').toUpperCase();
 const safeImg = (s) => /^data:image\//.test(s || '') ? s : '';
@@ -804,11 +1054,12 @@ function applyData(res, fromCache) {
   users = Object.assign({}, fromCache ? {} : users, res.users || {}); users[me.handle] = me;
   if (fromCache) { posts = res.posts || []; hasMore = !!res.hasMore; }
   else mergeFirstPage(res.posts || [], !!res.hasMore);
+  tabs = res.tabs || [];
   directory = res.directory || [];
   activity = res.activity || { items: [], unread: 0, seen: '' };
   dirMap = {};
   directory.forEach(d => { dirMap[String(d[0]).toLowerCase()] = d[0]; });
-  snapshot = JSON.stringify(res.posts);
+  snapshot = JSON.stringify({ posts: res.posts, tabs: res.tabs });
   loaded = true;
   if (!fromCache) { showPill(0); saveCache(); }
 }
@@ -837,9 +1088,9 @@ async function boot() {
 
 function signOut(msg) {
   clearToken(); clearCache(); clearDraft(); clearComposerMedia();
-  token = ''; me = null; users = {}; posts = []; directory = []; dirMap = {}; loaded = false;
+  token = ''; me = null; users = {}; posts = []; tabs = []; directory = []; dirMap = {}; loaded = false;
   activeTag = null; draftRestored = false; showPill(0);
-  tab = 'home'; threadPostId = null; extraPosts = {}; hasMore = false; profileMore = {}; searchQuery = ''; searchIds = []; activity = { items: [], unread: 0, seen: '' };
+  tab = 'home'; threadPostId = null; activeTabId = null; extraPosts = {}; hasMore = false; profileMore = {}; searchQuery = ''; searchIds = []; activity = { items: [], unread: 0, seen: '' };
   peopleModalHandle = null; circleModalSnapshot = [];
   $('postContent').value = ''; updateComposerMeta();
   viewingProfileHandle = null; activeReplyPostId = null;
@@ -931,6 +1182,13 @@ function mergePost(post) {
   const i = posts.findIndex(p => String(p.id) === String(post.id));
   if (i > -1) posts[i] = post;
   else if (extraPosts[String(post.id)]) extraPosts[String(post.id)] = post;
+}
+function mergeTab(t) {
+  if (!t) return;
+  const i = tabs.findIndex(x => String(x.id) === String(t.id));
+  if (i > -1) tabs[i] = t;
+  else tabs.unshift(t);
+  updateTabbar();
 }
 const mergeAndRender = (res, last) => { if (last) { mergePost(res.post); rerender(); } };
 
@@ -1044,7 +1302,7 @@ function handleAvatarUpload(event) {
   input.value = '';
 }
 
-/* ---------- post image compression (1024px max, WebP w/ JPEG fallback) ---------- */
+/* ---------- post & receipt image compression (1024px max, WebP w/ JPEG fallback) ---------- */
 function compressPostImage(file) {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
@@ -1247,19 +1505,19 @@ function histPush(kind, extra) {
     navDepth = d;
   } catch (e) { /* history unavailable: the app still works, back just leaves it */ }
 }
-const curView = () => ({ handle: viewingProfileHandle || null, tag: activeTag || null, tab, thread: threadPostId || null });
+const curView = () => ({ handle: viewingProfileHandle || null, tag: activeTag || null, tab, thread: threadPostId || null, tabId: activeTabId || null });
 const sameView = (a, b) => (a.handle || null) === (b.handle || null) && (a.tag || null) === (b.tag || null) &&
-  (a.tab || 'home') === (b.tab || 'home') && (a.thread || null) === (b.thread || null);
+  (a.tab || 'home') === (b.tab || 'home') && (a.thread || null) === (b.thread || null) && (a.tabId || null) === (b.tabId || null);
 function applyView(v) {
   viewingProfileHandle = v.handle ? aliasOf(v.handle) : null;
-  activeTag = v.tag || null; tab = v.tab || 'home'; threadPostId = v.thread || null; activeReplyPostId = null;
+  activeTag = v.tag || null; tab = v.tab || 'home'; threadPostId = v.thread || null; activeTabId = v.tabId || null; activeReplyPostId = null;
   renderMainView();
   if (viewingProfileHandle) ensureProfile(viewingProfileHandle);
   if (threadPostId) ensureThread(threadPostId);
   if (isOn('activity')) openActivity();
 }
 function navigate(view, opts) {
-  const v = { handle: view.handle || null, tag: view.tag || null, tab: view.tab || 'home', thread: view.thread || null };
+  const v = { handle: view.handle || null, tag: view.tag || null, tab: view.tab || 'home', thread: view.thread || null, tabId: view.tabId || null };
   if (sameView(v, curView())) { window.scrollTo(0, 0); return; }
   if (opts && opts.replace) {
     try { history.replaceState(Object.assign({}, history.state, v), ''); } catch (e) {}
@@ -1272,26 +1530,30 @@ function navigate(view, opts) {
 function viewUserProfile(handle) { navigate({ handle: aliasOf(handle) }); }
 function setTag(tag) { navigate({ tag: String(tag || '').replace(/[^A-Za-z0-9_]/g, '') || null }); }
 function openThread(id, focus) { if (isTmp(id)) return; threadFocus = !!focus; navigate({ thread: String(id) }); }
+function openGetawayTab(id) { tabSubView = 'expenses'; navigate({ tab: 'tabs', tabId: String(id) }); }
 function goBack() {
   if (navDepth > 0) { try { history.back(); return; } catch (e) {} }
+  if (activeTabId) { navigate({ tab: 'tabs' }, { replace: true }); return; }
   navigate({}, { replace: true });
 }
 function goHome() {
-  if (!viewingProfileHandle && !activeTag && !threadPostId && tab === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (!viewingProfileHandle && !activeTag && !threadPostId && !activeTabId && tab === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (navDepth > 0) { try { history.go(-navDepth); return; } catch (e) {} }
   navigate({}, { replace: true });
 }
 function goTab(name) {
   if (name === 'me') { viewUserProfile(me.handle); return; }
   if (name === 'home') { goHome(); return; }
-  const onTab = !viewingProfileHandle && !threadPostId && !activeTag && tab !== 'home';
+  const onTab = !viewingProfileHandle && !threadPostId && !activeTag && !activeTabId && tab !== 'home';
   navigate({ tab: name }, { replace: onTab && navDepth > 0 }); // tab-to-tab replaces, so back always returns to Home
   if (name === 'search') setTimeout(() => $('searchInput').focus(), 60);
 }
 function updateTabbar() {
-  const cur = threadPostId ? '' : viewingProfileHandle ? (viewingProfileHandle === me.handle ? 'me' : '') : tab;
+  const cur = (threadPostId || activeTabId) ? (activeTabId ? 'tabs' : '') : viewingProfileHandle ? (viewingProfileHandle === me.handle ? 'me' : '') : tab;
   document.querySelectorAll('.tab').forEach(b => { b.classList.toggle('active', b.dataset.tab === cur); if (b.dataset.tab === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $('activityDot').hidden = !(activity.unread > 0);
+  const hasUnsettledTab = me && tabs.some(t => t.status !== 'ARCHIVED' && Math.abs(computeTabLedger(t).balances[me.handle] || 0) >= 0.01);
+  $('tabsDot').hidden = !hasUnsettledTab;
 }
 function tagRegex(tag) { return new RegExp('(^|[^A-Za-z0-9_])#' + tag + '(?![A-Za-z0-9_])', 'i'); }
 function updateTagBar() {
@@ -1339,8 +1601,11 @@ function renderProfileView() {
 }
 function rerender() {
   if (!me) return;
+  updateTabbar();
   if (threadPostId) renderThread();
+  else if (activeTabId) renderTabDetail();
   else if (viewingProfileHandle) { renderProfileView(); renderTimeline(viewingProfileHandle); }
+  else if (tab === 'tabs') renderTabsHub();
   else if (tab === 'search') renderSearch();
   else if (tab === 'activity') renderActivity();
   else renderTimeline(null);
@@ -1348,755 +1613,1355 @@ function rerender() {
 
 function renderMainView() {
   if (!me) return;
-  const inThread = !!threadPostId, inProfile = !inThread && !!viewingProfileHandle;
-  const onHome = !inThread && !inProfile && tab === 'home';
+  const inThread = !!threadPostId, inTabDetail = !inThread && !!activeTabId, inProfile = !inThread && !inTabDetail && !!viewingProfileHandle;
+  const onHome = !inThread && !inTabDetail && !inProfile && tab === 'home';
+  const onTabsHub = !inThread && !inTabDetail && !inProfile && tab === 'tabs';
   $('homeView').hidden = !onHome;
   $('profileView').hidden = !inProfile;
-  $('searchView').hidden = inThread || inProfile || tab !== 'search';
-  $('activityView').hidden = inThread || inProfile || tab !== 'activity';
+  $('searchView').hidden = inThread || inTabDetail || inProfile || tab !== 'search';
+  $('activityView').hidden = inThread || inTabDetail || inProfile || tab !== 'activity';
+  $('tabsView').hidden = !onTabsHub;
+  $('tabDetailView').hidden = !inTabDetail;
   $('threadView').hidden = !inThread;
   $('timeline').hidden = !(onHome || inProfile);
   $('tagBar').hidden = !(onHome && activeTag);
   $('feedHint').hidden = true;
-  $('headerBackBtn').hidden = !(inThread || inProfile);
+  $('headerBackBtn').hidden = !(inThread || inTabDetail || inProfile);
   $('headerControlsContainer').hidden = !onHome;
   updateTabbar();
   if (onHome) updateProfileUI();
   rerender();
 }
 
-/* ---------- timeline ---------- */
-const REACTION_DEFS = [
-  { k: 'helpful', label: 'Helpful', icon: '<svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/></svg>' },
-  { k: 'insightful', label: 'Insightful', icon: '<svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>' },
-  { k: 'thoughtful', label: 'Thoughtful', icon: '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>' }
-];
-const reactionDef = (k) => REACTION_DEFS.find(r => r.k === k) || {
-  icon: '<svg viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
-  label: String(k)
-};
+/* ---------- Isolated Getaway Tabs: Ledger Math & UI ---------- */
+function computeTabLedger(t) {
+  const balances = {}, paid = {}, share = {};
+  (t.members || []).forEach(h => { balances[h] = 0; paid[h] = 0; share[h] = 0; });
+  let totalSpend = 0;
 
-function postMediaHTML(post, id) {
-  const m = post.media;
-  if (!m || (!m.id && !m.previewUrl)) return '';
-  const src = mediaSrc(m, 1024);
-  const alt = m.alt ? esc(m.alt) : 'Post image';
-  const fallback = m.id
-    ? ` onerror="resolveDriveMedia(this,'${esc(m.id)}',1024)"`
-    : '';
-  const altBtn = m.alt
-    ? `<button type="button" class="alt-badge" data-action="show-alt" data-id="${id}" title="View image description" aria-label="View image description">ALT</button>`
-    : '';
-  return `<div class="post-media"><img src="${esc(src)}" alt="${alt}" loading="lazy" data-action="lightbox" data-id="${id}"${fallback}>${altBtn}</div>`;
-}
-
-function postCardHTML(post, opts) {
-  opts = opts || {};
-  const u = userOf(post.handle), isOwner = post.handle === me.handle, id = esc(post.id);
-  const tmp = isTmp(post.id), replies = post.replies || [];
-  const open = opts.thread || tmp ? '' : ` data-action="open-thread" data-id="${id}"`;
-  const rx = post.reactions || {}, mine = post.myReaction || null;
-  const aud = String(post.audience || 'Public');
-  const audCls = aud === 'Circle' ? ' circle' : aud === 'Followers' ? ' followers' : '';
-  let reactions = '';
-  if (isOwner || tmp) { // you cannot react to your own post, but you can see what it earned
-    const earned = REACTION_DEFS.filter(r => rx[r.k] > 0).map(r => `<span class="chip static" title="${r.label}">${r.icon}<span>${r.label}</span><b>${rx[r.k]}</b></span>`).join('');
-    reactions = earned ? `<div class="reactions">${earned}</div>` : '';
-  } else {
-    reactions = '<div class="reactions">' + REACTION_DEFS.map(r => {
-      const n = rx[r.k] || 0, on = mine === r.k;
-      return `<button class="chip${on ? ' on' : ''}" data-action="react" data-id="${id}" data-kind="${r.k}" aria-pressed="${on}" title="${r.label}">${r.icon}<span>${r.label}</span>${n ? `<b>${n}</b>` : ''}</button>`;
-    }).join('') + '</div>';
-  }
-  const bodyHTML = post.content ? `<div class="post-content"${open}>${richText(post.content)}</div>` : '';
-  return `<article class="card post-card${tmp ? ' pending' : ''}"><div class="post-header">${avatarHTML(u, true)}
-    <div class="post-id"><div class="username-row"><button class="display-name" data-action="profile" data-handle="${esc(u.handle)}">${esc(u.name)}</button>
-    <span class="handle">${esc(u.handle)}</span>${u.reputation ? `<span class="reputation-badge" title="Computed from the reactions this member's posts received">${esc(u.reputation)}</span>` : ''}</div>
-    <div class="post-meta"${open}>${tmp ? 'Publishing…' : formatTime(post.timestamp)} • Audience: <span class="audience-pill${audCls}">${esc(aud)}</span></div></div>
-    ${post.edits && post.edits.length ? `<button class="edited-pill" data-action="history" data-id="${id}" title="View edit history">Edited</button>` : ''}</div>
-    ${bodyHTML}${postMediaHTML(post, id)}${reactions}
-    <div class="post-actions">
-      <button class="action-btn" data-action="${opts.thread ? 'focus-reply' : 'reply'}" data-id="${id}">${ICON_REPLY}Reply (${replies.length})</button>
-      <button class="action-btn${post.iRecirculated ? ' active' : ''}" data-action="recirculate" data-id="${id}">${ICON_RECIRC}Recirculate (${post.recirculates || 0})</button>
-      ${isOwner && !tmp ? `<button class="action-btn icon-only push" data-action="edit" data-id="${id}" aria-label="Edit post" title="Edit">${ICON_EDIT}</button><button class="action-btn icon-only" data-action="delete" data-id="${id}" aria-label="Delete post" title="Delete">${ICON_DELETE}</button>` : ''}
-    </div></article>`;
-}
-
-function renderTimeline(filterHandle) {
-  const timeline = $('timeline');
-  updateTagBar();
-  $('feedHint').hidden = !(currentFeed === 'curated' && !filterHandle);
-  let list = (filterHandle ? allPosts() : posts).filter(canViewPost);
-  if (filterHandle) list = list.filter(p => p.handle === filterHandle);
-  if (activeTag) { const rx = tagRegex(activeTag); list = list.filter(p => rx.test(p.content)); }
-  list.sort((a, b) => {
-    if (currentFeed === 'chronological' || filterHandle) return toTime(b.timestamp) - toTime(a.timestamp);
-    return (rankScore(b) - rankScore(a)) || (toTime(b.timestamp) - toTime(a.timestamp));
-  });
-  const more = filterHandle ? !!profileMore[String(filterHandle).toLowerCase()] : hasMore;
-  const moreHTML = more
-    ? `<button class="btn-secondary load-more" data-action="load-more"${loadingMore ? ' disabled' : ''}>${loadingMore ? 'Loading…' : 'Load older posts'}</button>`
-    : (list.length ? '<div class="list-note">You’re all caught up</div>' : '');
-  if (!list.length) {
-    timeline.innerHTML = '<div class="empty">' + (activeTag ? 'No loaded posts with #' + esc(activeTag) + ' yet.' : filterHandle ? 'No visible posts from this account.' : 'No visible posts yet. Write the first one above.') + '</div>' + (more ? moreHTML : '');
-    return;
-  }
-  timeline.innerHTML = list.map(postCardHTML).join('') + moreHTML;
-}
-
-/* ---------- post actions ---------- */
-function createPost() {
-  const ta = $('postContent'), text = ta.value.trim();
-  const hasImg = !!(pendingMedia && pendingMedia.dataUrl);
-  if ((!text && !hasImg) || compressingMedia) return;
-
-  const audience = $('postAudience').value;
-  const altText = hasImg ? $('postAltInput').value.trim().slice(0, 300) : '';
-  const localPreview = hasImg ? pendingMedia.previewUrl : '';
-  const payloadMedia = hasImg ? { dataUrl: pendingMedia.dataUrl, alt: altText } : null;
-
-  const tmp = {
-    id: 'tmp_' + Date.now(), handle: me.handle, content: text, timestamp: new Date().toISOString(),
-    audience, recirculates: 0, iRecirculated: false, replies: [], edits: [],
-    media: hasImg ? { previewUrl: localPreview, alt: altText } : null
-  };
-  posts.unshift(tmp);
-  ta.value = ''; autosize(ta); clearDraft();
-  clearComposerMedia(true); // keep localPreview alive so the pending post & newly saved post show it seamlessly
-  rerender();
-
-  queue(() => ({ action: 'ADD_POST', content: text, audience, media: payloadMedia }),
-    res => {
-      idMap[tmp.id] = res.post.id;
-      if (res.post.media && res.post.media.id && localPreview) {
-        localMediaPreviews[res.post.media.id] = localPreview;
-      }
-      if (threadPostId === tmp.id) threadPostId = res.post.id;
-      const i = posts.indexOf(tmp);
-      if (i > -1) posts[i] = res.post;
-      rerender();
-    },
-    () => {
-      if (!ta.value && text) { ta.value = text; autosize(ta); updateComposerMeta(); saveDraft(); }
-      if (localPreview) { try { URL.revokeObjectURL(localPreview); } catch (e) {} }
-    });
-}
-
-function toggleRecirculate(id) {
-  const p = findPost(id);
-  if (!p) return;
-  p.iRecirculated = !p.iRecirculated;
-  p.recirculates = Math.max(0, (p.recirculates || 0) + (p.iRecirculated ? 1 : -1));
-  rerender();
-  const on = p.iRecirculated;
-  queue(() => ({ action: 'SET_RECIRCULATE', id: realId(id), on }), mergeAndRender);
-}
-
-function editPost(id) {
-  const p = findPost(id);
-  if (!p || isTmp(id)) return;
-  editingPostId = p.id;
-  $('editPostInput').value = p.content;
-  $('editPostInput').required = !p.media;
-  if (p.media) {
-    $('editAltGroup').hidden = false;
-    $('editAltInput').value = p.media.alt || '';
-  } else {
-    $('editAltGroup').hidden = true;
-    $('editAltInput').value = '';
-  }
-  $('editError').hidden = true;
-  openModal('editModal');
-  $('editPostInput').focus();
-}
-function saveEdit(e) {
-  e.preventDefault();
-  const p = findPost(editingPostId), text = $('editPostInput').value.trim();
-  if (!p) { editingPostId = null; closeAllModals(); return; }
-  const er = $('editError');
-  if (!text && !p.media) {
-    er.textContent = 'A post without an image cannot be empty.';
-    er.hidden = false;
-    return;
-  }
-  if (text.length > MAX_POST) {
-    er.textContent = 'Posts are limited to ' + MAX_POST + ' characters. Shorten it to save.';
-    er.hidden = false;
-    return;
-  }
-  const nextAlt = p.media ? $('editAltInput').value.trim().slice(0, 300) : undefined;
-  const textChanged = text !== p.content;
-  const altChanged = p.media && nextAlt !== (p.media.alt || '');
-  if (textChanged || altChanged) {
-    if (textChanged) {
-      p.edits = (p.edits || []).concat({ text: p.content, time: new Date().toISOString() });
-      p.content = text;
+  (t.expenses || []).forEach(e => {
+    const amt = Math.round((Number(e.amount) || 0) * 100) / 100;
+    totalSpend += amt;
+    if (e.paidBy) {
+      balances[e.paidBy] = (balances[e.paidBy] || 0) + amt;
+      paid[e.paidBy] = (paid[e.paidBy] || 0) + amt;
     }
-    if (altChanged) p.media.alt = nextAlt;
-    rerender();
-    const id = p.id;
-    queue(() => ({ action: 'EDIT_POST', id: realId(id), content: text, alt: nextAlt }), mergeAndRender);
-  }
-  editingPostId = null;
-  closeAllModals();
-}
-function showHistory(id) {
-  const p = findPost(id);
-  if (!p || !p.edits || !p.edits.length) return;
-  const total = p.edits.length;
-  let html = `<div class="history-item"><div class="history-time">Current Version</div><div>${esc(p.content)}</div></div>`;
-  p.edits.slice().reverse().forEach((ed, i) => {
-    html += `<div class="history-item"><div class="history-time">Revision ${total - i} • ${formatTime(ed.time)}</div><div>${esc(ed.text)}</div></div>`;
+    (e.splits || []).forEach(s => {
+      const sa = Math.round((Number(s.amount) || 0) * 100) / 100;
+      balances[s.h] = (balances[s.h] || 0) - sa;
+      share[s.h] = (share[s.h] || 0) + sa;
+    });
   });
-  $('modalHistoryContent').innerHTML = html;
+
+  (t.settlements || []).forEach(s => {
+    const amt = Math.round((Number(s.amount) || 0) * 100) / 100;
+    balances[s.from] = (balances[s.from] || 0) + amt;
+    balances[s.to] = (balances[s.to] || 0) - amt;
+  });
+
+  // Greedy minimum-transfer debt solver
+  const debtors = [], creditors = [];
+  Object.keys(balances).forEach(h => {
+    const cents = Math.round(balances[h] * 100);
+    balances[h] = cents / 100;
+    if (cents < -1) debtors.push({ h, cents: -cents });
+    else if (cents > 1) creditors.push({ h, cents });
+  });
+  debtors.sort((a, b) => b.cents - a.cents);
+  creditors.sort((a, b) => b.cents - a.cents);
+
+  const transfers = [];
+  let di = 0, ci = 0;
+  while (di < debtors.length && ci < creditors.length) {
+    const pay = Math.min(debtors[di].cents, creditors[ci].cents);
+    if (pay > 1) {
+      transfers.push({ from: debtors[di].h, to: creditors[ci].h, amount: pay / 100 });
+    }
+    debtors[di].cents -= pay;
+    creditors[ci].cents -= pay;
+    if (debtors[di].cents <= 1) di++;
+    if (creditors[ci].cents <= 1) ci++;
+  }
+
+  return { totalSpend: Math.round(totalSpend * 100) / 100, balances, paid, share, transfers };
+}
+
+function renderTabsHub() {
+  const el = $('tabsList');
+  if (!tabs.length) {
+    el.innerHTML = '<div class="empty">No getaway tabs yet. Tap <b>New Tab</b> to start splitting a trip or dinner with your group.</div>';
+    return;
+  }
+  const open = tabs.filter(t => t.status !== 'ARCHIVED');
+  const archived = tabs.filter(t => t.status === 'ARCHIVED');
+
+  function tabCardHTML(t) {
+    const L = computeTabLedger(t);
+    const myBal = L.balances[me.handle] || 0;
+    let pill = `<span class="bal-pill even">Settled up</span>`;
+    if (myBal > 0.01) pill = `<span class="bal-pill pos">Owed ${esc(fmtMoney(myBal, t.currency))}</span>`;
+    else if (myBal < -0.01) pill = `<span class="bal-pill neg">You owe ${esc(fmtMoney(-myBal, t.currency))}</span>`;
+
+    const shownMembers = (t.members || []).slice(0, 5);
+    const extra = Math.max(0, (t.members || []).length - shownMembers.length);
+    const stack = shownMembers.map(h => avatarHTML(userOf(h), false, 'xs')).join('') +
+      (extra ? `<span class="avatar-stack-more">+${extra}</span>` : '');
+    const expCount = (t.expenses || []).length;
+    return `<article class="card tab-card${t.status === 'ARCHIVED' ? ' archived' : ''}" role="button" tabindex="0" data-action="open-tab" data-id="${esc(t.id)}">
+      <div class="tab-card-top">
+        <div>
+          <div class="tab-card-title">${esc(t.title)}</div>
+          <div class="tab-card-sub">${esc(t.currency)} · ${(t.members || []).length} members · ${expCount} ${expCount === 1 ? 'expense' : 'expenses'}${t.status === 'ARCHIVED' ? ' · Archived' : ''}</div>
+        </div>
+        ${pill}
+      </div>
+      <div class="tab-card-foot">
+        <div class="avatar-stack">${stack}</div>
+        <div class="tab-spend-total">Total <b>${esc(fmtMoney(L.totalSpend, t.currency))}</b></div>
+      </div>
+    </article>`;
+  }
+
+  let html = open.map(tabCardHTML).join('');
+  if (archived.length) {
+    html += '<h2 class="section-title" style="margin-top:6px;">Archived</h2>' + archived.map(tabCardHTML).join('');
+  }
+  el.innerHTML = html;
+}
+
+function renderTabDetail() {
+  const el = $('tabDetailView'), t = findTab(activeTabId);
+  if (!t) {
+    el.innerHTML = '<div class="empty">That getaway tab was not found.</div>';
+    return;
+  }
+  const L = computeTabLedger(t);
+  const myBal = L.balances[me.handle] || 0;
+  const myShare = L.share[me.handle] || 0;
+  const balCls = myBal > 0.01 ? ' pos' : (myBal < -0.01 ? ' neg' : '');
+  const balLbl = myBal > 0.01 ? 'You are owed' : (myBal < -0.01 ? 'You owe' : 'Your balance');
+  const balVal = myBal > 0.01 ? fmtMoney(myBal, t.currency) : (myBal < -0.01 ? fmtMoney(-myBal, t.currency) : fmtMoney(0, t.currency));
+
+  const heroHTML = `<div class="card tab-hero">
+    <div class="tab-hero-top">
+      <div>
+        <h1 class="tab-hero-title">${esc(t.title)}</h1>
+        <div class="tab-hero-meta">
+          <span class="curr-badge">${esc(t.currency)}</span>
+          <span>${(t.members || []).length} members</span>
+          ${t.status === 'ARCHIVED' ? '<span class="audience-pill">Archived</span>' : ''}
+        </div>
+      </div>
+      <button type="button" class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}">${ICON_EDIT}<span class="lbl">Settings</span></button>
+    </div>
+    <div class="tab-metrics">
+      <div class="tab-metric"><div class="tab-metric-lbl">Group spend</div><div class="tab-metric-val">${esc(fmtMoney(L.totalSpend, t.currency))}</div></div>
+      <div class="tab-metric"><div class="tab-metric-lbl">Your share</div><div class="tab-metric-val">${esc(fmtMoney(myShare, t.currency))}</div></div>
+      <div class="tab-metric"><div class="tab-metric-lbl">${balLbl}</div><div class="tab-metric-val${balCls}">${esc(balVal)}</div></div>
+    </div>
+  </div>`;
+
+  const toolbarHTML = `<div class="tab-toolbar">
+    <div class="seg">
+      <button type="button" class="${tabSubView === 'expenses' ? 'active' : ''}" data-action="tab-sub" data-sub="expenses">Expenses (${(t.expenses || []).length})</button>
+      <button type="button" class="${tabSubView === 'balances' ? 'active' : ''}" data-action="tab-sub" data-sub="balances">Settle (${L.transfers.length})</button>
+      <button type="button" class="${tabSubView === 'totals' ? 'active' : ''}" data-action="tab-sub" data-sub="totals">Totals</button>
+    </div>
+    <button type="button" class="btn-primary btn-sm" data-action="add-expense" data-id="${esc(t.id)}">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      <span>Expense</span>
+    </button>
+  </div>`;
+
+  let bodyHTML = '';
+  if (tabSubView === 'expenses') {
+    const exps = t.expenses || [];
+    if (!exps.length) {
+      bodyHTML = '<div class="empty">No expenses logged yet. Tap <b>+ Expense</b> to add the first bill.</div>';
+    } else {
+      bodyHTML = exps.map(e => {
+        const payer = userOf(e.paidBy);
+        const mySplit = (e.splits || []).find(s => s.h === me.handle);
+        const myOwed = mySplit ? (Number(mySplit.amount) || 0) : 0;
+        let tag = '';
+        if (e.paidBy === me.handle) {
+          const lent = Math.max(0, (Number(e.amount) || 0) - myOwed);
+          tag = lent > 0.01 ? `<span class="exp-share-tag pos">you lent ${esc(fmtMoney(lent, t.currency))}</span>` : `<span class="exp-share-tag">you paid</span>`;
+        } else if (myOwed > 0.01) {
+          tag = `<span class="exp-share-tag neg">your share ${esc(fmtMoney(myOwed, t.currency))}</span>`;
+        } else {
+          tag = `<span class="exp-share-tag">not involved</span>`;
+        }
+
+        const splitPills = (e.splits || []).map(s => {
+          const su = userOf(s.h);
+          const extra = e.splitType === 'shares' && s.share ? ` (${s.share}x)` : '';
+          return `<span class="split-pill">${esc(su.name.split(' ')[0])}: ${esc(fmtMoney(s.amount, t.currency))}${esc(extra)}</span>`;
+        }).join('');
+
+        let receiptHTML = '';
+        if (e.receiptId || e.receiptPreviewUrl) {
+          const rSrc = e.receiptPreviewUrl || mediaSrc({ id: e.receiptId }, 1024);
+          const rFb = e.receiptId ? ` onerror="resolveDriveMedia(this,'${esc(e.receiptId)}',1024)"` : '';
+          receiptHTML = `<div class="exp-receipt">
+            <img src="${esc(rSrc)}" alt="${esc(e.receiptAlt || 'Receipt')}" loading="lazy" data-action="exp-lightbox" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}"${rFb}>
+            <div class="exp-receipt-info"><b>Receipt attached</b><span>${esc(e.receiptAlt || 'Tap thumbnail to inspect full receipt')}</span></div>
+          </div>`;
+        }
+
+        const editedPill = (e.edits && e.edits.length)
+          ? `<button type="button" class="edited-pill" data-action="exp-history" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}">Edited (${e.edits.length})</button>`
+          : '';
+
+        return `<article class="card exp-card">
+          <div class="exp-top">
+            <div class="exp-main">
+              <div class="username-row">
+                <span class="exp-title">${esc(e.title)}</span>
+                ${editedPill}
+              </div>
+              <div class="exp-sub">Paid by <b>${esc(payer.name)}</b> · ${formatTime(e.at)}</div>
+            </div>
+            <div class="exp-amt">${esc(fmtMoney(e.amount, t.currency))}${tag}</div>
+          </div>
+          <div class="exp-splits-list">${splitPills}</div>
+          ${receiptHTML}
+          <div class="post-actions">
+            <button type="button" class="action-btn" data-action="edit-expense" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}">${ICON_EDIT}Edit</button>
+            <button type="button" class="action-btn" data-action="delete-expense" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}">${ICON_DELETE}Delete</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+  } else if (tabSubView === 'balances') {
+    const transfersHTML = L.transfers.length
+      ? L.transfers.map(tr => {
+          const fu = userOf(tr.from), tu = userOf(tr.to);
+          return `<div class="card settle-card">
+            <div class="settle-flow">
+              ${avatarHTML(fu, false, 'sm')}
+              <div class="settle-text">
+                <div><b>${esc(fu.name)}</b> ${ICON_ARROW} <b>${esc(tu.name)}</b></div>
+                <div class="settle-amt">${esc(fmtMoney(tr.amount, t.currency))}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-primary btn-sm" data-action="open-settle" data-tab="${esc(t.id)}" data-from="${esc(tr.from)}" data-to="${esc(tr.to)}" data-amt="${tr.amount}">Settle</button>
+          </div>`;
+        }).join('')
+      : '<div class="card"><div class="empty small">Everyone in this tab is completely settled up!</div></div>';
+
+    const netRows = (t.members || []).map(h => {
+      const u = userOf(h), b = L.balances[h] || 0;
+      const cls = b > 0.01 ? ' pos' : (b < -0.01 ? ' neg' : '');
+      const txt = b > 0.01 ? ('+' + fmtMoney(b, t.currency)) : (b < -0.01 ? ('-' + fmtMoney(-b, t.currency)) : fmtMoney(0, t.currency));
+      return `<div class="bal-row">
+        <div class="bal-user">${avatarHTML(u, true, 'sm')}<div><div class="bal-user-name">${esc(u.name)}</div><div class="bal-user-sub">${esc(u.handle)}</div></div></div>
+        <div class="bal-val${cls}">${esc(txt)}</div>
+      </div>`;
+    }).join('');
+
+    const settledLog = (t.settlements || []).length
+      ? '<h2 class="section-title">Recorded Settlements</h2>' + (t.settlements || []).map(s => {
+          const fu = userOf(s.from), tu = userOf(s.to);
+          return `<div class="card" style="padding:12px 14px;gap:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:.92rem;"><b>${esc(fu.name)}</b> paid <b>${esc(tu.name)}</b></span>
+              <span style="font-family:var(--font-display);font-weight:700;color:var(--success);">${esc(fmtMoney(s.amount, t.currency))}</span>
+            </div>
+            <div class="post-meta">${formatTime(s.at)}${s.note ? ' · ' + esc(s.note) : ''}</div>
+          </div>`;
+        }).join('')
+      : '';
+
+    bodyHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0;">
+        <h2 class="section-title" style="padding:0;">Suggested Transfers</h2>
+        <button type="button" class="btn-secondary btn-sm" data-action="open-settle" data-tab="${esc(t.id)}">+ Custom payment</button>
+      </div>
+      ${transfersHTML}
+      <h2 class="section-title">Net Balances</h2>
+      <div class="card">${netRows}</div>
+      ${settledLog}`;
+  } else if (tabSubView === 'totals') {
+    const rows = (t.members || []).map(h => {
+      const u = userOf(h), sh = L.share[h] || 0, pd = L.paid[h] || 0;
+      return `<div class="bal-row">
+        <div class="bal-user">${avatarHTML(u, true, 'sm')}<div><div class="bal-user-name">${esc(u.name)}</div><div class="bal-user-sub">Paid upfront: ${esc(fmtMoney(pd, t.currency))}</div></div></div>
+        <div class="bal-val">${esc(fmtMoney(sh, t.currency))}</div>
+      </div>`;
+    }).join('');
+    bodyHTML = `<h2 class="section-title">Actual Cost Per Person</h2><div class="card">${rows}</div>`;
+  }
+
+  el.innerHTML = heroHTML + toolbarHTML + bodyHTML;
+}
+
+/* ---------- Tab & Expense Modals ---------- */
+function openTabModal(tabId) {
+  editingTabId = tabId || null;
+  const existing = editingTabId ? findTab(editingTabId) : null;
+  $('tabModalTitle').textContent = existing ? 'Tab Settings' : 'New Getaway Tab';
+  $('tabFormSaveBtn').textContent = existing ? 'Save Changes' : 'Create Tab';
+  $('tabTitleInput').value = existing ? existing.title : '';
+  $('tabCurrencyGroup').hidden = !!existing;
+  if (!existing) $('tabCurrencySelect').value = 'PHP';
+
+  const selected = new Set(existing ? (existing.members || []) : [me.handle]);
+  const lockedMembers = new Set([me.handle]);
+  if (existing) {
+    lockedMembers.add(existing.creator);
+    (existing.expenses || []).forEach(e => {
+      lockedMembers.add(e.paidBy);
+      (e.splits || []).forEach(s => lockedMembers.add(s.h));
+    });
+    (existing.settlements || []).forEach(s => { lockedMembers.add(s.from); lockedMembers.add(s.to); });
+  }
+
+  const list = directory.slice().sort((a, b) => {
+    if (a[0] === me.handle) return -1;
+    if (b[0] === me.handle) return 1;
+    return String(a[1]).localeCompare(String(b[1]));
+  });
+  $('tabMemberPicker').innerHTML = list.map(d => {
+    const h = d[0], u = userOf(h), checked = selected.has(h), locked = lockedMembers.has(h);
+    return `<label class="pick-row">
+      <span class="pick-info">${avatarHTML(u, false, 'xs')}<span><b>${esc(u.name)}</b> <span class="handle">${esc(h)}</span></span></span>
+      <input type="checkbox" value="${esc(h)}"${checked ? ' checked' : ''}${locked ? ' checked disabled' : ''}>
+    </label>`;
+  }).join('');
+
+  $('tabArchiveBtn').hidden = !existing;
+  if (existing) {
+    $('tabArchiveBtn').textContent = existing.status === 'ARCHIVED' ? 'Reopen Tab' : 'Archive Tab';
+  }
+  $('tabDeleteBtn').hidden = !(existing && existing.creator === me.handle);
+  $('tabFormError').hidden = true;
+  openModal('tabModal');
+  setTimeout(() => $('tabTitleInput').focus(), 50);
+}
+
+$('addCircleToTabBtn').addEventListener('click', () => {
+  const circleSet = new Set(me.circle || []);
+  $('tabMemberPicker').querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    if (circleSet.has(cb.value)) cb.checked = true;
+  });
+});
+
+$('tabForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('tabTitleInput').value.trim();
+  const errEl = $('tabFormError'); errEl.hidden = true;
+  if (!title) { errEl.textContent = 'Enter a name for this tab.'; errEl.hidden = false; return; }
+  const members = [me.handle];
+  $('tabMemberPicker').querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+    if (members.indexOf(cb.value) === -1) members.push(cb.value);
+  });
+
+  if (editingTabId) {
+    const t = findTab(editingTabId);
+    if (t) { t.title = title; t.members = members; rerender(); }
+    const id = editingTabId;
+    closeAllModals();
+    queue(() => ({ action: 'UPDATE_TAB', id, title, members }), (res, last) => { if (last) { mergeTab(res.tab); rerender(); } });
+  } else {
+    const currency = $('tabCurrencySelect').value || 'PHP';
+    closeAllModals();
+    queue(() => ({ action: 'CREATE_TAB', title, currency, members }), (res, last) => {
+      mergeTab(res.tab);
+      if (last) openGetawayTab(res.tab.id);
+    });
+  }
+});
+
+$('tabArchiveBtn').addEventListener('click', () => {
+  const t = findTab(editingTabId);
+  if (!t) return;
+  const nextStatus = t.status === 'ARCHIVED' ? 'OPEN' : 'ARCHIVED';
+  t.status = nextStatus;
+  const id = t.id;
+  closeAllModals();
+  rerender();
+  queue(() => ({ action: 'UPDATE_TAB', id, status: nextStatus }), (res, last) => { if (last) { mergeTab(res.tab); rerender(); } });
+});
+
+$('tabDeleteBtn').addEventListener('click', async () => {
+  const id = editingTabId;
+  closeAllModals();
+  const ok = await confirmDialog('Delete this getaway tab?', 'All expenses and attached receipts in this tab will be removed.', 'Delete');
+  if (!ok) return;
+  tabs = tabs.filter(x => String(x.id) !== String(id));
+  if (String(activeTabId) === String(id)) navigate({ tab: 'tabs' }, { replace: true });
+  else rerender();
+  queue(() => ({ action: 'DELETE_TAB', id }), null);
+});
+
+function clearExpReceiptState(keepUrl) {
+  if (expReceiptMedia && expReceiptMedia.previewUrl && !keepUrl) {
+    try { URL.revokeObjectURL(expReceiptMedia.previewUrl); } catch (e) {}
+  }
+  expReceiptMedia = null;
+  compressingReceipt = false;
+  $('expReceiptWrap').hidden = true;
+  $('expReceiptPreviewImg').src = '';
+  $('expReceiptAltInput').value = '';
+  $('expReceiptBtnLbl').textContent = 'Attach Receipt';
+}
+
+function openExpenseModal(tabId, expenseId) {
+  const t = findTab(tabId);
+  if (!t) return;
+  activeTabId = t.id;
+  editingExpenseId = expenseId || null;
+  const exp = editingExpenseId ? (t.expenses || []).find(e => String(e.id) === String(editingExpenseId)) : null;
+
+  $('expenseModalTitle').textContent = exp ? 'Edit Expense' : 'Add Expense';
+  $('expAmountLabel').textContent = 'Amount (' + t.currency + ')';
+  $('expTitleInput').value = exp ? exp.title : '';
+  $('expAmountInput').value = exp ? exp.amount : '';
+
+  $('expPaidBySelect').innerHTML = (t.members || []).map(h => {
+    const u = userOf(h);
+    return `<option value="${esc(h)}">${esc(u.name)} (${esc(h)})</option>`;
+  }).join('');
+  $('expPaidBySelect').value = exp ? exp.paidBy : me.handle;
+
+  expSplitType = exp ? (exp.splitType || 'equal') : 'equal';
+  expSplitValues = {};
+  if (exp) {
+    (exp.splits || []).forEach(s => {
+      expSplitValues[s.h] = expSplitType === 'shares' ? (s.share || 1) : (s.amount || 0);
+    });
+  } else {
+    (t.members || []).forEach(h => { expSplitValues[h] = true; });
+  }
+
+  clearExpReceiptState(false);
+  expExistingReceiptId = exp && exp.receiptId ? exp.receiptId : '';
+  expRemoveReceipt = false;
+  if (expExistingReceiptId) {
+    const rImg = $('expReceiptPreviewImg');
+    rImg.onerror = () => resolveDriveMedia(rImg, expExistingReceiptId, 1024);
+    rImg.src = mediaSrc({ id: expExistingReceiptId }, 1024);
+    $('expReceiptAltInput').value = exp.receiptAlt || '';
+    $('expReceiptWrap').hidden = false;
+    $('expReceiptBtnLbl').textContent = 'Replace Receipt';
+  }
+
+  $('expenseFormError').hidden = true;
+  renderExpenseSplitRows();
+  openModal('expenseModal');
+  setTimeout(() => $('expTitleInput').focus(), 50);
+}
+
+function renderExpenseSplitRows() {
+  const t = findTab(activeTabId);
+  if (!t) return;
+  document.querySelectorAll('#expSplitSeg button').forEach(b => b.classList.toggle('active', b.dataset.split === expSplitType));
+  const box = $('expSplitList');
+  box.innerHTML = (t.members || []).map(h => {
+    const u = userOf(h);
+    if (expSplitType === 'equal') {
+      const checked = expSplitValues[h] === undefined ? true : !!expSplitValues[h];
+      return `<label class="pick-row">
+        <span class="pick-info">${avatarHTML(u, false, 'xs')}<span><b>${esc(u.name)}</b></span></span>
+        <input type="checkbox" data-split-member="${esc(h)}"${checked ? ' checked' : ''}>
+      </label>`;
+    }
+    const val = expSplitValues[h] !== undefined && expSplitValues[h] !== true ? expSplitValues[h] : '';
+    const ph = expSplitType === 'shares' ? '1' : '0.00';
+    const step = expSplitType === 'shares' ? '0.5' : '0.01';
+    return `<div class="split-row">
+      <span class="pick-info">${avatarHTML(u, false, 'xs')}<span><b>${esc(u.name)}</b></span></span>
+      <input type="number" step="${step}" min="0" inputmode="decimal" placeholder="${ph}" value="${esc(val)}" data-split-member="${esc(h)}">
+    </div>`;
+  }).join('');
+  updateExpenseSplitSummary();
+}
+
+function updateExpenseSplitSummary() {
+  const t = findTab(activeTabId);
+  if (!t) return;
+  const total = Math.round((Number($('expAmountInput').value) || 0) * 100) / 100;
+  const el = $('expSplitSummary');
+  el.classList.remove('warn');
+
+  if (expSplitType === 'equal') {
+    const count = (t.members || []).filter(h => expSplitValues[h] === undefined ? true : !!expSplitValues[h]).length;
+    if (!count) { el.textContent = 'Select at least 1 person'; el.classList.add('warn'); return; }
+    const each = total > 0 ? total / count : 0;
+    el.innerHTML = `<span>Split ${count} ways</span><span>${esc(fmtMoney(each, t.currency))} / person</span>`;
+  } else if (expSplitType === 'exact') {
+    let sum = 0;
+    (t.members || []).forEach(h => { sum += Math.round((Number(expSplitValues[h]) || 0) * 100) / 100; });
+    const diff = Math.round((total - sum) * 100) / 100;
+    el.innerHTML = `<span>Assigned: ${esc(fmtMoney(sum, t.currency))}</span><span>${Math.abs(diff) <= 0.01 ? 'Matched ✓' : ('Remaining: ' + esc(fmtMoney(diff, t.currency)))}</span>`;
+    if (Math.abs(diff) > 0.01) el.classList.add('warn');
+  } else if (expSplitType === 'shares') {
+    let shares = 0;
+    (t.members || []).forEach(h => { const v = Number(expSplitValues[h]); if (!isNaN(v) && v > 0) shares += v; });
+    if (shares <= 0) { el.textContent = 'Enter at least 1 positive share'; el.classList.add('warn'); return; }
+    const perShare = total > 0 ? total / shares : 0;
+    el.innerHTML = `<span>Total shares: ${shares}</span><span>1x = ${esc(fmtMoney(perShare, t.currency))}</span>`;
+  }
+}
+
+$('expSplitSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-split]');
+  if (!b || b.dataset.split === expSplitType) return;
+  expSplitType = b.dataset.split;
+  const t = findTab(activeTabId);
+  expSplitValues = {};
+  if (t) (t.members || []).forEach(h => { expSplitValues[h] = expSplitType === 'equal' ? true : (expSplitType === 'shares' ? 1 : ''); });
+  renderExpenseSplitRows();
+});
+
+$('expSplitList').addEventListener('input', e => {
+  const h = e.target.dataset.splitMember;
+  if (!h) return;
+  expSplitValues[h] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  updateExpenseSplitSummary();
+});
+$('expAmountInput').addEventListener('input', updateExpenseSplitSummary);
+
+$('expReceiptBtn').addEventListener('click', () => $('expReceiptInput').click());
+$('expReceiptInput').addEventListener('change', async e => {
+  const input = e.target, file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  compressingReceipt = true;
+  $('expenseSaveBtn').disabled = true;
+  $('expReceiptBtnLbl').textContent = 'Compressing…';
+  try {
+    const compressed = await compressPostImage(file);
+    if (expReceiptMedia && expReceiptMedia.previewUrl) {
+      try { URL.revokeObjectURL(expReceiptMedia.previewUrl); } catch (err) {}
+    }
+    expReceiptMedia = compressed;
+    expRemoveReceipt = false;
+    $('expReceiptPreviewImg').onerror = null;
+    $('expReceiptPreviewImg').src = compressed.previewUrl;
+    $('expReceiptWrap').hidden = false;
+    $('expReceiptBtnLbl').textContent = 'Replace Receipt';
+  } catch (err) {
+    $('expenseFormError').textContent = (err && err.message) || 'Could not process receipt image.';
+    $('expenseFormError').hidden = false;
+  } finally {
+    compressingReceipt = false;
+    $('expenseSaveBtn').disabled = false;
+  }
+});
+
+$('removeExpReceiptBtn').addEventListener('click', () => {
+  clearExpReceiptState(false);
+  if (expExistingReceiptId) {
+    expRemoveReceipt = true;
+    expExistingReceiptId = '';
+  }
+});
+
+$('expenseForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (compressingReceipt) return;
+  const t = findTab(activeTabId);
+  if (!t) return;
+  const errEl = $('expenseFormError'); errEl.hidden = true;
+  const title = $('expTitleInput').value.trim();
+  const amount = Math.round((Number($('expAmountInput').value) || 0) * 100) / 100;
+  const paidBy = $('expPaidBySelect').value;
+  if (!title) { errEl.textContent = 'Enter a description.'; errEl.hidden = false; return; }
+  if (isNaN(amount) || amount <= 0) { errEl.textContent = 'Enter a valid amount greater than zero.'; errEl.hidden = false; return; }
+
+  const splits = [];
+  if (expSplitType === 'equal') {
+    const inc = (t.members || []).filter(h => expSplitValues[h] === undefined ? true : !!expSplitValues[h]);
+    if (!inc.length) { errEl.textContent = 'Select at least one member to split with.'; errEl.hidden = false; return; }
+    const totalCents = Math.round(amount * 100), base = Math.floor(totalCents / inc.length), rem = totalCents - base * inc.length;
+    inc.forEach((h, i) => splits.push({ h, amount: (base + (i < rem ? 1 : 0)) / 100, share: 1 }));
+  } else if (expSplitType === 'exact') {
+    let sum = 0;
+    (t.members || []).forEach(h => {
+      const a = Math.round((Number(expSplitValues[h]) || 0) * 100) / 100;
+      if (a > 0) { splits.push({ h, amount: a }); sum += a; }
+    });
+    if (!splits.length || Math.abs(Math.round((sum - amount) * 100)) > 1) {
+      errEl.textContent = 'Exact amounts must add up to ' + fmtMoney(amount, t.currency) + '.';
+      errEl.hidden = false;
+      return;
+    }
+  } else if (expSplitType === 'shares') {
+    let totalShares = 0, raw = [];
+    (t.members || []).forEach(h => {
+      const s = Number(expSplitValues[h]);
+      if (!isNaN(s) && s > 0) { raw.push({ h, share: Math.round(s * 100) / 100 }); totalShares += s; }
+    });
+    if (!raw.length || totalShares <= 0) { errEl.textContent = 'Enter at least one positive share.'; errEl.hidden = false; return; }
+    const targetCents = Math.round(amount * 100);
+    let allocated = 0;
+    raw.forEach((item, idx) => {
+      const cents = (idx === raw.length - 1) ? (targetCents - allocated) : Math.round(targetCents * (item.share / totalShares));
+      allocated += cents;
+      splits.push({ h: item.h, amount: cents / 100, share: item.share });
+    });
+  }
+
+  const receiptAlt = $('expReceiptAltInput').value.trim();
+  const capturedReceipt = expReceiptMedia ? { dataUrl: expReceiptMedia.dataUrl, alt: receiptAlt, previewUrl: expReceiptMedia.previewUrl } : null;
+  const removeRec = expRemoveReceipt;
+  const tabId = t.id;
+  const expId = editingExpenseId;
+
+  if (expId) {
+    const idx = (t.expenses || []).findIndex(x => String(x.id) === String(expId));
+    if (idx > -1) {
+      const old = t.expenses[idx];
+      t.expenses[idx] = Object.assign({}, old, {
+        title, amount, paidBy, splitType: expSplitType, splits,
+        receiptId: capturedReceipt ? '' : (removeRec ? '' : old.receiptId),
+        receiptAlt: capturedReceipt ? receiptAlt : (removeRec ? '' : receiptAlt),
+        receiptPreviewUrl: capturedReceipt ? capturedReceipt.previewUrl : (removeRec ? '' : old.receiptPreviewUrl)
+      });
+    }
+    clearExpReceiptState(true);
+    closeAllModals();
+    rerender();
+    queue(() => ({
+      action: 'EDIT_EXPENSE', tabId, expenseId: expId, title, amount, paidBy, splitType: expSplitType, splits,
+      receipt: capturedReceipt ? { dataUrl: capturedReceipt.dataUrl, alt: capturedReceipt.alt } : null,
+      receiptAlt, removeReceipt: removeRec
+    }), (res, last) => {
+      if (capturedReceipt && capturedReceipt.previewUrl) {
+        const savedExp = (res.tab.expenses || []).find(x => String(x.id) === String(expId));
+        if (savedExp && savedExp.receiptId) localMediaPreviews[savedExp.receiptId] = capturedReceipt.previewUrl;
+      }
+      if (last) { mergeTab(res.tab); rerender(); }
+    });
+  } else {
+    const tmpExpId = 'tmp_exp_' + Date.now();
+    t.expenses.unshift({
+      id: tmpExpId, title, amount, paidBy, splitType: expSplitType, splits,
+      receiptId: '', receiptAlt, receiptPreviewUrl: capturedReceipt ? capturedReceipt.previewUrl : '',
+      addedBy: me.handle, at: new Date().toISOString(), edits: []
+    });
+    clearExpReceiptState(true);
+    closeAllModals();
+    rerender();
+    queue(() => ({
+      action: 'ADD_EXPENSE', tabId, title, amount, paidBy, splitType: expSplitType, splits,
+      receipt: capturedReceipt ? { dataUrl: capturedReceipt.dataUrl, alt: capturedReceipt.alt } : null
+    }), (res, last) => {
+      if (capturedReceipt && capturedReceipt.previewUrl && res.tab.expenses && res.tab.expenses[0] && res.tab.expenses[0].receiptId) {
+        localMediaPreviews[res.tab.expenses[0].receiptId] = capturedReceipt.previewUrl;
+      }
+      if (last) { mergeTab(res.tab); rerender(); }
+    });
+  }
+});
+
+function openSettleModal(tabId, from, to, amt) {
+  const t = findTab(tabId);
+  if (!t) return;
+  activeTabId = t.id;
+  const opts = (t.members || []).map(h => {
+    const u = userOf(h);
+    return `<option value="${esc(h)}">${esc(u.name)} (${esc(h)})</option>`;
+  }).join('');
+  $('settleFromSelect').innerHTML = opts;
+  $('settleToSelect').innerHTML = opts;
+  $('settleFromSelect').value = from || me.handle;
+  const other = (t.members || []).find(h => h !== (from || me.handle)) || me.handle;
+  $('settleToSelect').value = to || other;
+  $('settleAmountLabel').textContent = 'Amount (' + t.currency + ')';
+  $('settleAmountInput').value = amt ? Number(amt).toFixed(2) : '';
+  $('settleNoteInput').value = '';
+  $('settleFormError').hidden = true;
+  openModal('settleModal');
+  setTimeout(() => $('settleAmountInput').focus(), 50);
+}
+
+$('settleForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = findTab(activeTabId);
+  if (!t) return;
+  const errEl = $('settleFormError'); errEl.hidden = true;
+  const from = $('settleFromSelect').value;
+  const to = $('settleToSelect').value;
+  const amount = Math.round((Number($('settleAmountInput').value) || 0) * 100) / 100;
+  const note = $('settleNoteInput').value.trim();
+  if (from === to) { errEl.textContent = 'Choose two different members.'; errEl.hidden = false; return; }
+  if (isNaN(amount) || amount <= 0) { errEl.textContent = 'Enter a valid amount.'; errEl.hidden = false; return; }
+
+  t.settlements.unshift({
+    id: 'tmp_set_' + Date.now(), from, to, amount, note, by: me.handle, at: new Date().toISOString()
+  });
+  const tabId = t.id;
+  closeAllModals();
+  rerender();
+  queue(() => ({ action: 'ADD_SETTLEMENT', tabId, from, to, amount, note }), (res, last) => {
+    if (last) { mergeTab(res.tab); rerender(); }
+  });
+});
+
+function showExpenseHistory(tabId, expId) {
+  const t = findTab(tabId);
+  if (!t) return;
+  const exp = (t.expenses || []).find(e => String(e.id) === String(expId));
+  if (!exp) return;
+  const payer = userOf(exp.paidBy);
+  const current = `<div class="history-item"><div class="history-time">Current version</div><div><b>${esc(exp.title)}</b> — ${esc(fmtMoney(exp.amount, t.currency))} (paid by ${esc(payer.name)})</div></div>`;
+  const prior = (exp.edits || []).slice().reverse().map(ed => {
+    const byU = userOf(ed.by || exp.addedBy);
+    const oldPayer = userOf(ed.paidBy || exp.paidBy);
+    return `<div class="history-item"><div class="history-time">Before edit by ${esc(byU.name)} · ${formatTime(ed.time)}</div><div><b>${esc(ed.title)}</b> — ${esc(fmtMoney(ed.amount, t.currency))} (paid by ${esc(oldPayer.name)})</div></div>`;
+  }).join('');
+  $('historyModalTitle').textContent = 'Expense History';
+  $('modalHistoryContent').innerHTML = current + prior;
   openModal('historyModal');
 }
-function showAltModal(id) {
-  const p = findPost(id);
-  if (!p || !p.media || !p.media.alt) return;
-  $('altModalText').textContent = p.media.alt;
-  openModal('altModal');
-}
-function openLightbox(id) {
-  const p = findPost(id);
-  if (!p || !p.media) return;
-  const img = $('lightboxImg');
-  const src = mediaSrc(p.media, 1600);
-  img.onerror = p.media.id ? () => resolveDriveMedia(img, p.media.id, 1600) : null;
-  delete img.dataset.fb;
-  img.src = src;
-  img.alt = p.media.alt || 'Post image';
-  const cap = $('lightboxCaption');
-  if (p.media.alt) { cap.textContent = p.media.alt; cap.hidden = false; }
-  else { cap.textContent = ''; cap.hidden = true; }
-  openModal('lightboxModal');
-}
-function switchFeed(type) {
+
+/* ---------- feed ---------- */
+function setFeed(type) {
   currentFeed = type;
   $('btn-chronological').classList.toggle('active', type === 'chronological');
   $('btn-curated').classList.toggle('active', type === 'curated');
-  rerender();
+  $('feedHint').hidden = type !== 'curated';
+  renderTimeline();
 }
 
-/* ---------- paging: "Load older posts" ---------- */
-const olderThan = (p, k) => p.timestamp < k.t || (p.timestamp === k.t && String(p.id) < k.id);
-const keyOlder = (a, b) => a.t < b.t || (a.t === b.t && a.id < b.id);   // cursor vs cursor
-function oldestKey(list) {            // the cursor: (timestamp, id) of the oldest saved post we hold
-  let best = null;
-  list.forEach(p => {
-    if (isTmp(p.id)) return;
-    const k = { t: p.timestamp, id: String(p.id) };
-    if (!best || keyOlder(k, best)) best = k;
-  });
-  return best;
+function visiblePosts(onlyHandle) {
+  let list = posts.filter(canViewPost);
+  if (onlyHandle) return list.filter(p => p.handle === onlyHandle);
+  if (activeTag) list = list.filter(p => tagRegex(activeTag).test(p.content));
+  return list;
 }
-// A refresh brings the newest page. Keep the older pages already loaded so the feed does not collapse.
-function mergeFirstPage(fresh, serverHasMore) {
-  const have = new Set(fresh.map(p => String(p.id))), edge = oldestKey(fresh);
-  const older = edge ? posts.filter(p => !isTmp(p.id) && !have.has(String(p.id)) && olderThan(p, edge)) : [];
-  posts = fresh.concat(older);
-  hasMore = older.length ? hasMore : serverHasMore;
+
+// Top Trust ranks by constructive reactions, weighted by the author's trust, with newer posts getting a boost.
+function postScore(p) {
+  const rx = p.reactions || {};
+  const points = (rx.helpful || 0) * 3 + (rx.insightful || 0) * 3 + (rx.thoughtful || 0) * 2 + (p.replies || []).length * 1.5;
+  const trust = typeof userOf(p.handle).trust === 'number' ? userOf(p.handle).trust : 50;
+  const ageHours = Math.max(0, (Date.now() - toTime(p.timestamp)) / 3600000);
+  return (points + 1) * (trust / 50) / Math.pow(ageHours + 2, 1.35);
 }
-async function loadMore() {
-  if (loadingMore) return;
-  const handle = viewingProfileHandle, key = handle ? String(handle).toLowerCase() : '';
-  if (!(handle ? profileMore[key] : hasMore)) return;
-  const before = oldestKey(handle ? allPosts().filter(p => p.handle === handle) : posts);
-  loadingMore = true; rerender();
-  try {
-    const res = await api(handle ? { action: 'GET_PROFILE', token, handle, before } : { action: 'LOAD_MORE', token, before });
-    if (res.status !== 'success') throw res;
-    ingestUsers(res.users);
-    if (handle) { ingestPosts(res.posts); profileMore[key] = !!res.hasMore; }
-    else {
-      const have = new Set(posts.map(p => String(p.id)));
-      (res.posts || []).forEach(p => { if (!have.has(String(p.id))) posts.push(p); });
-      hasMore = !!res.hasMore;
-    }
-  } catch (err) {
-    if (err && err.code === 'AUTH') { signOut(err.message); return; }
-    setStatus('error', (err && err.message) || 'Could not load older posts. Tap to retry.');
+
+function renderTimeline(onlyHandle) {
+  if (onlyHandle === undefined) onlyHandle = viewingProfileHandle;
+  const tl = $('timeline');
+  const sorted = visiblePosts(onlyHandle);
+  if (!onlyHandle && currentFeed === 'curated') {
+    sorted.sort((a, b) => postScore(b) - postScore(a));
+  } else {
+    sorted.sort((a, b) => toTime(b.timestamp) - toTime(a.timestamp));
   }
-  loadingMore = false; rerender();
+  const hasOlder = onlyHandle ? !!profileMore[onlyHandle] : (hasMore && !activeTag && currentFeed === 'chronological');
+  const tail = hasOlder
+    ? `<button class="btn-secondary load-more" data-action="load-more"${loadingMore ? ' disabled' : ''}>${loadingMore ? 'Loading…' : 'Load older posts'}</button>`
+    : (sorted.length && !onlyHandle && activeTag ? '<div class="list-note">Filtered to loaded posts.</div>' : '');
+  tl.innerHTML = sorted.length
+    ? sorted.map(p => renderPostHTML(p)).join('') + tail
+    : `<div class="empty">${onlyHandle ? 'No posts to show.' : activeTag ? 'No posts tagged #' + esc(activeTag) + '.' : 'No posts yet. Write the first one above.'}</div>`;
 }
 
-/* ---------- trust ranking, merging server data ---------- */
-const trustOf = (u) => (u && typeof u.trust === 'number') ? u.trust : 50;
-// "Top Trust": constructive reactions x author trust, with a gentle decay so fresh posts can surface
-function rankScore(p) {
-  const rx = p.reactions || {}, n = (rx.helpful || 0) + (rx.insightful || 0) + (rx.thoughtful || 0);
-  const ageDays = Math.max(0, (Date.now() - toTime(p.timestamp)) / 86400000);
-  return (1 + n) * (trustOf(userOf(p.handle)) / 100) / Math.pow(ageDays + 2, 1.3);
+const AUDIENCE_LABEL = { Public: '🌐 Everyone', Followers: '🔒 Followers Only', Circle: '👥 Close Circle' };
+const AUDIENCE_CLASS = { Followers: ' followers', Circle: ' circle' };
+
+function postMediaHTML(p) {
+  const m = p.media;
+  if (!m) return '';
+  const src = mediaSrc(m, 1024);
+  if (!src) return '';
+  const alt = m.alt || '';
+  const altBtn = alt
+    ? `<button type="button" class="alt-badge" data-action="show-alt" data-id="${esc(p.id)}" title="Read image description">ALT</button>`
+    : '';
+  const fallback = m.id
+    ? ` onerror="resolveDriveMedia(this,'${esc(m.id)}',1024)"`
+    : '';
+  return `<div class="post-media">
+    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" data-action="lightbox" data-id="${esc(p.id)}"${fallback}>
+    ${altBtn}
+  </div>`;
 }
-function allPosts() {
-  const have = new Set(posts.map(p => String(p.id)));
-  return posts.concat(Object.keys(extraPosts).map(k => extraPosts[k]).filter(p => !have.has(String(p.id))));
+
+function renderPostHTML(p, opts) {
+  opts = opts || {};
+  const u = userOf(p.handle), own = me && p.handle === me.handle, temp = isTmp(p.id);
+  const edited = p.edits && p.edits.length > 0;
+  const aud = String(p.audience || 'Public');
+  const replyOpen = !opts.inThread && activeReplyPostId === p.id;
+  const replies = p.replies || [];
+  const repliesBlock = opts.inThread ? '' : `
+      ${replies.length ? `<div class="replies">${replies.map(r => {
+        const ru = userOf(r.handle);
+        return `<div class="reply">
+          <div class="reply-head"><strong><button class="display-name" data-action="profile" data-handle="${esc(r.handle)}">${esc(ru.name)}</button> <span class="handle">${esc(ru.handle)}</span></strong><span>${formatTime(r.timestamp)}</span></div>
+          <div class="reply-body">${richText(r.content)}</div>
+        </div>`;
+      }).join('')}</div>` : ''}
+      ${replyOpen ? `<div class="reply-composer">
+        <input type="text" id="replyInput-${esc(p.id)}" maxlength="500" placeholder="Write a reply…" onkeydown="if(event.key==='Enter'){event.preventDefault();submitReply('${esc(p.id)}');}">
+        <button class="btn-primary btn-sm" data-action="send-reply" data-id="${esc(p.id)}">Reply</button>
+      </div>` : ''}`;
+
+  return `
+    <article class="card post-card${temp ? ' pending' : ''}" data-post-id="${esc(p.id)}">
+      <div class="post-header">
+        ${avatarHTML(u, true)}
+        <div class="post-id">
+          <div class="username-row">
+            <button class="display-name" data-action="profile" data-handle="${esc(p.handle)}">${esc(u.name)}</button>
+            <span class="handle">${esc(u.handle)}</span>
+            ${u.reputation ? `<span class="reputation-badge">${esc(u.reputation)}</span>` : ''}
+          </div>
+          <div class="post-meta"${opts.inThread || temp ? '' : ` data-action="open-thread" data-id="${esc(p.id)}"`}>
+            <span>${formatTime(p.timestamp)}</span>
+            <span>·</span>
+            <span class="audience-pill${AUDIENCE_CLASS[aud] || ''}">${AUDIENCE_LABEL[aud] || esc(aud)}</span>
+          </div>
+        </div>
+        ${edited ? `<button class="edited-pill" data-action="history" data-id="${esc(p.id)}">Edited</button>` : ''}
+      </div>
+      ${p.content ? `<div class="post-content"${opts.inThread || temp ? '' : ` data-action="open-thread" data-id="${esc(p.id)}"`}>${richText(p.content)}</div>` : ''}
+      ${postMediaHTML(p)}
+      ${reactionsHTML(p, own, temp)}
+      <div class="post-actions">
+        <button class="action-btn" data-action="reply" data-id="${esc(p.id)}" aria-expanded="${replyOpen}"${temp ? ' disabled' : ''}>${ICON_REPLY}Reply (${replies.length})</button>
+        <button class="action-btn${p.iRecirculated ? ' active' : ''}" data-action="recirculate" data-id="${esc(p.id)}" aria-pressed="${!!p.iRecirculated}"${temp ? ' disabled' : ''}>${ICON_RECIRC}${p.iRecirculated ? 'Recirculated' : 'Recirculate'} (${p.recirculates || 0})</button>
+        ${own ? `<button class="action-btn push" data-action="edit" data-id="${esc(p.id)}"${temp ? ' disabled' : ''}>${ICON_EDIT}Edit</button>` : ''}
+        ${own ? `<button class="action-btn icon-only" data-action="delete" data-id="${esc(p.id)}" aria-label="Delete post" title="Delete post"${temp ? ' disabled' : ''}>${ICON_DELETE}</button>` : ''}
+      </div>
+      ${repliesBlock}
+    </article>`;
 }
-function ingestUsers(map) {
-  Object.keys(map || {}).forEach(h => {
-    if (me && h === me.handle) Object.assign(me, map[h]);
-    else users[h] = Object.assign(users[h] || {}, map[h]);
+
+/* ---------- actions ---------- */
+const AUDIENCE_HINT = {
+  Followers: 'Only people who follow you can see this post.',
+  Circle: 'Only people in your close circle (and mutual follows, if enabled) can see this post.'
+};
+function updateComposerMeta() {
+  const txt = $('postContent').value;
+  const n = txt.length;
+  const hasText = txt.trim().length > 0;
+  const hasImg = !!pendingMedia;
+  $('publishBtn').disabled = compressingMedia || (!hasText && !hasImg) || n > MAX_POST;
+  $('charCount').textContent = n > MAX_POST - 100 ? (MAX_POST - n) : '';
+  $('charCount').classList.toggle('warn', n > MAX_POST - 20);
+  const hint = AUDIENCE_HINT[$('postAudience').value] || '';
+  $('audienceHint').textContent = hint;
+  $('audienceHint').hidden = !hint;
+}
+function publishPost() {
+  if (compressingMedia) return;
+  const content = $('postContent').value.trim();
+  if ((!content && !pendingMedia) || content.length > MAX_POST) return;
+  const audience = $('postAudience').value;
+  const alt = pendingMedia ? $('postAltInput').value.trim() : '';
+  const capturedMedia = pendingMedia ? { dataUrl: pendingMedia.dataUrl, previewUrl: pendingMedia.previewUrl, alt } : null;
+
+  $('postContent').value = '';
+  clearDraft();
+  clearComposerMedia(true); // keep previewUrl alive for the optimistic post card
+
+  const tmpId = 'tmp_' + Date.now();
+  posts.unshift({
+    id: tmpId, handle: me.handle, content, timestamp: new Date().toISOString(), audience,
+    recirculates: 0, iRecirculated: false, replies: [], edits: [],
+    media: capturedMedia ? { id: '', alt: capturedMedia.alt, previewUrl: capturedMedia.previewUrl } : null
+  });
+  rerender();
+
+  queue(() => ({
+    action: 'ADD_POST',
+    content,
+    audience,
+    media: capturedMedia ? { dataUrl: capturedMedia.dataUrl, alt: capturedMedia.alt } : null
+  }), (res, last) => {
+    idMap[tmpId] = res.post.id;
+    if (capturedMedia && capturedMedia.previewUrl && res.post.media && res.post.media.id) {
+      localMediaPreviews[res.post.media.id] = capturedMedia.previewUrl;
+    }
+    const i = posts.findIndex(p => p.id === tmpId);
+    if (i > -1) posts[i] = res.post;
+    if (last) rerender();
+  }, () => {
+    if (capturedMedia && capturedMedia.previewUrl) {
+      try { URL.revokeObjectURL(capturedMedia.previewUrl); } catch (e) {}
+    }
   });
 }
-function ingestPosts(list) {
-  (list || []).forEach(p => {
-    const i = posts.findIndex(x => String(x.id) === String(p.id));
-    if (i > -1) { if (!pending) posts[i] = p; } // never clobber optimistic edits that are still saving
-    else extraPosts[String(p.id)] = p;
-  });
+
+function toggleReply(id) {
+  if (isTmp(id)) return;
+  activeReplyPostId = activeReplyPostId === id ? null : id;
+  rerender();
+  if (activeReplyPostId) setTimeout(() => { const el = $('replyInput-' + id); if (el) el.focus(); }, 20);
 }
-const isOn = (name) => !threadPostId && !viewingProfileHandle && tab === name;
+function submitReply(id) {
+  const real = realId(id);
+  const input = $('replyInput-' + id) || $('threadReplyInput');
+  if (!input) return;
+  const content = input.value.trim();
+  const post = findPost(real);
+  if (!content || !post) return;
+  post.replies.push({ id: 'tmp', handle: me.handle, content, timestamp: new Date().toISOString() });
+  input.value = '';
+  if (!threadPostId) activeReplyPostId = null;
+  rerender();
+  queue(() => ({ action: 'ADD_REPLY', id: real, content }), mergeAndRender);
+}
+
+function toggleRecirculate(id) {
+  const real = realId(id), post = findPost(real);
+  if (!post || isTmp(real)) return;
+  const on = !post.iRecirculated;
+  post.iRecirculated = on;
+  post.recirculates = Math.max(0, (post.recirculates || 0) + (on ? 1 : -1));
+  rerender();
+  queue(() => ({ action: 'SET_RECIRCULATE', id: real, on }), mergeAndRender);
+}
+
+function openEditModal(id) {
+  const post = findPost(realId(id));
+  if (!post) return;
+  editingPostId = post.id;
+  $('editPostInput').value = post.content;
+  const hasMedia = !!post.media;
+  $('editAltGroup').hidden = !hasMedia;
+  $('editAltInput').value = hasMedia ? (post.media.alt || '') : '';
+  $('editError').hidden = true;
+  openModal('editModal');
+  setTimeout(() => $('editPostInput').focus(), 50);
+}
+function saveEditedPost(e) {
+  e.preventDefault();
+  const content = $('editPostInput').value.trim();
+  const post = findPost(editingPostId);
+  if (!post) return;
+  if (!content && !post.media) {
+    $('editError').textContent = 'A post without an image cannot be empty.';
+    $('editError').hidden = false;
+    return;
+  }
+  const nextAlt = post.media ? $('editAltInput').value.trim() : undefined;
+  const textChanged = content !== post.content;
+  const altChanged = post.media && nextAlt !== (post.media.alt || '');
+  if (textChanged) {
+    post.edits.push({ text: post.content, time: new Date().toISOString() });
+    post.content = content;
+  }
+  if (altChanged) {
+    post.media.alt = nextAlt;
+  }
+  const id = post.id;
+  closeAllModals();
+  rerender();
+  if (textChanged || altChanged) {
+    queue(() => ({ action: 'EDIT_POST', id, content, alt: nextAlt }), mergeAndRender);
+  }
+}
+
+async function deletePost(id) {
+  const real = realId(id);
+  if (isTmp(real)) return;
+  const ok = await confirmDialog('Delete this post?', 'This removes the post (and any attached image) from Pulse.', 'Delete');
+  if (!ok) return;
+  posts = posts.filter(p => String(p.id) !== String(real));
+  delete extraPosts[String(real)];
+  if (threadPostId === String(real)) { goBack(); } else { rerender(); }
+  queue(() => ({ action: 'DELETE_POST', id: real }), null);
+}
+
+function showHistory(id) {
+  const post = findPost(realId(id));
+  if (!post) return;
+  const current = `<div class="history-item"><div class="history-time">Current version</div><div>${esc(post.content)}</div></div>`;
+  const prior = post.edits.slice().reverse().map(ed => `<div class="history-item"><div class="history-time">Before edit · ${formatTime(ed.time)}</div><div>${esc(ed.text)}</div></div>`).join('');
+  $('historyModalTitle').textContent = 'Revision History';
+  $('modalHistoryContent').innerHTML = current + prior;
+  openModal('historyModal');
+}
+
+function showAltModal(id) {
+  const post = findPost(realId(id));
+  if (!post || !post.media || !post.media.alt) return;
+  $('altModalText').textContent = post.media.alt;
+  openModal('altModal');
+}
+
+function openLightbox(id) {
+  const post = findPost(realId(id));
+  if (!post || !post.media) return;
+  const src = mediaSrc(post.media, 1600);
+  if (!src) return;
+  const img = $('lightboxImg');
+  delete img.dataset.fb;
+  img.onerror = post.media.id ? () => resolveDriveMedia(img, post.media.id, 1600) : null;
+  img.src = src;
+  img.alt = post.media.alt || '';
+  const cap = $('lightboxCaption');
+  if (post.media.alt) {
+    cap.textContent = post.media.alt;
+    cap.hidden = false;
+  } else {
+    cap.textContent = '';
+    cap.hidden = true;
+  }
+  $('lightboxModal').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+
+function openReceiptLightbox(tabId, expId) {
+  const t = findTab(tabId);
+  if (!t) return;
+  const exp = (t.expenses || []).find(e => String(e.id) === String(expId));
+  if (!exp || (!exp.receiptId && !exp.receiptPreviewUrl)) return;
+  const src = exp.receiptPreviewUrl || mediaSrc({ id: exp.receiptId }, 1600);
+  const img = $('lightboxImg');
+  delete img.dataset.fb;
+  img.onerror = exp.receiptId ? () => resolveDriveMedia(img, exp.receiptId, 1600) : null;
+  img.src = src;
+  img.alt = exp.receiptAlt || exp.title || 'Receipt';
+  const cap = $('lightboxCaption');
+  cap.textContent = exp.receiptAlt || (exp.title + ' — ' + fmtMoney(exp.amount, t.currency));
+  cap.hidden = false;
+  $('lightboxModal').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+
+/* ---------- modals ---------- */
+function openModal(id) {
+  $(id).classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  if ($('lightboxModal').classList.contains('open')) {
+    $('lightboxModal').classList.remove('open');
+    $('lightboxImg').src = '';
+  }
+  peopleModalHandle = null;
+  document.body.classList.remove('modal-open');
+  if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
+}
+document.querySelectorAll('.modal-overlay, .lightbox-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeAllModals(); }));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAllModals));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
+
+/* ---------- reactions, thread, activity, search ---------- */
+const RX_META = [
+  ['helpful', '<svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>', 'Helpful'],
+  ['insightful', '<svg viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>', 'Insightful'],
+  ['thoughtful', '<svg viewBox="0 0 24 24"><path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/></svg>', 'Thoughtful']
+];
+const RX_VERB = { helpful: 'found your post helpful', insightful: 'found your post insightful', thoughtful: 'found your post thoughtful' };
+
+function reactionsHTML(p, own, temp) {
+  const rx = p.reactions || {}, mine = p.myReaction || null;
+  const chips = RX_META.map(([k, ic, label]) => {
+    const n = rx[k] || 0;
+    if (own) return n ? `<span class="chip static">${ic}<span>${label}</span><b>${n}</b></span>` : '';
+    const on = mine === k;
+    return `<button class="chip${on ? ' on' : ''}" data-action="react" data-id="${esc(p.id)}" data-rx="${k}" aria-pressed="${on}"${temp ? ' disabled' : ''}>${ic}<span>${label}</span>${n ? `<b>${n}</b>` : ''}</button>`;
+  }).join('');
+  return chips ? `<div class="reactions">${chips}</div>` : '';
+}
+
+function toggleReaction(id, kind) {
+  const real = realId(id), post = findPost(real);
+  if (!post || isTmp(real) || !me || post.handle === me.handle) return;
+  const rx = Object.assign({ helpful: 0, insightful: 0, thoughtful: 0 }, post.reactions);
+  const prev = post.myReaction || null, next = prev === kind ? null : kind;
+  if (prev) rx[prev] = Math.max(0, (rx[prev] || 0) - 1);
+  if (next) rx[next] = (rx[next] || 0) + 1;
+  post.reactions = rx; post.myReaction = next;
+  rerender();
+  queue(() => ({ action: 'SET_REACTION', id: real, type: next }), mergeAndRender);
+}
+
+// Single-post thread view
+function renderThread() {
+  const el = $('threadView'), post = findPost(threadPostId);
+  if (!post) {
+    el.innerHTML = threadError
+      ? `<div class="empty">${esc(threadError)}</div>`
+      : '<div class="empty">Loading thread…</div>';
+    return;
+  }
+  const replies = (post.replies || []).map(r => {
+    const ru = userOf(r.handle);
+    return `<div class="card reply-card">${avatarHTML(ru, true, 'sm')}<div class="reply-main">
+      <div class="reply-head"><button class="display-name" data-action="profile" data-handle="${esc(r.handle)}">${esc(ru.name)}</button> <span class="handle">${esc(ru.handle)}</span> <span>· ${formatTime(r.timestamp)}</span></div>
+      <div class="reply-body">${richText(r.content)}</div>
+    </div></div>`;
+  }).join('');
+  el.innerHTML = renderPostHTML(post, { inThread: true }) +
+    `<div class="card reply-box">
+      <textarea id="threadReplyInput" rows="2" maxlength="500" placeholder="Write a reply…"></textarea>
+      <div class="reply-box-bar"><button class="btn-primary btn-sm" data-action="send-reply" data-id="${esc(post.id)}">Reply</button></div>
+    </div>
+    <h2 class="section-title">Replies (${(post.replies || []).length})</h2>` +
+    (replies || '<div class="empty small">No replies yet. Start the thread above.</div>');
+  if (threadFocus) { threadFocus = false; setTimeout(() => { const i = $('threadReplyInput'); if (i) i.focus(); }, 40); }
+}
+
+async function ensureThread(id) {
+  threadError = '';
+  if (!findPost(id)) {
+    try {
+      const res = await api({ action: 'GET_POST', token, id });
+      if (res.status !== 'success') throw res;
+      Object.assign(users, res.users || {});
+      extraPosts[String(res.post.id)] = res.post;
+      if (threadPostId === id) renderThread();
+    } catch (err) {
+      if (err && err.code === 'AUTH') { signOut(err.message); return; }
+      threadError = (err && err.message) || 'Could not load that post.';
+      if (threadPostId === id) renderThread();
+    }
+  }
+}
+
+// Activity
+function renderActivity() {
+  const el = $('activityList'), items = activity.items || [];
+  const seen = activitySeenPrev || activity.seen || '';
+  if (!items.length) { el.innerHTML = '<div class="empty">Nothing here yet. Replies, reactions and @mentions show up here.</div>'; return; }
+  const rxIcon = {}; RX_META.forEach(([k, ic]) => { rxIcon[k] = ic; });
+  el.innerHTML = items.map(it => {
+    const u = userOf(it.handle);
+    const ic = it.type === 'reply' ? ICON_REPLY : it.type === 'mention' ? ICON_AT : (rxIcon[it.kind] || ICON_CHECK);
+    const verb = it.type === 'reply' ? 'replied to your post' : it.type === 'mention' ? 'mentioned you' : (RX_VERB[it.kind] || 'reacted');
+    const isNew = seen && it.at > seen;
+    return `<button class="card act-item${isNew ? ' new' : ''}" data-action="open-thread" data-id="${esc(it.postId)}">
+      <span class="act-icon" aria-hidden="true">${ic}</span>
+      ${avatarHTML(u, false, 'sm')}
+      <div class="act-main">
+        <div class="act-line"><strong>${esc(u.name)}</strong> <span class="handle">${esc(u.handle)}</span> ${verb} · <span class="handle">${formatTime(it.at)}</span></div>
+        ${it.snippet ? `<div class="act-snip">${esc(it.snippet)}</div>` : ''}
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function openActivity() {
+  activitySeenPrev = activity.seen || '';
+  renderActivity();
+  if (activity.unread > 0) {
+    activity.unread = 0;
+    const newest = activity.items[0] && activity.items[0].at;
+    if (newest && newest > activity.seen) activity.seen = newest;
+    updateTabbar();
+    queue(() => ({ action: 'MARK_SEEN' }), (res, last) => { if (last && res.seen) activity.seen = res.seen; });
+  }
+}
+
+// Search + member directory
+function memberRowHTML(d, opts) {
+  opts = opts || {};
+  const u = userOf(d[0]);
+  const inCircle = me && Array.isArray(me.circle) && me.circle.includes(d[0]);
+  const btn = opts.circleToggle
+    ? `<button class="btn-secondary btn-sm${inCircle ? ' circle-active' : ''}" data-action="toggle-circle" data-handle="${esc(d[0])}">${inCircle ? 'In circle' : 'Add back'}</button>`
+    : '';
+  return `<div class="card member-row" role="button" tabindex="0" data-action="profile" data-handle="${esc(d[0])}">
+    <div class="avatar hue" style="--hue:${hueOf(d[0])}">${safeImg(u.avatar) ? `<img src="${esc(safeImg(u.avatar))}" alt="">` : esc((d[1] || d[0]).replace('@', '').charAt(0).toUpperCase())}</div>
+    <div class="member-main"><div class="name">${esc(d[1])}</div><div class="handle">${esc(d[0])}</div></div>
+    ${btn}
+    <span class="reputation-badge">Trust ${d[2]}</span>
+  </div>`;
+}
+
+function renderSearch() {
+  document.querySelectorAll('#searchMode button').forEach(b => b.classList.toggle('active', b.dataset.mode === searchMode));
+  const q = searchQuery.trim().toLowerCase(), box = $('searchResults');
+  if (searchMode === 'members') {
+    const list = directory.filter(d => !q || d[0].toLowerCase().includes(q) || d[1].toLowerCase().includes(q));
+    list.sort((a, b) => a[1].localeCompare(b[1]));
+    box.innerHTML = list.length ? list.map(d => memberRowHTML(d)).join('') : '<div class="empty">No matching members.</div>';
+    return;
+  }
+  if (q.length < 2) { box.innerHTML = '<div class="empty">Type at least 2 characters to search posts.</div>'; return; }
+  if (searchDone !== q) { box.innerHTML = '<div class="empty">Searching…</div>'; return; }
+  const hits = searchIds.map(findPost).filter(Boolean);
+  box.innerHTML = hits.length ? hits.map(p => renderPostHTML(p)).join('') : '<div class="empty">No matching posts.</div>';
+}
+
+function runPostSearch() {
+  const q = searchQuery.trim().toLowerCase(), seq = ++searchSeq;
+  if (q.length < 2) { searchIds = []; searchDone = ''; renderSearch(); return; }
+  renderSearch();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    try {
+      const res = await api({ action: 'SEARCH_POSTS', token, q });
+      if (seq !== searchSeq) return;
+      if (res.status !== 'success') throw res;
+      Object.assign(users, res.users || {});
+      res.posts.forEach(p => { if (!findPost(p.id)) extraPosts[String(p.id)] = p; });
+      searchIds = res.posts.map(p => String(p.id));
+      searchDone = q;
+      if (tab === 'search' && searchMode === 'posts') renderSearch();
+    } catch (err) {
+      if (err && err.code === 'AUTH') { signOut(err.message); return; }
+      if (seq === searchSeq && tab === 'search') $('searchResults').innerHTML = '<div class="empty">Could not search right now.</div>';
+    }
+  }, 260);
+}
+
+/* ---------- pagination + profile loading ---------- */
+function mergeFirstPage(fresh, serverMore) {
+  const ids = new Set(fresh.map(p => String(p.id)));
+  const older = posts.filter(p => !ids.has(String(p.id)) && !isTmp(p.id));
+  const mine = posts.filter(p => isTmp(p.id));
+  posts = mine.concat(fresh, older);
+  hasMore = serverMore || older.length > 0;
+}
+function mergePosts(list) {
+  const idx = {}; posts.forEach((p, i) => { idx[String(p.id)] = i; });
+  list.forEach(p => { const k = String(p.id); if (k in idx) posts[idx[k]] = p; else { idx[k] = posts.length; posts.push(p); } });
+}
+function oldestCursor(list) {
+  if (!list.length) return null;
+  let o = list[0];
+  list.forEach(p => { if (p.timestamp < o.timestamp || (p.timestamp === o.timestamp && String(p.id) < String(o.id))) o = p; });
+  return { t: o.timestamp, id: String(o.id) };
+}
 
 async function ensureProfile(handle) {
   try {
     const res = await api({ action: 'GET_PROFILE', token, handle });
     if (res.status !== 'success') return;
-    ingestUsers(res.users);
-    ingestUsers({ [res.user.handle]: res.user });
-    ingestPosts(res.posts);
-    const pkey = String(handle).toLowerCase();
-    profileMore[pkey] = !!res.hasMore;
-    const edge = oldestKey(res.posts || []), held = allPosts().filter(p => String(p.handle).toLowerCase() === pkey);
-    if (edge && held.some(p => olderThan(p, edge))) { // we already hold a deeper slice (loaded via the feed): ask what lies beyond it
-      const r2 = await api({ action: 'GET_PROFILE', token, handle, before: oldestKey(held) });
-      if (r2.status === 'success') { ingestUsers(r2.users); ingestPosts(r2.posts); profileMore[pkey] = !!r2.hasMore; }
-    }
-    if (!threadPostId && viewingProfileHandle && viewingProfileHandle.toLowerCase() === pkey) rerender();
-    if (peopleModalHandle && peopleModalHandle.toLowerCase() === pkey) renderPeopleModal();
-  } catch (e) { /* the profile still shows what we already have */ }
-}
-
-/* ---------- reactions ---------- */
-function toggleReaction(id, kind) {
-  const p = findPost(id);
-  if (!p || p.handle === me.handle || isTmp(id)) return;
-  const prev = p.myReaction || null, next = prev === kind ? null : kind;
-  p.reactions = Object.assign({ helpful: 0, insightful: 0, thoughtful: 0 }, p.reactions);
-  if (prev) p.reactions[prev] = Math.max(0, p.reactions[prev] - 1);
-  if (next) p.reactions[next] += 1;
-  p.myReaction = next;
-  rerender();
-  queue(() => ({ action: 'SET_REACTION', id: realId(id), type: next }), mergeAndRender);
-}
-
-/* ---------- thread page ---------- */
-async function ensureThread(id) {
-  threadError = '';
-  try { // always fetch: what we hold locally may be older than the reply or reaction you were notified about
-    const res = await api({ action: 'GET_POST', token, id });
-    if (res.status !== 'success') throw res;
-    ingestUsers(res.users);
-    ingestPosts([res.post]); // replaces our copy (unless saves are pending) or keeps it as an extra
-  } catch (err) { if (!findPost(id)) threadError = (err && err.message) || 'Could not open that post.'; }
-  if (threadPostId && String(threadPostId) === String(id)) renderThread();
-}
-function replyHTML(r) {
-  const ru = userOf(r.handle);
-  return `<div class="card reply-card">${avatarHTML(ru, true, 'sm')}<div class="reply-main">
-    <div class="reply-head"><button class="display-name" data-action="profile" data-handle="${esc(ru.handle)}">${esc(ru.name)}</button><span class="handle">${esc(r.handle)}</span><span class="post-meta">${formatTime(r.timestamp)}</span></div>
-    <div class="reply-body">${richText(r.content)}</div></div></div>`;
-}
-function renderThread() {
-  const el = $('threadView'), p = findPost(threadPostId);
-  if (!p) { el.innerHTML = '<div class="empty">' + esc(threadError || 'Loading…') + '</div>'; return; }
-  const old = $('threadReplyInput'), draft = old ? old.value : '', hadFocus = !!old && document.activeElement === old;
-  const replies = p.replies || [], id = esc(p.id);
-  el.innerHTML = postCardHTML(p, { thread: true }) +
-    `<h2 class="section-title">Replies (${replies.length})</h2>` +
-    (replies.length ? replies.map(replyHTML).join('') : '<div class="empty small">No replies yet. Start the conversation.</div>') +
-    `<div class="card reply-box"><textarea id="threadReplyInput" rows="2" maxlength="500" placeholder="Reply responsibly…"></textarea>
-      <div class="reply-box-bar"><span class="char-count" id="replyCount"></span><button class="btn-primary btn-sm" id="threadReplyBtn" data-action="thread-reply" data-id="${id}" disabled>Reply</button></div></div>`;
-  const ta = $('threadReplyInput');
-  if (draft) ta.value = draft;
-  updateReplyMeta();
-  if (hadFocus || threadFocus) {
-    const fresh = threadFocus; threadFocus = false;
-    ta.focus();
-    if (fresh && ta.scrollIntoView) ta.scrollIntoView({ block: 'center' });
+    users[res.user.handle] = Object.assign(users[res.user.handle] || {}, res.user);
+    Object.assign(users, res.users || {});
+    mergePosts(res.posts);
+    profileMore[res.user.handle] = !!res.hasMore;
+    if (viewingProfileHandle === res.user.handle) rerender();
+    if (peopleModalHandle === res.user.handle) renderPeopleModal();
+  } catch (err) {
+    if (err && err.code === 'AUTH') signOut(err.message);
   }
 }
-function updateReplyMeta() {
-  const ta = $('threadReplyInput'), b = $('threadReplyBtn');
-  if (!ta || !b) return;
-  b.disabled = !ta.value.trim();
-  $('replyCount').textContent = ta.value.length ? ta.value.length + '/500' : '';
-}
-function submitThreadReply(id) {
-  const ta = $('threadReplyInput'), text = ta ? ta.value.trim() : '', p = findPost(id);
-  if (!text || !p) return;
-  p.replies = (p.replies || []).concat({ id: 'tmp_' + Date.now(), handle: me.handle, content: text, timestamp: new Date().toISOString() });
-  ta.value = '';
-  rerender();
-  queue(() => ({ action: 'ADD_REPLY', id: realId(id), content: text }), mergeAndRender,
-    () => { const t2 = $('threadReplyInput'); if (t2 && !t2.value) { t2.value = text; updateReplyMeta(); } });
-}
 
-/* ---------- activity ---------- */
-async function openActivity() {
-  activitySeenPrev = activity.seen || '';
-  renderActivity();
-  if (activity.unread > 0) {
-    activity.unread = 0; updateTabbar();
-    try { const res = await api({ action: 'MARK_SEEN', token }); if (res.status === 'success') activity.seen = res.seen; } catch (e) {}
-  }
-}
-function maybeMarkSeen() { if (isOn('activity') && activity.unread > 0) openActivity(); }
-function renderActivity() {
-  const el = $('activityList'), items = activity.items || [];
-  if (!items.length) { el.innerHTML = '<div class="empty">Nothing yet. Replies, reactions and @mentions will show up here.</div>'; return; }
-  el.innerHTML = items.map(i => {
-    const u = userOf(i.handle), isNew = i.at > (activitySeenPrev || '');
-    const rd = i.type === 'reaction' ? reactionDef(i.kind) : null;
-    const what = i.type === 'reply' ? 'replied to your post' : i.type === 'mention' ? 'mentioned you' : 'reacted ' + rd.label + ' to your post';
-    const icon = i.type === 'reaction' ? rd.icon : i.type === 'reply' ? ICON_REPLY : ICON_AT;
-    return `<button class="card act-item${isNew ? ' new' : ''}" data-action="open-thread" data-id="${esc(i.postId)}">${avatarHTML(u, false, 'sm')}
-      <div class="act-main"><div class="act-line"><b>${esc(u.name)}</b> ${esc(what)} <span class="post-meta" style="display:inline">· ${formatTime(i.at)}</span></div>
-      <div class="act-snip">${esc(i.snippet)}</div></div><span class="act-icon">${icon}</span></button>`;
-  }).join('');
-}
-
-/* ---------- search + member directory ---------- */
-function memberRowHTML(d, opts) {
-  opts = opts || {};
-  const h = d[0], name = d[1], t = d[2] === undefined ? 50 : d[2], u = users[h], img = u && safeImg(u.avatar);
-  const face = img ? `<img src="${esc(img)}" alt="">` : esc(String(name || h).trim().charAt(0).toUpperCase());
-  const following = me.following.includes(h), inCircle = me.circle.includes(h);
-  let btn = '';
-  if (h !== me.handle) {
-    if (opts.circleToggle) {
-      btn = `<button class="btn-secondary btn-sm${inCircle ? ' circle-active' : ''}" data-action="toggle-circle" data-handle="${esc(h)}">${inCircle ? '✓ In circle' : '+ Circle'}</button>`;
-    } else {
-      btn = `<button class="btn-secondary btn-sm${following ? ' active' : ''}" data-action="toggle-follow" data-handle="${esc(h)}">${following ? '✓ Following' : '+ Follow'}</button>`;
-    }
-  }
-  return `<div class="card member-row" role="button" tabindex="0" data-action="profile" data-handle="${esc(h)}"><div class="avatar sm hue" style="--hue:${hueOf(h)}">${face}</div>
-    <div class="member-main"><div class="name">${esc(name)}</div><div class="handle">${esc(h)}</div></div>
-    <span class="reputation-badge" title="Computed from reactions received">Trust ${t}</span>${btn}</div>`;
-}
-function setSearchMode(mode) {
-  searchMode = mode;
-  document.querySelectorAll('#searchMode button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-  if (mode === 'posts') runPostSearch(); else renderSearch();
-}
-function onSearchInput() {
-  searchQuery = $('searchInput').value;
-  if (searchMode === 'members') renderSearch();
-  else { clearTimeout(searchTimer); searchTimer = setTimeout(runPostSearch, 300); }
-}
-function renderSearch() {
-  const el = $('searchResults'), q = searchQuery.trim();
-  if (searchMode === 'members') {
-    const needle = q.toLowerCase().replace(/^@/, '');
-    let list = directory.filter(d => !needle || String(d[0]).toLowerCase().includes(needle) || String(d[1]).toLowerCase().includes(needle));
-    const lead = (d) => needle && (String(d[0]).toLowerCase().replace('@', '').startsWith(needle) || String(d[1]).toLowerCase().startsWith(needle)) ? 0 : 1;
-    list.sort((a, b) => lead(a) - lead(b) || String(a[1]).toLowerCase().localeCompare(String(b[1]).toLowerCase()));
-    const total = list.length;
-    el.innerHTML = total
-      ? list.slice(0, 100).map(memberRowHTML).join('') + (total > 100 ? `<div class="list-note">Showing 100 of ${total}. Type to narrow it down.</div>` : '')
-      : '<div class="empty">No members match that.</div>';
-    return;
-  }
-  if (q.length < 2) { el.innerHTML = '<div class="empty">Type at least 2 characters to search posts.</div>'; return; }
-  if (searchDone !== q) { el.innerHTML = '<div class="empty">Searching…</div>'; return; }
-  const found = searchIds.map(findPost).filter(Boolean);
-  el.innerHTML = found.length ? found.map(p => postCardHTML(p)).join('') : '<div class="empty">No posts match that.</div>';
-}
-async function runPostSearch() {
-  const q = searchQuery.trim(), my = ++searchSeq;
-  if (q.length < 2) { searchIds = []; searchDone = ''; renderSearch(); return; }
-  renderSearch();
+async function loadMore() {
+  if (loadingMore) return;
+  const h = viewingProfileHandle;
+  const list = h ? posts.filter(p => p.handle === h && !isTmp(p.id)) : posts.filter(p => !isTmp(p.id));
+  const before = oldestCursor(list);
+  if (!before) return;
+  loadingMore = true; rerender();
   try {
-    const res = await api({ action: 'SEARCH_POSTS', token, q });
-    if (my !== searchSeq || res.status !== 'success') return;
-    ingestUsers(res.users); ingestPosts(res.posts);
-    searchIds = (res.posts || []).map(p => String(p.id)); searchDone = q;
-  } catch (e) { searchIds = []; searchDone = q; }
-  if (isOn('search')) renderSearch();
+    const res = await api(h ? { action: 'GET_PROFILE', token, handle: h, before } : { action: 'LOAD_MORE', token, before });
+    if (res.status !== 'success') throw res;
+    Object.assign(users, res.users || {});
+    mergePosts(res.posts);
+    if (h) profileMore[h] = !!res.hasMore; else hasMore = !!res.hasMore;
+  } catch (err) {
+    if (err && err.code === 'AUTH') { signOut(err.message); return; }
+    setStatus('error', (err && err.message) || 'Could not load older posts.');
+  } finally {
+    loadingMore = false;
+    rerender();
+  }
 }
 
-/* ---------- rich text: links, @mentions, #hashtags (built from raw text, so always escaped) ---------- */
-function richText(raw) {
-  const text = String(raw === null || raw === undefined ? '' : raw);
-  const re = /(https?:\/\/[^\s<>"']+)|([@#])([A-Za-z0-9_]{2,40})/g;
+/* ---------- rich text, cache, drafts, confirm ---------- */
+// Renders http(s) links, @mentions and #hashtags safely (everything else is escaped).
+const TOKEN_RE = /(https?:\/\/[^\s<]+)|(^|[^A-Za-z0-9_])(@[A-Za-z0-9_]{3,20}|#[A-Za-z0-9_]{1,40})(?![A-Za-z0-9_])/g;
+function richText(text) {
+  const s = String(text || '');
   let out = '', last = 0, m;
-  while ((m = re.exec(text)) !== null) {
-    let piece = m[0], html = null;
+  TOKEN_RE.lastIndex = 0;
+  while ((m = TOKEN_RE.exec(s)) !== null) {
+    out += esc(s.slice(last, m.index));
     if (m[1]) {
       let url = m[1], tail = '';
-      while (/[.,;:!?)\]}]$/.test(url)) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
-      if (url.length > 8) {
-        let label = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-        if (label.length > 38) label = label.slice(0, 37) + '…';
-        html = '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>' + esc(tail);
-      }
-    } else if (!(m.index > 0 && /[A-Za-z0-9_]/.test(text.charAt(m.index - 1)))) {
-      if (m[2] === '@') {
-        const canon = dirMap[('@' + m[3]).toLowerCase()];
-        if (canon) html = '<button class="mention" data-action="profile" data-handle="' + esc(canon) + '">' + esc(piece) + '</button>';
+      while (/[.,!?;:)\]]$/.test(url)) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
+      out += `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>${esc(tail)}`;
+    } else {
+      out += esc(m[2]);
+      const tok = m[3];
+      if (tok[0] === '@') {
+        const canon = dirMap[tok.toLowerCase()];
+        out += canon ? `<button type="button" class="mention" data-action="profile" data-handle="${esc(canon)}">${esc(tok)}</button>` : esc(tok);
       } else {
-        html = '<button class="hashtag" data-action="tag" data-tag="' + esc(m[3]) + '">' + esc(piece) + '</button>';
+        out += `<button type="button" class="hashtag" data-action="tag" data-tag="${esc(tok.slice(1))}">${esc(tok)}</button>`;
       }
     }
-    out += esc(text.slice(last, m.index)) + (html !== null ? html : esc(piece));
-    last = m.index + piece.length;
+    last = m.index + m[0].length;
   }
-  return out + esc(text.slice(last));
+  return out + esc(s.slice(last));
 }
 
-/* ---------- instant open: cached feed ---------- */
 function saveCache() {
+  if (!me) return;
   try {
-    const keep = posts.filter(p => !isTmp(p.id)).slice(0, 100), need = {};
-    need[me.handle] = 1;
-    keep.forEach(p => { need[p.handle] = 1; (p.replies || []).forEach(r => { need[r.handle] = 1; }); });
-    const u = {};
-    Object.keys(need).forEach(h => { if (users[h]) u[h] = users[h]; });
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ me, users: u, posts: keep, directory, activity, hasMore: hasMore || posts.filter(p => !isTmp(p.id)).length > keep.length }));
-  } catch (e) { /* storage full or blocked: skip caching */ }
+    const slim = {};
+    Object.keys(users).forEach(k => { const u = users[k]; slim[k] = { handle: u.handle, name: u.name, bio: u.bio, avatar: u.avatar, reputation: u.reputation, trust: u.trust }; });
+    const firstPage = posts.filter(p => !isTmp(p.id)).slice(0, 30);
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ me, users: slim, posts: firstPage, tabs, directory, activity, hasMore: hasMore || posts.length > firstPage.length }));
+  } catch (e) {}
 }
 function readCache() {
   try {
-    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    return c && c.me && Array.isArray(c.posts) ? c : null;
+    const d = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    return d && d.me && Array.isArray(d.posts) ? d : null;
   } catch (e) { return null; }
 }
 function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
 
-/* ---------- composer: counter + draft autosave ---------- */
-function updateComposerMeta() {
-  const ta = $('postContent'), n = ta.value.length, c = $('charCount');
-  const hasContent = ta.value.trim().length > 0 || !!(pendingMedia && pendingMedia.dataUrl);
-  $('publishBtn').disabled = !hasContent || compressingMedia;
-  c.textContent = n ? n + '/' + MAX_POST : '';
-  c.classList.toggle('warn', n >= MAX_POST - 20);
-}
 function saveDraft() {
-  clearTimeout(draftTimer);
-  draftTimer = setTimeout(() => {
-    try {
-      const v = $('postContent').value;
-      if (v.trim()) localStorage.setItem(DRAFT_KEY, v); else localStorage.removeItem(DRAFT_KEY);
-    } catch (e) {}
-  }, 300);
+  try {
+    const v = $('postContent').value;
+    if (v.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ content: v, audience: $('postAudience').value }));
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch (e) {}
 }
-function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 function restoreDraft() {
   if (draftRestored) return;
   draftRestored = true;
   try {
-    const v = localStorage.getItem(DRAFT_KEY), ta = $('postContent');
-    if (v && !ta.value) { ta.value = v.slice(0, MAX_POST); autosize(ta); updateComposerMeta(); }
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (d && d.content && !$('postContent').value) {
+      $('postContent').value = d.content;
+      if (d.audience) $('postAudience').value = d.audience;
+      updateComposerMeta();
+    }
   } catch (e) {}
 }
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
-/* ---------- audience hint ---------- */
-const AUDIENCE_HINTS = {
-  Public: '',
-  Followers: 'Only people who follow you will see this post.',
-  Circle: 'Only your close circle, and people you follow who follow you back, will see this post.'
-};
-function updateAudienceHint() {
-  const h = $('audienceHint'), t = AUDIENCE_HINTS[$('postAudience').value] || '';
-  h.textContent = t; h.hidden = !t;
-}
-
-/* ---------- new-posts pill ---------- */
 function showPill(n) {
   newCount = n;
-  const b = $('newPill');
-  b.hidden = !n;
-  if (n) b.textContent = n + (n === 1 ? ' new post' : ' new posts');
+  const p = $('newPill');
+  p.hidden = n <= 0;
+  if (n > 0) p.textContent = n === 1 ? '1 new post' : n + ' new posts';
 }
 
-/* ---------- delete + confirm dialog ---------- */
 function confirmDialog(title, msg, okLabel) {
-  if (confirmResolve) confirmResolve(false);
-  return new Promise(resolve => {
-    confirmResolve = resolve;
-    $('confirmTitle').textContent = title;
-    $('confirmMsg').textContent = msg;
-    $('confirmOk').textContent = okLabel;
-    openModal('confirmModal', true); // a yes/no question needs no history entry (confirm may navigate right after)
-  });
-}
-async function deletePost(id) {
-  const p = findPost(id);
-  if (!p || isTmp(id)) return;
-  const ok = await confirmDialog('Delete this post?', 'It will be removed for everyone.', 'Delete');
-  if (!ok) return;
-  posts = posts.filter(x => String(x.id) !== String(id));
-  delete extraPosts[String(id)];
-  if (threadPostId && String(threadPostId) === String(id)) { threadError = 'This post was deleted.'; goBack(); }
-  rerender();
-  queue(() => ({ action: 'DELETE_POST', id: realId(id) }), null);
+  $('confirmTitle').textContent = title;
+  $('confirmMsg').textContent = msg;
+  $('confirmOk').textContent = okLabel || 'Confirm';
+  openModal('confirmModal');
+  $('confirmCancel').focus();
+  return new Promise(r => { confirmResolve = r; });
 }
 
-/* ---------- modals / composer ---------- */
-function openModal(id, noHistory) {
-  $(id).classList.add('open'); document.body.classList.add('modal-open');
-  if (!noHistory) histPush('modal', curView()); // so back closes the sheet instead of leaving
-}
-function hideModals() {
-  peopleModalHandle = null; circleModalSnapshot = [];
-  if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
-  document.querySelectorAll('.modal-overlay.open, .lightbox-overlay.open').forEach(m => m.classList.remove('open'));
-  document.body.classList.remove('modal-open');
-}
-function closeAllModals() {
-  const wasOpen = document.body.classList.contains('modal-open');
-  hideModals();
-  if (wasOpen && history.state && history.state.kind === 'modal') { try { history.back(); } catch (e) {} }
-}
-function autosize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 260) + 'px'; }
-
-/* ---------- background refresh so friends' posts appear ---------- */
-async function refresh() {
-  if (!token || !me || document.hidden || pending || document.body.classList.contains('modal-open')) return;
-  const open = $('threadReplyInput');
-  if (open && open.value) return;
-  try {
-    const res = await fetchData();
-    if (pending || res.onboarding) return;
-    if (res.activity) { activity = res.activity; updateTabbar(); if (isOn('activity')) { renderActivity(); maybeMarkSeen(); } }
-    const known = new Set(posts.map(p => String(p.id)));
-    const fresh = res.posts.filter(p => !known.has(String(p.id)) && p.handle !== me.handle).length;
-    if (fresh > 0) { showPill(fresh); return; }
-    if (JSON.stringify(res.posts) !== snapshot) { applyData(res); renderMainView(); }
-  } catch (e) { /* stay quiet; the next tick retries */ }
-}
-setInterval(refresh, 45000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-
-/* ---------- events (delegated) ---------- */
-function runAction(el) {
-  const a = el.dataset.action, id = el.dataset.id;
-  if (a === 'profile') viewUserProfile(el.dataset.handle);
-  else if (a === 'edit-profile') openProfileModal();
-  else if (a === 'change-avatar') $('avatarInput').click();
-  else if (a === 'people-list') openPeopleModal(el.dataset.handle, el.dataset.tab);
-  else if (a === 'toggle-follow') toggleFollow(el.dataset.handle);
-  else if (a === 'toggle-circle') toggleCircle(el.dataset.handle);
-  else if (a === 'open-thread') openThread(id);
-  else if (a === 'reply') openThread(id, true);
-  else if (a === 'focus-reply') { const ta = $('threadReplyInput'); if (ta) { ta.focus(); if (ta.scrollIntoView) ta.scrollIntoView({ block: 'center' }); } }
-  else if (a === 'thread-reply') submitThreadReply(id);
-  else if (a === 'react') toggleReaction(id, el.dataset.kind);
-  else if (a === 'search-mode') setSearchMode(el.dataset.mode);
-  else if (a === 'load-more') loadMore();
-  else if (a === 'recirculate') toggleRecirculate(id);
-  else if (a === 'edit') editPost(id);
-  else if (a === 'history') showHistory(id);
-  else if (a === 'show-alt') showAltModal(id);
-  else if (a === 'lightbox') openLightbox(id);
-  else if (a === 'delete') deletePost(id);
-  else if (a === 'tag') setTag(el.dataset.tag);
-}
-$('mainArea').addEventListener('click', e => {
-  if (e.target.closest('a')) return; // real links inside posts just open
-  const el = e.target.closest('[data-action]');
-  if (el) runAction(el);
-});
-$('mainArea').addEventListener('keydown', e => {
-  if (e.target.id === 'threadReplyInput' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-    e.preventDefault(); submitThreadReply($('threadReplyBtn').dataset.id); return;
-  }
-  const el = e.target.closest('[data-action]');
-  if (el && el.getAttribute('role') === 'button' && (e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); runAction(el); }
-});
-$('mainArea').addEventListener('input', e => {
-  if (e.target.id === 'threadReplyInput') updateReplyMeta();
-  else if (e.target.id === 'searchInput') onSearchInput();
-});
-$('peopleModal').addEventListener('click', e => {
-  const el = e.target.closest('[data-action]');
-  if (!el) return;
-  const a = el.dataset.action;
-  if (a === 'people-tab') { peopleModalTab = el.dataset.tab; renderPeopleModal(); }
-  else if (a === 'toggle-follow') toggleFollow(el.dataset.handle);
-  else if (a === 'toggle-circle') toggleCircle(el.dataset.handle);
-  else if (a === 'profile') {
-    const h = aliasOf(el.dataset.handle);
-    const wasModal = history.state && history.state.kind === 'modal';
-    hideModals();
-    navigate({ handle: h }, { replace: wasModal });
-  }
-});
-$('peopleModal').addEventListener('keydown', e => {
-  const el = e.target.closest('[data-action="profile"]');
-  if (el && (e.key === 'Enter' || e.key === ' ') && e.target === el) {
-    e.preventDefault();
-    const h = aliasOf(el.dataset.handle);
-    const wasModal = history.state && history.state.kind === 'modal';
-    hideModals();
-    navigate({ handle: h }, { replace: wasModal });
-  }
-});
-$('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
-$('logoBtn').addEventListener('click', goHome);
-$('headerBackBtn').addEventListener('click', goBack);
-$('headerControlsContainer').addEventListener('click', e => { const b = e.target.closest('[data-feed]'); if (b) switchFeed(b.dataset.feed); });
-$('avatarBtn').addEventListener('click', () => $('avatarInput').click());
-$('avatarInput').addEventListener('change', handleAvatarUpload);
-$('addImageBtn').addEventListener('click', () => $('postImageInput').click());
-$('postImageInput').addEventListener('change', handlePostImageSelect);
-$('removeMediaBtn').addEventListener('click', () => clearComposerMedia(false));
-$('editProfileBtn').addEventListener('click', openProfileModal);
-$('profileForm').addEventListener('submit', saveProfile);
-$('signOutBtn').addEventListener('click', () => signOut(''));
-$('editPostForm').addEventListener('submit', saveEdit);
-$('publishBtn').addEventListener('click', createPost);
-$('syncStatus').addEventListener('click', async () => {
-  if ($('syncWrap').dataset.state !== 'error') return;
-  setStatus('busy', 'Reconnecting…');
-  try { applyData(await fetchData()); renderMainView(); setStatus('ok', 'Connected'); }
-  catch (err) { setStatus('error', (err && err.message) || 'Still offline. Tap to retry.'); }
-});
-
-$('postAudience').addEventListener('change', updateAudienceHint);
-
-const composerInput = $('postContent');
-composerInput.addEventListener('input', () => { autosize(composerInput); updateComposerMeta(); saveDraft(); });
-composerInput.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); createPost(); } });
-$('postAltInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); createPost(); } });
-
-document.querySelectorAll('.modal-overlay, .lightbox-overlay').forEach(o => {
-  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeAllModals(); });
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
-
-$('newPill').addEventListener('click', async () => {
-  showPill(0);
-  try {
-    await chain; // let any in-flight saves finish so the refresh includes them
-    applyData(await fetchData());
-    renderMainView();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } catch (err) { setStatus('error', 'Could not refresh. Tap to retry.'); }
-});
-$('tagClear').addEventListener('click', () => navigate({ handle: null, tag: null }, { replace: true }));
-$('confirmOk').addEventListener('click', () => {
-  const r = confirmResolve; confirmResolve = null;
-  closeAllModals();
-  if (r) r(true);
-});
-$('confirmCancel').addEventListener('click', closeAllModals);
-
-/* recovery sign-in: a browser that forgot us can sign back in with username + passphrase */
+/* ---------- events + live polling ---------- */
 function showAuthMode(mode) {
-  $('authForm').hidden = mode !== 'invite';
-  $('recoverForm').hidden = mode !== 'recover';
-  setTimeout(() => (mode === 'recover' ? $('recoverHandle') : $('inviteInput')).focus(), 50);
+  const rec = mode === 'recover';
+  $('authForm').hidden = rec; $('recoverForm').hidden = !rec;
+  $('authError').hidden = true; $('recoverError').hidden = true;
+  setTimeout(() => $(rec ? 'recoverHandle' : 'inviteInput').focus(), 40);
 }
-function setRecoverError(msg) { const el = $('recoverError'); el.textContent = msg; el.hidden = !msg; }
-$('toRecover').addEventListener('click', () => { setRecoverError(''); showAuthMode('recover'); });
-$('recoverBack').addEventListener('click', () => { setAuthError(''); showAuthMode('invite'); });
+$('toRecover').addEventListener('click', () => showAuthMode('recover'));
+$('recoverBack').addEventListener('click', () => showAuthMode('invite'));
 $('recoverHandle').addEventListener('input', e => cleanHandleInput(e.target));
 $('recoverForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const errEl = $('recoverError'); errEl.hidden = true;
   const handle = normalizeHandle($('recoverHandle').value), pass = $('recoverPass').value;
-  if (validateHandle(handle) || !pass) { setRecoverError('Enter your username and recovery passphrase.'); return; }
+  if (validateHandle(handle) || !pass) { errEl.textContent = 'Enter your username and recovery passphrase.'; errEl.hidden = false; return; }
   const btn = $('recoverBtn');
-  btn.disabled = true; btn.textContent = 'Signing in…'; setRecoverError('');
+  btn.disabled = true; btn.textContent = 'Signing in…';
   try {
     const res = await api({ action: 'RECOVER', handle, passphrase: pass });
     if (res.status !== 'success') throw res;
@@ -2107,72 +2972,205 @@ $('recoverForm').addEventListener('submit', async e => {
     await enterFromServer(await fetchData());
     $('sessionTokenStatus').textContent = saved ? 'Signed in on this device' : 'This browser cannot remember you';
   } catch (err) {
-    setRecoverError((err && err.message) || 'Could not connect. Check your connection and try again.');
+    errEl.textContent = (err && err.message) || 'Could not connect. Check your connection and try again.';
+    errEl.hidden = false;
   } finally {
     btn.disabled = false; btn.textContent = 'Sign in';
   }
 });
-$('nudgeBtn').addEventListener('click', () => { openProfileModal(); setTimeout(() => $('editPassInput').focus(), 80); });
+$('nudgeBtn').addEventListener('click', () => { openProfileModal(); setTimeout(() => $('editPassInput').focus(), 60); });
 
-/* onboarding + username inputs */
 $('onboardHandle').addEventListener('input', e => cleanHandleInput(e.target));
-$('editHandleInput').addEventListener('input', e => cleanHandleInput(e.target));
-$('onboardBack').addEventListener('click', () => signOut(''));
 $('onboardForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const handle = normalizeHandle($('onboardHandle').value), name = $('onboardName').value.trim();
-  const pass = $('onboardPass').value;
-  const bad = validateHandle(handle) || (!name ? 'Please enter a display name.' : '') || validatePass(pass);
+  const handle = normalizeHandle($('onboardHandle').value), name = $('onboardName').value.trim(), pass = $('onboardPass').value;
+  const bad = validateHandle(handle) || (!name ? 'Display name is required.' : '') || validatePass(pass) ||
+    (pass.toLowerCase().replace(/^@/, '') === handle.toLowerCase().replace(/^@/, '') ? 'Your passphrase cannot be your username.' : '');
   if (bad) { setOnboardError(bad); return; }
   const btn = $('onboardBtn');
-  btn.disabled = true; btn.textContent = 'Saving…'; setOnboardError('');
+  btn.disabled = true; btn.textContent = 'Setting up…'; setOnboardError('');
   try {
     const res = await api({ action: 'CLAIM_HANDLE', token, handle, name, passphrase: pass });
     if (res.status !== 'success') throw res;
+    $('onboardPass').value = '';
     await enterFromServer(await fetchData());
   } catch (err) {
     if (err && err.code === 'AUTH') { signOut(err.message); return; }
-    setOnboardError((err && err.message) || 'Could not save. Check your connection and try again.');
+    setOnboardError((err && err.message) || 'Could not save your username. Check your connection and try again.');
   } finally {
     btn.disabled = false; btn.textContent = 'Continue';
   }
 });
+$('onboardBack').addEventListener('click', () => signOut(''));
+$('editHandleInput').addEventListener('input', e => cleanHandleInput(e.target));
+$('confirmCancel').addEventListener('click', closeAllModals);
+$('confirmOk').addEventListener('click', () => { const r = confirmResolve; confirmResolve = null; closeAllModals(); if (r) r(true); });
+$('tagClear').addEventListener('click', () => { activeTag = null; updateTagBar(); renderTimeline(); });
+$('newPill').addEventListener('click', () => {
+  showPill(0);
+  if (viewingProfileHandle || activeTag || threadPostId || activeTabId || tab !== 'home') goHome();
+  else { rerender(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
 
-/* your own profile from the home card */
+$('avatarBtn').addEventListener('click', () => $('avatarInput').click());
+$('avatarInput').addEventListener('change', handleAvatarUpload);
+$('addImageBtn').addEventListener('click', () => $('postImageInput').click());
+$('postImageInput').addEventListener('change', handlePostImageSelect);
+$('removeMediaBtn').addEventListener('click', () => clearComposerMedia(false));
+$('editProfileBtn').addEventListener('click', openProfileModal);
+$('profileForm').addEventListener('submit', saveProfile);
+$('signOutBtn').addEventListener('click', () => signOut(''));
+$('editPostForm').addEventListener('submit', saveEditedPost);
+$('postContent').addEventListener('input', () => { updateComposerMeta(); clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); });
+$('postContent').addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); publishPost(); } });
+$('postAudience').addEventListener('change', () => { updateComposerMeta(); saveDraft(); });
+$('publishBtn').addEventListener('click', publishPost);
+$('newTabBtn').addEventListener('click', () => openTabModal(null));
+$('btn-chronological').addEventListener('click', () => setFeed('chronological'));
+$('btn-curated').addEventListener('click', () => setFeed('curated'));
+$('headerBackBtn').addEventListener('click', goBack);
+$('logoBtn').addEventListener('click', goHome);
 $('homeProfileLink').addEventListener('click', () => { if (me) viewUserProfile(me.handle); });
-$('homeProfileLink').addEventListener('keydown', e => {
-  if (me && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); viewUserProfile(me.handle); }
+$('homeProfileLink').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && me) { e.preventDefault(); viewUserProfile(me.handle); } });
+
+const isOn = (t) => !viewingProfileHandle && !threadPostId && !activeTabId && tab === t;
+$('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
+$('searchInput').addEventListener('input', e => { searchQuery = e.target.value; if (searchMode === 'posts') runPostSearch(); else renderSearch(); });
+$('searchMode').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]');
+  if (!b || b.dataset.mode === searchMode) return;
+  searchMode = b.dataset.mode;
+  if (searchMode === 'posts') runPostSearch(); else renderSearch();
 });
 
-/* back gesture / browser back */
-try {
-  history.scrollRestoration = 'manual';
-  history.replaceState({ pulse: 1, d: 0, kind: 'view', handle: null, tag: null }, '');
-} catch (e) {}
+$('mainArea').addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const { action, id, handle, tag } = el.dataset;
+  if (action === 'reply') threadPostId ? openThread(id, true) : toggleReply(id);
+  else if (action === 'send-reply') submitReply(id);
+  else if (action === 'recirculate') toggleRecirculate(id);
+  else if (action === 'react') toggleReaction(id, el.dataset.rx);
+  else if (action === 'open-thread') openThread(id);
+  else if (action === 'load-more') loadMore();
+  else if (action === 'edit') openEditModal(id);
+  else if (action === 'delete') deletePost(id);
+  else if (action === 'history') showHistory(id);
+  else if (action === 'show-alt') showAltModal(id);
+  else if (action === 'lightbox') openLightbox(id);
+  else if (action === 'profile') viewUserProfile(handle);
+  else if (action === 'tag') setTag(tag);
+  else if (action === 'toggle-follow') toggleFollow(handle);
+  else if (action === 'toggle-circle') toggleCircle(handle);
+  else if (action === 'people-list') openPeopleModal(handle, el.dataset.tab);
+  else if (action === 'edit-profile') openProfileModal();
+  else if (action === 'change-avatar') $('avatarInput').click();
+  /* Getaway Tabs actions */
+  else if (action === 'open-tab') openGetawayTab(id);
+  else if (action === 'edit-tab') openTabModal(id);
+  else if (action === 'tab-sub') { tabSubView = el.dataset.sub; renderTabDetail(); }
+  else if (action === 'add-expense') openExpenseModal(id, null);
+  else if (action === 'edit-expense') openExpenseModal(el.dataset.tab, el.dataset.exp);
+  else if (action === 'delete-expense') {
+    const tid = el.dataset.tab, eid = el.dataset.exp;
+    confirmDialog('Delete this expense?', 'Balances in this tab will automatically recalculate.', 'Delete').then(ok => {
+      if (!ok) return;
+      const t = findTab(tid);
+      if (t) { t.expenses = (t.expenses || []).filter(x => String(x.id) !== String(eid)); rerender(); }
+      queue(() => ({ action: 'DELETE_EXPENSE', tabId: tid, expenseId: eid }), (res, last) => { if (last) { mergeTab(res.tab); rerender(); } });
+    });
+  }
+  else if (action === 'exp-history') showExpenseHistory(el.dataset.tab, el.dataset.exp);
+  else if (action === 'exp-lightbox') openReceiptLightbox(el.dataset.tab, el.dataset.exp);
+  else if (action === 'open-settle') openSettleModal(el.dataset.tab, el.dataset.from, el.dataset.to, el.dataset.amt);
+});
+
+$('mainArea').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest('[data-action="profile"], [data-action="open-tab"]');
+  if (el && el.tagName !== 'BUTTON') {
+    e.preventDefault();
+    if (el.dataset.action === 'open-tab') openGetawayTab(el.dataset.id);
+    else viewUserProfile(el.dataset.handle);
+  }
+});
+
+$('peopleModal').addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const { action, handle } = el.dataset;
+  if (action === 'people-tab') {
+    peopleModalTab = el.dataset.tab;
+    renderPeopleModal();
+  } else if (action === 'toggle-circle') {
+    e.stopPropagation();
+    toggleCircle(handle);
+  } else if (action === 'profile') {
+    closeAllModals();
+    viewUserProfile(handle);
+  }
+});
+
+$('peopleModal').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest('[data-action="profile"]');
+  if (el && el.tagName !== 'BUTTON') {
+    e.preventDefault();
+    closeAllModals();
+    viewUserProfile(el.dataset.handle);
+  }
+});
+
 window.addEventListener('popstate', e => {
-  const s = e.state;
-  if (!s || !s.pulse) return;
-  navDepth = s.d || 0;
-  hideModals();
-  if (!me) return;
-  applyView({ handle: s.handle, tag: s.tag, tab: s.tab, thread: s.thread });
-  window.scrollTo(0, s.y || 0);
+  const st = e.state;
+  if (!st || !st.pulse) { navDepth = 0; applyView({}); return; } // back past the start of this session: stay on Home
+  navDepth = st.d || 0;
+  applyView(st);
+  setTimeout(() => window.scrollTo(0, st.y || 0), 0); // restore where the user had scrolled
 });
 
-boot();
+$('syncWrap').addEventListener('click', () => { if ($('syncWrap').dataset.state === 'error') refresh(true); });
 
-if ('serviceWorker' in navigator) {
-  const registerSW = () => {
-    navigator.serviceWorker.register('./sw.js')
-      .catch(err => console.error('SW registration failed:', err));
-  };
-
-  if (document.readyState === 'complete') {
-    registerSW();
-  } else {
-    window.addEventListener('load', registerSW);
+async function refresh(force) {
+  if (!loaded || pending > 0 || document.hidden) return;
+  if (force) setStatus('busy', 'Refreshing…');
+  try {
+    const res = await fetchData();
+    const next = JSON.stringify({ posts: res.posts, tabs: res.tabs });
+    if (next !== snapshot) {
+      const known = new Set(posts.map(p => String(p.id)));
+      const incoming = res.posts.filter(p => !known.has(String(p.id)) && p.handle !== me.handle && canViewPost(p)).length;
+      if (window.scrollY > 240 && incoming > 0 && !viewingProfileHandle && !activeTag) {
+        me = res.me; me.following = me.following || []; me.circle = me.circle || [];
+        Object.assign(users, res.users || {}); users[me.handle] = me;
+        directory = res.directory || []; activity = res.activity || activity;
+        dirMap = {}; directory.forEach(d => { dirMap[String(d[0]).toLowerCase()] = d[0]; });
+        mergeFirstPage(res.posts, !!res.hasMore);
+        tabs = res.tabs || [];
+        snapshot = next;
+        updateTabbar(); saveCache();
+        showPill(newCount + incoming); // wait for a tap instead of shifting the post being read
+      } else {
+        applyData(res);
+        renderMainView();
+      }
+    } else {
+      tabs = res.tabs || [];
+      activity = res.activity || activity; updateTabbar();
+      if (tab === 'tabs') renderTabsHub();
+      if (activeTabId) renderTabDetail();
+    }
+    setStatus('ok', 'Connected');
+  } catch (err) {
+    if (err && err.code === 'AUTH') { signOut(err.message); return; }
+    if (force) setStatus('error', 'Offline — tap to retry');
   }
 }
+
+setInterval(() => refresh(false), 12000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+
+boot();
 </script>
 </body>
 </html>
