@@ -298,7 +298,7 @@ main {
 
 .nudge { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); box-shadow: var(--shadow-card), inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); font-size: .9rem; }
 
-/* Tab bar (5 items: Home, Search, Tabs, Activity, Me) */
+/* Tab bar (5 items: Home, Search, Splits, Activity, Me) */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border-top: var(--hair) solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; color: var(--muted); font-family: var(--font-display); font-size: .68rem; font-weight: 600; transition: color .15s; }
@@ -370,7 +370,7 @@ main {
 #peopleListContent .member-row { background: var(--surface-2); box-shadow: none; }
 #peopleListContent .member-row:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
 
-/* Getaway Tabs (Isolated Bill Splitting) */
+/* Splits (Isolated Bill Splitting) */
 #tabsView, #tabDetailView { display: flex; flex-direction: column; gap: 14px; }
 .tabs-hub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tabs-hub-head h1 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
@@ -668,12 +668,12 @@ main {
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Search</span>
       </button>
-      <button class="tab" data-tab="tabs" aria-label="Getaway Tabs">
+      <button class="tab" data-tab="tabs" aria-label="Splits">
         <span class="tab-ico">
           <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
           <i class="tab-dot warn" id="tabsDot" hidden></i>
         </span>
-        <span>Tabs</span>
+        <span>Splits</span>
       </button>
       <button class="tab" data-tab="activity" aria-label="Activity">
         <span class="tab-ico">
@@ -744,17 +744,17 @@ main {
   </div>
 </div>
 
-<!-- Create / Edit Getaway Tab Modal -->
+<!-- Create / Edit Split Modal -->
 <div class="modal-overlay" id="tabFormModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tabFormTitle">
-    <div class="modal-header"><h3 id="tabFormTitle">New Getaway Tab</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
+    <div class="modal-header"><h3 id="tabFormTitle">New Split</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
     <form id="tabForm">
       <div class="form-group">
         <label for="tabTitleInput">Trip or Group Name</label>
         <input type="text" id="tabTitleInput" maxlength="60" placeholder="e.g. Tagaytay Weekend Getaway" required>
       </div>
       <div class="form-group" id="tabCurrencyGroup">
-        <label for="tabCurrencyInput">Currency (locked for this tab)</label>
+        <label for="tabCurrencyInput">Currency (locked for this split)</label>
         <select id="tabCurrencyInput">
           <option value="PHP">PHP (₱) — Philippine Peso</option>
           <option value="USD">USD ($) — US Dollar</option>
@@ -772,13 +772,13 @@ main {
       </div>
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <label>Members in this tab</label>
+          <label>Members in this split</label>
           <button type="button" class="btn-secondary btn-sm" id="addCircleMembersBtn">+ Add Close Circle</button>
         </div>
         <div class="member-pick-list" id="tabMembersPicker"></div>
       </div>
       <div class="auth-error" id="tabFormError" role="alert" hidden></div>
-      <button type="submit" class="btn-primary" id="tabFormSaveBtn">Create Tab</button>
+      <button type="submit" class="btn-primary" id="tabFormSaveBtn">Create Split</button>
     </form>
   </div>
 </div>
@@ -2088,7 +2088,7 @@ async function runPostSearch() {
   if (isOn('search')) renderSearch();
 }
 
-/* ---------- GETAWAY TABS (Isolated Bill Splitting) ---------- */
+/* ---------- SPLITS (Isolated Bill Splitting) ---------- */
 function computeTabLedger(t) {
   const paid = {}, share = {}, nets = {};
   (t.members || []).forEach(h => { paid[h] = 0; share[h] = 0; nets[h] = 0; });
@@ -2178,19 +2178,19 @@ function renderTabsHub() {
 
   let html = `<div class="tabs-hub-head">
       <div>
-        <h1>Getaway Tabs</h1>
+        <h1>Splits</h1>
         <div class="muted" style="font-size:.85rem;">Paywall-free bill splitting with your circle</div>
       </div>
-      <button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Tab</button>
+      <button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Split</button>
     </div>`;
 
   if (!openTabs.length && !archTabs.length) {
-    html += `<div class="card"><div class="empty">No getaway tabs yet.<br>Create one for your next weekend trip, group dinner, or shared booking.</div></div>`;
+    html += `<div class="card"><div class="empty">No splits yet.<br>Create one for your next weekend trip, group dinner, or shared booking.</div></div>`;
   } else {
     if (openTabs.length) {
       html += openTabs.map(tabCardHTML).join('');
     } else {
-      html += `<div class="empty small">No open tabs right now.</div>`;
+      html += `<div class="empty small">No open splits right now.</div>`;
     }
     if (archTabs.length) {
       html += `<h2 class="section-title">Archived</h2>` + archTabs.map(tabCardHTML).join('');
@@ -2203,7 +2203,7 @@ function renderTabDetail() {
   const el = $('tabDetailView');
   const t = findTab(activeTabId);
   if (!t) {
-    el.innerHTML = '<div class="empty">Tab not found.</div>';
+    el.innerHTML = '<div class="empty">Split not found.</div>';
     return;
   }
   const led = computeTabLedger(t);
@@ -2223,7 +2223,7 @@ function renderTabDetail() {
         <div class="post-meta">${(t.members || []).length} members · Created by ${esc(userOf(t.creator).name)}</div>
       </div>
       <div class="tab-hero-actions">
-        <button class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" title="Tab settings">Edit</button>
+        <button class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" title="Split settings">Edit</button>
         <button class="btn-secondary btn-sm" data-action="toggle-tab-archive" data-id="${esc(t.id)}">${isArchived ? 'Reopen' : 'Archive'}</button>
       </div>
     </div>
@@ -2281,7 +2281,7 @@ function renderTabDetail() {
     // 1. Simplified Settle-Up Plan
     html += `<h2 class="section-title">Simplified Settle Up</h2>`;
     if (!led.transfers.length) {
-      html += `<div class="card"><div class="empty small">Everyone in this tab is completely settled up!</div></div>`;
+      html += `<div class="card"><div class="empty small">Everyone in this split is completely settled up!</div></div>`;
     } else {
       html += led.transfers.map(xf => {
         const fromU = userOf(xf.from), toU = userOf(xf.to);
@@ -2348,12 +2348,12 @@ function renderTabDetail() {
   el.innerHTML = html;
 }
 
-/* ---------- Tab Create / Edit Modal ---------- */
+/* ---------- Split Create / Edit Modal ---------- */
 function openTabFormModal(tabId) {
   editingTabId = tabId || null;
   const t = editingTabId ? findTab(editingTabId) : null;
-  $('tabFormTitle').textContent = t ? 'Edit Getaway Tab' : 'New Getaway Tab';
-  $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Create Tab';
+  $('tabFormTitle').textContent = t ? 'Edit Split' : 'New Split';
+  $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Create Split';
   $('tabTitleInput').value = t ? t.title : '';
   $('tabCurrencyGroup').hidden = !!t;
   if (!t) $('tabCurrencyInput').value = 'PHP';
@@ -2407,7 +2407,7 @@ $('tabForm').addEventListener('submit', e => {
   e.preventDefault();
   const title = $('tabTitleInput').value.trim();
   const er = $('tabFormError'); er.hidden = true;
-  if (!title) { er.textContent = 'Enter a name for this tab.'; er.hidden = false; return; }
+  if (!title) { er.textContent = 'Enter a name for this split.'; er.hidden = false; return; }
   const members = [me.handle];
   document.querySelectorAll('#tabMembersPicker input[type="checkbox"]:checked').forEach(cb => {
     if (!members.includes(cb.value)) members.push(cb.value);
@@ -2774,8 +2774,7 @@ $('expenseForm').addEventListener('submit', e => {
       mergeTabAndRender(res, last);
     });
   }
-}
-);
+});
 
 function showExpenseHistory(expId) {
   const t = findTab(activeTabId);
@@ -3103,7 +3102,7 @@ function handleActionClick(e) {
   else if (action === 'toggle-circle') { e.stopPropagation(); toggleCircle(handle); }
   else if (action === 'people-list') { e.stopPropagation(); openPeopleModal(handle, el.dataset.tab); }
   else if (action === 'people-tab') { e.stopPropagation(); peopleModalTab = el.dataset.tab; renderPeopleModal(); }
-  /* Getaway Tabs actions */
+  /* Splits actions */
   else if (action === 'new-tab') openTabFormModal(null);
   else if (action === 'open-tab') openGetawayTab(id);
   else if (action === 'edit-tab') openTabFormModal(id);
