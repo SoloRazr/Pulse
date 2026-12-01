@@ -80,7 +80,7 @@ button { cursor: pointer; background: none; border: 0; }
 .chip svg,
 .act-icon svg,
 .token-badge svg,
-.tab-stat-ico svg {
+.receipt-chip svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -104,7 +104,7 @@ button { cursor: pointer; background: none; border: 0; }
 .code-input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 .auth-error { color: var(--danger); font-size: 0.9rem; }
 
-/* Top bar (blends seamlessly with status bar) */
+/* Top bar */
 .topbar {
   position: sticky; top: 0; z-index: 100;
   background: color-mix(in srgb, var(--bg) 86%, transparent);
@@ -148,6 +148,7 @@ main {
 .profile-bio { font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; overflow: hidden; background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar.xs { width: 28px; height: 28px; font-size: .75rem; }
 .avatar[role="button"], .avatar-btn { cursor: pointer; }
 .avatar-btn { border-radius: 50%; flex-shrink: 0; }
 .avatar-btn:active .avatar { transform: scale(.96); }
@@ -161,13 +162,13 @@ main {
 .btn-primary { background: var(--accent); color: var(--accent-ink); padding: 0 20px; border-radius: 999px; }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
-.btn-primary svg, .btn-secondary svg { width: 15px; height: 15px; stroke-width: 2.1; }
+.btn-primary svg, .btn-secondary svg { width: 15px; height: 15px; stroke-width: 2; }
 .btn-secondary { background: var(--surface-2); padding: 0 14px; border-radius: var(--r-sm); font-weight: 600; white-space: nowrap; }
 .btn-secondary:hover { filter: brightness(0.96); }
 @media (prefers-color-scheme: dark) { .btn-secondary:hover { filter: brightness(1.12); } }
 .btn-danger { color: var(--danger); }
 .btn-primary:active, .btn-secondary:active, .action-btn:active, .seg button:active, .icon-tool-btn:active { transform: scale(.97); }
-.btn-sm { min-height: 36px; padding: 0 14px; }
+.btn-sm { min-height: 36px; padding: 0 14px; font-size: .85rem; }
 
 /* Sync status */
 .sync-status { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px; font-size: .75rem; color: var(--subtle); }
@@ -262,7 +263,7 @@ main {
 .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .audience-hint { font-size: .78rem; color: var(--muted); }
 
-/* Profile hero (Unified radial mesh banner) */
+/* Profile hero */
 .avatar.xl { width: 96px; height: 96px; font-size: 2.4rem; }
 .hero { padding: 0; gap: 0; overflow: hidden; }
 .hero-banner {
@@ -297,7 +298,7 @@ main {
 
 .nudge { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); box-shadow: var(--shadow-card), inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); font-size: .9rem; }
 
-/* Tab bar (5 tabs) */
+/* Tab bar (5 items: Home, Search, Tabs, Activity, Me) */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border-top: var(--hair) solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; color: var(--muted); font-family: var(--font-display); font-size: .68rem; font-weight: 600; transition: color .15s; }
@@ -309,7 +310,8 @@ main {
   fill: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .tab-ico { position: relative; display: inline-flex; }
-.tab-dot { position: absolute; top: -1px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); border: 2px solid var(--surface); }
+.tab-dot { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); border: 2px solid var(--surface); }
+.tab-dot.warn { background: var(--accent); }
 
 /* Reactions */
 .reactions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -331,7 +333,6 @@ main {
 .reply-card .reply-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; justify-content: flex-start; font-size: .75rem; }
 .reply-card .reply-body { font-size: .95rem; line-height: 1.5; }
 .avatar.sm { width: 36px; height: 36px; font-size: .9rem; }
-.avatar.xs { width: 28px; height: 28px; font-size: .75rem; }
 .reply-box { gap: 8px; padding-bottom: 12px; }
 .reply-box textarea { width: 100%; min-height: 56px; max-height: 200px; background: transparent; border: 0; outline: 0; font-size: 1rem; line-height: 1.5; resize: none; }
 .reply-box-bar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; border-top: var(--hair) solid var(--line); padding-top: 10px; }
@@ -362,92 +363,93 @@ main {
 .load-more { align-self: center; margin: 4px 0 8px; min-width: 180px; }
 .list-note { text-align: center; color: var(--muted); font-size: .8rem; padding: 4px; }
 
-/* Isolated Getaway Tabs */
-#tabsView, #tabDetailView { display: flex; flex-direction: column; gap: 14px; }
-.tabs-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.tabs-head-text h1 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
-.tabs-head-text p { font-size: .88rem; color: var(--muted); margin-top: 2px; }
-.tab-card { cursor: pointer; gap: 10px; transition: transform .1s, box-shadow .15s; }
-.tab-card:hover { box-shadow: var(--shadow-card), inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
-.tab-card:active { transform: scale(.99); }
-.tab-card.archived { opacity: .72; }
-.tab-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.tab-card-title { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; line-height: 1.3; overflow-wrap: anywhere; }
-.tab-card-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
-.bal-pill { font-family: var(--font-display); font-weight: 700; font-size: .76rem; padding: 5px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
-.bal-pill.pos { background: var(--success-soft); color: var(--success); }
-.bal-pill.neg { background: var(--danger-soft); color: var(--danger); }
-.bal-pill.even { background: var(--surface-2); color: var(--muted); }
-.tab-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 8px; border-top: var(--hair) solid var(--line); }
-.avatar-stack { display: flex; align-items: center; }
-.avatar-stack .avatar { width: 28px; height: 28px; font-size: .74rem; border: 2px solid var(--surface); margin-left: -7px; }
-.avatar-stack .avatar:first-child { margin-left: 0; }
-.avatar-stack-more { font-family: var(--font-display); font-size: .74rem; font-weight: 700; color: var(--muted); margin-left: 6px; }
-.tab-spend-total { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.tab-spend-total b { color: var(--text); font-family: var(--font-display); }
-
-.tab-hero { gap: 12px; }
-.tab-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.tab-hero-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.tab-hero-meta { font-size: .82rem; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.curr-badge { font-family: var(--font-display); font-weight: 700; font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-.tab-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; border-top: var(--hair) solid var(--line); }
-.tab-metric { background: var(--surface-2); border-radius: var(--r-md); padding: 10px; min-width: 0; }
-.tab-metric-lbl { font-size: .72rem; color: var(--muted); }
-.tab-metric-val { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.tab-metric-val.pos { color: var(--success); }
-.tab-metric-val.neg { color: var(--danger); }
-.tab-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.tab-toolbar .seg { flex: 1; min-width: 230px; }
-.tab-toolbar .seg button { flex: 1; }
-
-.exp-card { gap: 8px; }
-.exp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.exp-main { min-width: 0; flex: 1; }
-.exp-title { font-family: var(--font-display); font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
-.exp-sub { font-size: .82rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-.exp-amt { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.exp-share-tag { font-size: .74rem; font-weight: 600; color: var(--muted); display: block; }
-.exp-share-tag.pos { color: var(--success); }
-.exp-share-tag.neg { color: var(--danger); }
-.exp-splits-list { display: flex; flex-wrap: wrap; gap: 5px; }
-.split-pill { font-size: .75rem; background: var(--surface-2); color: var(--muted); padding: 3px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-.exp-receipt { display: flex; align-items: center; gap: 10px; background: var(--surface-2); padding: 8px 10px; border-radius: var(--r-md); }
-.exp-receipt img { width: 48px; height: 48px; border-radius: var(--r-sm); object-fit: cover; cursor: zoom-in; flex-shrink: 0; background: var(--bg); }
-.exp-receipt-info { min-width: 0; flex: 1; font-size: .82rem; color: var(--muted); }
-.exp-receipt-info b { color: var(--text); font-family: var(--font-display); display: block; font-size: .84rem; }
-
-.settle-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; }
-.settle-flow { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-.settle-text { min-width: 0; font-size: .92rem; overflow-wrap: anywhere; }
-.settle-text b { font-family: var(--font-display); }
-.settle-amt { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--accent); font-variant-numeric: tabular-nums; margin-top: 1px; }
-
-.bal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: var(--hair) solid var(--line); }
-.bal-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.bal-row:first-child { padding-top: 0; }
-.bal-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.bal-user-name { font-family: var(--font-display); font-weight: 700; font-size: .92rem; overflow-wrap: anywhere; }
-.bal-user-sub { font-size: .76rem; color: var(--muted); }
-.bal-val { font-family: var(--font-display); font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bal-val.pos { color: var(--success); }
-.bal-val.neg { color: var(--danger); }
-
-.member-picker { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; background: var(--surface-2); padding: 8px; border-radius: var(--r-md); }
-.pick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface); cursor: pointer; }
-.pick-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
-.pick-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-.split-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
-.split-row input[type="number"] { width: 104px; min-height: 38px; padding: 0 10px; text-align: right; background: var(--surface); border: 0; border-radius: var(--r-sm); font-variant-numeric: tabular-nums; }
-.split-summary { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: var(--muted); padding: 6px 2px 0; font-variant-numeric: tabular-nums; }
-.split-summary.warn { color: var(--danger); font-weight: 700; }
-
 /* People modal */
 #peopleModalTabs { display: flex; margin-bottom: 14px; }
 #peopleModalTabs button { flex: 1; }
 #peopleListContent { display: flex; flex-direction: column; gap: 10px; }
 #peopleListContent .member-row { background: var(--surface-2); box-shadow: none; }
 #peopleListContent .member-row:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* Getaway Tabs (Isolated Bill Splitting) */
+#tabsView, #tabDetailView { display: flex; flex-direction: column; gap: 14px; }
+.tabs-hub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tabs-hub-head h1 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
+.tab-card { cursor: pointer; gap: 10px; transition: transform .1s, box-shadow .15s; }
+.tab-card:hover { box-shadow: var(--shadow-card), inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
+.tab-card:active { transform: scale(.99); }
+.tab-card.archived { opacity: .72; }
+.tab-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tab-card-title { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; overflow-wrap: anywhere; }
+.tab-cur-tag { font-family: var(--font-display); font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); flex-shrink: 0; }
+.tab-card-mid { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.avatar-stack { display: flex; align-items: center; }
+.avatar-stack .avatar { width: 30px; height: 30px; font-size: .78rem; border: 2px solid var(--surface); margin-left: -8px; }
+.avatar-stack .avatar:first-child { margin-left: 0; }
+.stack-more { margin-left: 6px; font-size: .78rem; color: var(--muted); font-weight: 700; }
+.net-pill { font-family: var(--font-display); font-size: .8rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.net-pill.pos { background: var(--success-soft); color: var(--success); }
+.net-pill.neg { background: var(--danger-soft); color: var(--danger); }
+.net-pill.zero { background: var(--surface-2); color: var(--muted); }
+.tab-card-foot { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--muted); border-top: var(--hair) solid var(--line); padding-top: 8px; }
+
+.tab-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.tab-hero-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.22; overflow-wrap: anywhere; }
+.tab-hero-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.tab-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.kpi-box { background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.kpi-lbl { font-size: .74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.kpi-val { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi-val.pos { color: var(--success); }
+.kpi-val.neg { color: var(--danger); }
+.tab-subbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tab-subbar .seg { flex: 1; min-width: 240px; }
+.tab-subbar .seg button { flex: 1; }
+
+.exp-card { gap: 8px; padding: 14px 16px; }
+.exp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.exp-title { font-family: var(--font-display); font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+.exp-amount { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.exp-meta { font-size: .82rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.exp-splits { display: flex; flex-wrap: wrap; gap: 5px; }
+.split-tag { font-size: .75rem; background: var(--surface-2); color: var(--muted); padding: 3px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.split-tag.me { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.exp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: var(--hair) solid var(--line); padding-top: 6px; margin-top: 2px; }
+.receipt-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--accent); font-family: var(--font-display); font-size: .8rem; font-weight: 700; }
+.receipt-chip svg { width: 14px; height: 14px; stroke-width: 2; }
+.exp-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+
+.bal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: var(--hair) solid var(--line); }
+.bal-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.bal-row:first-child { padding-top: 0; }
+.bal-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bal-amt { font-family: var(--font-display); font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bal-amt.pos { color: var(--success); }
+.bal-amt.neg { color: var(--danger); }
+.bal-amt.zero { color: var(--muted); }
+
+.debt-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.debt-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.debt-line { font-size: .95rem; overflow-wrap: anywhere; }
+.debt-amount { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.stl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: var(--hair) solid var(--line); }
+.stl-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.stl-row:first-child { padding-top: 0; }
+.stl-note { font-size: .78rem; color: var(--muted); }
+
+/* Split editor inside Expense modal */
+.member-pick-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; background: var(--surface-2); padding: 8px; border-radius: var(--r-md); }
+.member-pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface); cursor: pointer; }
+.member-pick input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+.split-rows { display: flex; flex-direction: column; gap: 6px; background: var(--surface-2); padding: 8px; border-radius: var(--r-md); }
+.split-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); padding: 8px 10px; border-radius: var(--r-sm); }
+.split-row label { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; font-weight: 600; font-size: .9rem; color: var(--text); cursor: pointer; }
+.split-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+.split-row input[type="number"] { width: 104px; min-height: 36px; padding: 0 8px; text-align: right; background: var(--surface-2); border: 0; border-radius: 7px; font-variant-numeric: tabular-nums; font-size: .95rem; }
+.split-share-val { font-family: var(--font-display); font-weight: 700; font-size: .85rem; color: var(--muted); min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+.split-summary-bar { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: var(--muted); padding: 2px 4px; font-variant-numeric: tabular-nums; }
+.split-summary-bar.bad { color: var(--danger); font-weight: 700; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* Rich text, pill, tag filter, counter */
 .post-content a, .reply-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
@@ -468,7 +470,7 @@ main {
 .char-count.warn { color: var(--danger); font-weight: 700; }
 .action-btn.push { margin-left: auto; }
 .action-btn.icon-only { padding: 0 11px; }
-.action-btn[data-action="delete"]:hover, .action-btn[data-action="delete-expense"]:hover { color: var(--danger); background: transparent; }
+.action-btn[data-action="delete"]:hover, .action-btn[data-action="del-expense"]:hover { color: var(--danger); background: transparent; }
 .btn-danger-fill { background: var(--danger); color: #ffffff; }
 .btn-danger-fill:hover { background: var(--danger); filter: brightness(1.08); }
 .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
@@ -487,7 +489,6 @@ main {
 .form-group label { font-size: .85rem; font-weight: 700; color: var(--muted); }
 .form-group input, .form-group textarea, .form-group select { background: var(--surface-2); border: 0; border-radius: var(--r-sm); min-height: 44px; padding: 10px 12px; font-size: 1rem; outline: 0; resize: none; transition: box-shadow .15s; }
 .form-group input[readonly] { color: var(--muted); }
-.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .history-item { padding: 10px 0; border-bottom: var(--hair) solid var(--line); font-size: .95rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .history-item:last-child { border-bottom: 0; }
 .history-time { font-size: .75rem; color: var(--muted); margin-bottom: 2px; }
@@ -643,24 +644,12 @@ main {
       </div>
       <div id="searchResults"></div>
     </section>
+    <section id="tabsView" hidden></section>
+    <section id="tabDetailView" hidden></section>
     <section id="activityView" hidden>
       <h2 class="section-title">Activity</h2>
       <div id="activityList"></div>
     </section>
-    <section id="tabsView" hidden>
-      <div class="tabs-head">
-        <div class="tabs-head-text">
-          <h1>Getaway Tabs</h1>
-          <p>Isolated trip &amp; group bill splitting — free edits, receipt photos, zero feed clutter.</p>
-        </div>
-        <button type="button" class="btn-primary btn-sm" id="newTabBtn">
-          <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          <span>New Tab</span>
-        </button>
-      </div>
-      <div id="tabsList"></div>
-    </section>
-    <section id="tabDetailView" hidden></section>
     <section id="threadView" hidden></section>
     <div class="tagbar" id="tagBar" hidden>
       <span>Showing posts tagged <b id="tagLabel"></b></span>
@@ -681,8 +670,8 @@ main {
       </button>
       <button class="tab" data-tab="tabs" aria-label="Getaway Tabs">
         <span class="tab-ico">
-          <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
-          <i class="tab-dot" id="tabsDot" hidden></i>
+          <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          <i class="tab-dot warn" id="tabsDot" hidden></i>
         </span>
         <span>Tabs</span>
       </button>
@@ -701,6 +690,7 @@ main {
   </nav>
 </div>
 
+<!-- Profile Modal -->
 <div class="modal-overlay" id="profileModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="modal-header"><h3 id="profileModalTitle">Edit Profile</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
@@ -716,6 +706,7 @@ main {
   </div>
 </div>
 
+<!-- Edit Post Modal -->
 <div class="modal-overlay" id="editModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
     <div class="modal-header"><h3 id="editModalTitle">Edit Post</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
@@ -728,6 +719,7 @@ main {
   </div>
 </div>
 
+<!-- History Modal -->
 <div class="modal-overlay" id="historyModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
     <div class="modal-header"><h3 id="historyModalTitle">Revision History</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
@@ -735,6 +727,7 @@ main {
   </div>
 </div>
 
+<!-- ALT Modal -->
 <div class="modal-overlay" id="altModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="altModalTitle">
     <div class="modal-header"><h3 id="altModalTitle">Image Description (ALT)</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
@@ -742,6 +735,7 @@ main {
   </div>
 </div>
 
+<!-- People Modal -->
 <div class="modal-overlay" id="peopleModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="peopleModalTitle">
     <div class="modal-header"><h3 id="peopleModalTitle">People</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
@@ -751,40 +745,40 @@ main {
 </div>
 
 <!-- Create / Edit Getaway Tab Modal -->
-<div class="modal-overlay" id="tabModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tabModalTitle">
-    <div class="modal-header"><h3 id="tabModalTitle">New Getaway Tab</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
+<div class="modal-overlay" id="tabFormModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tabFormTitle">
+    <div class="modal-header"><h3 id="tabFormTitle">New Getaway Tab</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
     <form id="tabForm">
       <div class="form-group">
         <label for="tabTitleInput">Trip or Group Name</label>
-        <input type="text" id="tabTitleInput" maxlength="80" placeholder="e.g. Batangas Team Weekend" required>
+        <input type="text" id="tabTitleInput" maxlength="60" placeholder="e.g. Tagaytay Weekend Getaway" required>
       </div>
       <div class="form-group" id="tabCurrencyGroup">
-        <label for="tabCurrencySelect">Currency (locked for this tab)</label>
-        <select id="tabCurrencySelect">
+        <label for="tabCurrencyInput">Currency (locked for this tab)</label>
+        <select id="tabCurrencyInput">
           <option value="PHP">PHP (₱) — Philippine Peso</option>
           <option value="USD">USD ($) — US Dollar</option>
           <option value="JPY">JPY (¥) — Japanese Yen</option>
           <option value="SGD">SGD (S$) — Singapore Dollar</option>
           <option value="EUR">EUR (€) — Euro</option>
+          <option value="GBP">GBP (£) — British Pound</option>
           <option value="KRW">KRW (₩) — South Korean Won</option>
           <option value="THB">THB (฿) — Thai Baht</option>
-          <option value="TWD">TWD (NT$) — Taiwan Dollar</option>
           <option value="AUD">AUD (A$) — Australian Dollar</option>
-          <option value="GBP">GBP (£) — British Pound</option>
+          <option value="CAD">CAD (C$) — Canadian Dollar</option>
+          <option value="TWD">TWD (NT$) — New Taiwan Dollar</option>
+          <option value="VND">VND (₫) — Vietnamese Dong</option>
         </select>
       </div>
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <label>Members</label>
-          <button type="button" class="btn-secondary btn-sm" id="addCircleToTabBtn">+ Close Circle</button>
+          <label>Members in this tab</label>
+          <button type="button" class="btn-secondary btn-sm" id="addCircleMembersBtn">+ Add Close Circle</button>
         </div>
-        <div class="member-picker" id="tabMemberPicker"></div>
+        <div class="member-pick-list" id="tabMembersPicker"></div>
       </div>
       <div class="auth-error" id="tabFormError" role="alert" hidden></div>
       <button type="submit" class="btn-primary" id="tabFormSaveBtn">Create Tab</button>
-      <button type="button" class="btn-secondary" id="tabArchiveBtn" hidden>Archive Tab</button>
-      <button type="button" class="btn-secondary btn-danger" id="tabDeleteBtn" hidden>Delete Tab</button>
     </form>
   </div>
 </div>
@@ -796,7 +790,7 @@ main {
     <form id="expenseForm">
       <div class="form-group">
         <label for="expTitleInput">Description</label>
-        <input type="text" id="expTitleInput" maxlength="140" placeholder="e.g. Seafood dinner, Van rental, Airbnb" required>
+        <input type="text" id="expTitleInput" maxlength="100" placeholder="e.g. Bulalo lunch, Van rental, Airbnb" required>
       </div>
       <div class="form-row-2">
         <div class="form-group">
@@ -804,74 +798,78 @@ main {
           <input type="number" id="expAmountInput" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required>
         </div>
         <div class="form-group">
-          <label for="expPaidBySelect">Paid by</label>
-          <select id="expPaidBySelect"></select>
+          <label for="expPaidByInput">Paid by</label>
+          <select id="expPaidByInput"></select>
         </div>
       </div>
       <div class="form-group">
         <label>Split method</label>
-        <div class="seg" id="expSplitSeg">
-          <button type="button" class="active" data-split="equal">Equal</button>
-          <button type="button" data-split="exact">Exact</button>
-          <button type="button" data-split="shares">Shares</button>
+        <div class="seg" id="expSplitModeSeg">
+          <button type="button" class="active" data-split-mode="equal" style="flex:1;">Equal</button>
+          <button type="button" data-split-mode="exact" style="flex:1;">Exact</button>
+          <button type="button" data-split-mode="shares" style="flex:1;">Shares</button>
         </div>
-        <div id="expSplitList" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;"></div>
-        <div class="split-summary" id="expSplitSummary"></div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label>Split between</label>
+          <button type="button" class="btn-secondary btn-sm" id="expSelectAllBtn">Select all</button>
+        </div>
+        <div class="split-rows" id="expSplitRows"></div>
+        <div class="split-summary-bar" id="expSplitSummary"></div>
       </div>
       <div class="form-group">
         <label>Receipt photo (optional, compressed to 1024px)</label>
         <div style="display:flex;gap:8px;align-items:center;">
-          <button type="button" class="btn-secondary" id="expReceiptBtn">
-            <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-            <span id="expReceiptBtnLbl">Attach Receipt</span>
-          </button>
+          <button type="button" class="btn-secondary btn-sm" id="expReceiptBtn">Attach Receipt</button>
+          <button type="button" class="btn-secondary btn-sm btn-danger" id="expRemoveReceiptBtn" hidden>Remove</button>
         </div>
-        <div class="composer-media" id="expReceiptWrap" hidden>
+        <div class="composer-media" id="expReceiptPreviewWrap" hidden style="margin-top:4px;">
           <div class="composer-preview-wrap">
-            <img id="expReceiptPreviewImg" src="" alt="Receipt preview">
-            <button type="button" class="remove-media-btn" id="removeExpReceiptBtn" aria-label="Remove receipt">&times;</button>
+            <img id="expReceiptPreviewImg" src="" alt="Receipt preview" style="max-height:180px;">
           </div>
           <div class="alt-input-row">
             <span class="alt-tag-label">NOTE</span>
-            <input type="text" id="expReceiptAltInput" maxlength="300" placeholder="Receipt note or merchant details…">
+            <input type="text" id="expReceiptAltInput" maxlength="300" placeholder="Optional receipt note / description…">
           </div>
         </div>
       </div>
-      <div class="auth-error" id="expenseFormError" role="alert" hidden></div>
+      <div class="auth-error" id="expenseError" role="alert" hidden></div>
       <button type="submit" class="btn-primary" id="expenseSaveBtn">Save Expense</button>
     </form>
   </div>
 </div>
 
-<!-- Record Settlement Modal -->
+<!-- Settle Up Modal -->
 <div class="modal-overlay" id="settleModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settleModalTitle">
     <div class="modal-header"><h3 id="settleModalTitle">Record Settlement</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
     <form id="settleForm">
       <div class="form-row-2">
         <div class="form-group">
-          <label for="settleFromSelect">From (payer)</label>
-          <select id="settleFromSelect"></select>
+          <label for="stlFromInput">Payer (From)</label>
+          <select id="stlFromInput"></select>
         </div>
         <div class="form-group">
-          <label for="settleToSelect">To (recipient)</label>
-          <select id="settleToSelect"></select>
+          <label for="stlToInput">Recipient (To)</label>
+          <select id="stlToInput"></select>
         </div>
       </div>
       <div class="form-group">
-        <label for="settleAmountInput" id="settleAmountLabel">Amount</label>
-        <input type="number" id="settleAmountInput" step="0.01" min="0.01" inputmode="decimal" required>
+        <label for="stlAmountInput" id="stlAmountLabel">Amount</label>
+        <input type="number" id="stlAmountInput" step="0.01" min="0.01" inputmode="decimal" required>
       </div>
       <div class="form-group">
-        <label for="settleNoteInput">Reference / note (optional)</label>
-        <input type="text" id="settleNoteInput" maxlength="120" placeholder="e.g. GCash ref #4821, Maya transfer, Cash">
+        <label for="stlNoteInput">Reference / Payment method (optional)</label>
+        <input type="text" id="stlNoteInput" maxlength="120" placeholder="e.g. GCash ref #1234, Cash, Maya">
       </div>
-      <div class="auth-error" id="settleFormError" role="alert" hidden></div>
-      <button type="submit" class="btn-primary" id="settleSaveBtn">Confirm Settlement</button>
+      <div class="auth-error" id="settleError" role="alert" hidden></div>
+      <button type="submit" class="btn-primary" id="settleSaveBtn">Record Payment</button>
     </form>
   </div>
 </div>
 
+<!-- Confirm Modal -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
     <div class="modal-header"><h3 id="confirmTitle"></h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
@@ -883,6 +881,7 @@ main {
   </div>
 </div>
 
+<!-- Full-screen Lightbox -->
 <div class="lightbox-overlay" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Image viewer">
   <button type="button" class="lightbox-close" data-close aria-label="Close image">&times;</button>
   <img class="lightbox-img" id="lightboxImg" src="" alt="">
@@ -895,9 +894,6 @@ main {
 
 <script src="config.js"></script>
 <script>
-// Inside Apps Script this stays empty (it uses google.script.run).
-// When hosted elsewhere (GitHub Pages...), put your web-app URL in config.js (next to this file) so that
-// replacing index.html later never wipes it. Editing the constant below also works.
 const API_URL = (window.PULSE_API_URL && String(window.PULSE_API_URL).indexOf('PASTE_') !== 0) ? window.PULSE_API_URL : '';
 const TOKEN_KEY = 'pulse_device_token';
 const CACHE_KEY = 'pulse_feed_cache';
@@ -906,6 +902,12 @@ const MAX_POST = 500;
 const MAX_IMAGE_DIM = 1024;
 const $ = (id) => document.getElementById(id);
 
+const CURRENCY_SYMBOLS = {
+  PHP: '₱', USD: '$', JPY: '¥', SGD: 'S$', EUR: '€', GBP: '£',
+  KRW: '₩', THB: '฿', AUD: 'A$', CAD: 'C$', TWD: 'NT$', VND: '₫'
+};
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND']);
+
 const ICON_REPLY = '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
 const ICON_RECIRC = '<svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
 const ICON_EDIT = '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>';
@@ -913,24 +915,8 @@ const ICON_DELETE = '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v
 const ICON_USERS = '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
 const ICON_AT = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>';
-const ICON_ARROW = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
-
-const CURRENCY_SYMBOLS = {
-  PHP: '₱', USD: '$', JPY: '¥', SGD: 'S$', EUR: '€',
-  KRW: '₩', THB: '฿', TWD: 'NT$', AUD: 'A$', GBP: '£'
-};
-const ZERO_DEC_CURRENCIES = { JPY: 1, KRW: 1 };
-function fmtMoney(amount, currency) {
-  const cur = String(currency || 'PHP').toUpperCase();
-  const sym = CURRENCY_SYMBOLS[cur] || (cur + ' ');
-  const val = Math.round((Number(amount) || 0) * 100) / 100;
-  const zeroDec = !!ZERO_DEC_CURRENCIES[cur] && Math.abs(val - Math.round(val)) < 0.005;
-  const numStr = val.toLocaleString(undefined, {
-    minimumFractionDigits: zeroDec ? 0 : 2,
-    maximumFractionDigits: zeroDec ? 0 : 2
-  });
-  return sym + numStr;
-}
+const ICON_RECEIPT = '<svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>';
+const ICON_PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
 
 /* ---------- device token ---------- */
 function readToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
@@ -939,14 +925,15 @@ function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
 
 /* ---------- state ---------- */
 let token = readToken();
-let me = null, users = {}, posts = [], tabs = [], directory = [], dirMap = {};
+let me = null, users = {}, posts = [], directory = [], dirMap = {};
+let getawayTabs = [], activeTabId = null, tabSubView = 'expenses';
+let editingTabId = null, editingExpenseId = null, expSplitMode = 'equal';
+let expPendingReceipt = null, expExistingReceiptId = '', expRemoveExistingReceipt = false, compressingReceipt = false;
+
 let activeTag = null, newCount = 0, confirmResolve = null, draftRestored = false, draftTimer = null, needsReload = false;
 let currentFeed = 'chronological', viewingProfileHandle = null;
 let activeReplyPostId = null, editingPostId = null, loaded = false, snapshot = '';
-let tab = 'home', threadPostId = null, activeTabId = null, tabSubView = 'expenses';
-let editingTabId = null, editingExpenseId = null, expSplitType = 'equal', expSplitValues = {};
-let expReceiptMedia = null, expExistingReceiptId = '', expRemoveReceipt = false, compressingReceipt = false;
-let searchQuery = '', searchMode = 'members', searchIds = [], searchDone = '', searchSeq = 0, searchTimer = null;
+let tab = 'home', threadPostId = null, searchQuery = '', searchMode = 'members', searchIds = [], searchDone = '', searchSeq = 0, searchTimer = null;
 let activity = { items: [], unread: 0, seen: '' }, activitySeenPrev = '', extraPosts = {}, threadFocus = false, threadError = '';
 let hasMore = false, loadingMore = false, profileMore = {};
 let peopleModalHandle = null, peopleModalTab = 'followers', circleModalSnapshot = [];
@@ -956,7 +943,7 @@ let chain = Promise.resolve(), pending = 0;
 const idMap = {};
 const realId = (id) => idMap[id] || id;
 
-/* ---------- API (google.script.run inside Apps Script, fetch if hosted elsewhere) ---------- */
+/* ---------- API ---------- */
 function api(payload) {
   const body = JSON.stringify(payload);
   if (window.google && google.script && google.script.run) {
@@ -976,11 +963,22 @@ const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'"]/g, c => ESC[c]);
 const toTime = (ts) => { const t = new Date(ts).getTime(); return isNaN(t) ? 0 : t; };
 const findPost = (id) => posts.find(p => String(p.id) === String(id)) || extraPosts[String(id)];
-const findTab = (id) => tabs.find(t => String(t.id) === String(id));
+const findTab = (id) => getawayTabs.find(t => String(t.id) === String(id));
 const userOf = (h) => users[h] || { handle: h, name: String(h).replace('@', ''), bio: '', avatar: '', reputation: '' };
 const initial = (u) => (String(u.name || u.handle || 'U').trim().charAt(0) || 'U').toUpperCase();
 const safeImg = (s) => /^data:image\//.test(s || '') ? s : '';
 const isTmp = (id) => String(id).indexOf('tmp_') === 0;
+const roundMoney = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+function fmtMoney(amount, currency) {
+  const cur = currency || 'PHP';
+  const sym = CURRENCY_SYMBOLS[cur] || (cur + ' ');
+  const val = Number(amount) || 0;
+  const abs = Math.abs(val);
+  const digits = ZERO_DECIMAL_CURRENCIES.has(cur) ? 0 : 2;
+  const formatted = abs.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return (val < -0.004 ? '-' : '') + sym + formatted;
+}
 
 function mediaSrc(m, size) {
   if (!m) return '';
@@ -1050,13 +1048,12 @@ async function fetchData() {
 }
 function applyData(res, fromCache) {
   me = res.me; me.following = me.following || []; me.circle = me.circle || [];
-  // keep what we already know about authors of older pages we loaded; fresh data wins
   users = Object.assign({}, fromCache ? {} : users, res.users || {}); users[me.handle] = me;
   if (fromCache) { posts = res.posts || []; hasMore = !!res.hasMore; }
   else mergeFirstPage(res.posts || [], !!res.hasMore);
-  tabs = res.tabs || [];
   directory = res.directory || [];
   activity = res.activity || { items: [], unread: 0, seen: '' };
+  getawayTabs = res.tabs || [];
   dirMap = {};
   directory.forEach(d => { dirMap[String(d[0]).toLowerCase()] = d[0]; });
   snapshot = JSON.stringify({ posts: res.posts, tabs: res.tabs });
@@ -1088,7 +1085,7 @@ async function boot() {
 
 function signOut(msg) {
   clearToken(); clearCache(); clearDraft(); clearComposerMedia();
-  token = ''; me = null; users = {}; posts = []; tabs = []; directory = []; dirMap = {}; loaded = false;
+  token = ''; me = null; users = {}; posts = []; directory = []; dirMap = {}; getawayTabs = []; loaded = false;
   activeTag = null; draftRestored = false; showPill(0);
   tab = 'home'; threadPostId = null; activeTabId = null; extraPosts = {}; hasMore = false; profileMore = {}; searchQuery = ''; searchIds = []; activity = { items: [], unread: 0, seen: '' };
   peopleModalHandle = null; circleModalSnapshot = [];
@@ -1170,7 +1167,7 @@ function queue(payloadFn, onOk, onError) {
     } finally {
       pending--;
       if (!pending && needsReload && me) {
-        needsReload = false; // a follow/circle change can reveal or hide posts: reconcile with the server
+        needsReload = false;
         try { applyData(await fetchData()); renderMainView(); } catch (e) {}
       }
       if (!pending && me) saveCache();
@@ -1185,12 +1182,13 @@ function mergePost(post) {
 }
 function mergeTab(t) {
   if (!t) return;
-  const i = tabs.findIndex(x => String(x.id) === String(t.id));
-  if (i > -1) tabs[i] = t;
-  else tabs.unshift(t);
+  const i = getawayTabs.findIndex(x => String(x.id) === String(t.id));
+  if (i > -1) getawayTabs[i] = t;
+  else getawayTabs.unshift(t);
   updateTabbar();
 }
 const mergeAndRender = (res, last) => { if (last) { mergePost(res.post); rerender(); } };
+const mergeTabAndRender = (res, last) => { if (last && res.tab) { mergeTab(res.tab); rerender(); } };
 
 /* ---------- profile ---------- */
 function updateProfileUI() {
@@ -1233,7 +1231,7 @@ async function saveProfile(e) {
     const btn = $('profileSaveBtn');
     btn.disabled = true; btn.textContent = 'Saving…';
     try {
-      await chain; // let queued saves land first: a rename rewrites posts on the server
+      await chain;
       const res = await api({ action: 'CHANGE_HANDLE', token, handle: wanted });
       if (res.status !== 'success') throw res;
       const old = me.handle;
@@ -1302,7 +1300,7 @@ function handleAvatarUpload(event) {
   input.value = '';
 }
 
-/* ---------- post & receipt image compression (1024px max, WebP w/ JPEG fallback) ---------- */
+/* ---------- image compression (1024px max, WebP w/ JPEG fallback) ---------- */
 function compressPostImage(file) {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
@@ -1395,7 +1393,6 @@ async function handlePostImageSelect(event) {
 
 /* ---------- follow + circle ---------- */
 function canViewPost(post) {
-  // Optimistic only. The server never sends posts you may not see; this just makes unfollow feel instant.
   if (!me || post.handle === me.handle) return true;
   if (String(post.audience) === 'Followers') return me.following.includes(post.handle);
   return true;
@@ -1439,7 +1436,7 @@ function toggleCircle(handle) {
   queue(() => ({ action: 'SET_CIRCLE', targetHandle: handle, add }), applyRelationResult);
 }
 
-/* ---------- people modal (followers / following / private circle) ---------- */
+/* ---------- people modal ---------- */
 function openPeopleModal(handle, initialTab) {
   const canon = aliasOf(handle);
   const isSelf = me && canon === me.handle;
@@ -1495,22 +1492,26 @@ function renderPeopleModal() {
 }
 
 /* ---------- views ---------- */
-/* Navigation goes through the History API, so the phone's back gesture steps back inside the app. */
 let navDepth = 0;
 function histPush(kind, extra) {
   try {
     const d = navDepth + 1;
-    history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), ''); // remember scroll of the page we leave
+    history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), '');
     history.pushState(Object.assign({ pulse: 1, d, kind }, extra), '');
     navDepth = d;
-  } catch (e) { /* history unavailable: the app still works, back just leaves it */ }
+  } catch (e) {}
 }
 const curView = () => ({ handle: viewingProfileHandle || null, tag: activeTag || null, tab, thread: threadPostId || null, tabId: activeTabId || null });
 const sameView = (a, b) => (a.handle || null) === (b.handle || null) && (a.tag || null) === (b.tag || null) &&
   (a.tab || 'home') === (b.tab || 'home') && (a.thread || null) === (b.thread || null) && (a.tabId || null) === (b.tabId || null);
+
 function applyView(v) {
   viewingProfileHandle = v.handle ? aliasOf(v.handle) : null;
-  activeTag = v.tag || null; tab = v.tab || 'home'; threadPostId = v.thread || null; activeTabId = v.tabId || null; activeReplyPostId = null;
+  activeTag = v.tag || null;
+  tab = v.tab || 'home';
+  threadPostId = v.thread || null;
+  activeTabId = v.tabId || null;
+  activeReplyPostId = null;
   renderMainView();
   if (viewingProfileHandle) ensureProfile(viewingProfileHandle);
   if (threadPostId) ensureThread(threadPostId);
@@ -1531,9 +1532,9 @@ function viewUserProfile(handle) { navigate({ handle: aliasOf(handle) }); }
 function setTag(tag) { navigate({ tag: String(tag || '').replace(/[^A-Za-z0-9_]/g, '') || null }); }
 function openThread(id, focus) { if (isTmp(id)) return; threadFocus = !!focus; navigate({ thread: String(id) }); }
 function openGetawayTab(id) { tabSubView = 'expenses'; navigate({ tab: 'tabs', tabId: String(id) }); }
+
 function goBack() {
   if (navDepth > 0) { try { history.back(); return; } catch (e) {} }
-  if (activeTabId) { navigate({ tab: 'tabs' }, { replace: true }); return; }
   navigate({}, { replace: true });
 }
 function goHome() {
@@ -1544,16 +1545,19 @@ function goHome() {
 function goTab(name) {
   if (name === 'me') { viewUserProfile(me.handle); return; }
   if (name === 'home') { goHome(); return; }
-  const onTab = !viewingProfileHandle && !threadPostId && !activeTag && !activeTabId && tab !== 'home';
-  navigate({ tab: name }, { replace: onTab && navDepth > 0 }); // tab-to-tab replaces, so back always returns to Home
+  const onTab = !viewingProfileHandle && !threadPostId && !activeTabId && !activeTag && tab !== 'home';
+  navigate({ tab: name }, { replace: onTab && navDepth > 0 });
   if (name === 'search') setTimeout(() => $('searchInput').focus(), 60);
 }
 function updateTabbar() {
-  const cur = (threadPostId || activeTabId) ? (activeTabId ? 'tabs' : '') : viewingProfileHandle ? (viewingProfileHandle === me.handle ? 'me' : '') : tab;
-  document.querySelectorAll('.tab').forEach(b => { b.classList.toggle('active', b.dataset.tab === cur); if (b.dataset.tab === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const cur = (threadPostId || activeTabId) ? '' : viewingProfileHandle ? (viewingProfileHandle === me.handle ? 'me' : '') : tab;
+  document.querySelectorAll('.tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === cur);
+    if (b.dataset.tab === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   $('activityDot').hidden = !(activity.unread > 0);
-  const hasUnsettledTab = me && tabs.some(t => t.status !== 'ARCHIVED' && Math.abs(computeTabLedger(t).balances[me.handle] || 0) >= 0.01);
-  $('tabsDot').hidden = !hasUnsettledTab;
+  const hasUnsettled = me && getawayTabs.some(t => t.status === 'OPEN' && Math.abs(computeTabLedger(t).nets[me.handle] || 0) > 0.01);
+  $('tabsDot').hidden = !hasUnsettled;
 }
 function tagRegex(tag) { return new RegExp('(^|[^A-Za-z0-9_])#' + tag + '(?![A-Za-z0-9_])', 'i'); }
 function updateTagBar() {
@@ -1599,6 +1603,7 @@ function renderProfileView() {
     </div>
     <h2 class="section-title">Posts</h2>`;
 }
+
 function rerender() {
   if (!me) return;
   updateTabbar();
@@ -1613,15 +1618,17 @@ function rerender() {
 
 function renderMainView() {
   if (!me) return;
-  const inThread = !!threadPostId, inTabDetail = !inThread && !!activeTabId, inProfile = !inThread && !inTabDetail && !!viewingProfileHandle;
+  const inThread = !!threadPostId;
+  const inTabDetail = !inThread && !!activeTabId;
+  const inProfile = !inThread && !inTabDetail && !!viewingProfileHandle;
   const onHome = !inThread && !inTabDetail && !inProfile && tab === 'home';
-  const onTabsHub = !inThread && !inTabDetail && !inProfile && tab === 'tabs';
+
   $('homeView').hidden = !onHome;
   $('profileView').hidden = !inProfile;
   $('searchView').hidden = inThread || inTabDetail || inProfile || tab !== 'search';
-  $('activityView').hidden = inThread || inTabDetail || inProfile || tab !== 'activity';
-  $('tabsView').hidden = !onTabsHub;
+  $('tabsView').hidden = inThread || inTabDetail || inProfile || tab !== 'tabs';
   $('tabDetailView').hidden = !inTabDetail;
+  $('activityView').hidden = inThread || inTabDetail || inProfile || tab !== 'activity';
   $('threadView').hidden = !inThread;
   $('timeline').hidden = !(onHome || inProfile);
   $('tagBar').hidden = !(onHome && activeTag);
@@ -1633,315 +1640,765 @@ function renderMainView() {
   rerender();
 }
 
-/* ---------- Isolated Getaway Tabs: Ledger Math & UI ---------- */
+/* ---------- timeline ---------- */
+const REACTION_DEFS = [
+  { k: 'helpful', label: 'Helpful', icon: '<svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/></svg>' },
+  { k: 'insightful', label: 'Insightful', icon: '<svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>' },
+  { k: 'thoughtful', label: 'Thoughtful', icon: '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>' }
+];
+const reactionDef = (k) => REACTION_DEFS.find(r => r.k === k) || {
+  icon: '<svg viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
+  label: String(k)
+};
+
+function postMediaHTML(post, id) {
+  const m = post.media;
+  if (!m || (!m.id && !m.previewUrl)) return '';
+  const src = mediaSrc(m, 1024);
+  const alt = m.alt ? esc(m.alt) : 'Post image';
+  const fallback = m.id ? ` onerror="resolveDriveMedia(this,'${esc(m.id)}',1024)"` : '';
+  const altBtn = m.alt
+    ? `<button type="button" class="alt-badge" data-action="show-alt" data-id="${id}" title="View image description" aria-label="View image description">ALT</button>`
+    : '';
+  return `<div class="post-media"><img src="${esc(src)}" alt="${alt}" loading="lazy" data-action="lightbox" data-id="${id}"${fallback}>${altBtn}</div>`;
+}
+
+function postCardHTML(post, opts) {
+  opts = opts || {};
+  const u = userOf(post.handle), isOwner = post.handle === me.handle, id = esc(post.id);
+  const tmp = isTmp(post.id), replies = post.replies || [];
+  const open = opts.thread || tmp ? '' : ` data-action="open-thread" data-id="${id}"`;
+  const rx = post.reactions || {}, mine = post.myReaction || null;
+  const aud = String(post.audience || 'Public');
+  const audCls = aud === 'Circle' ? ' circle' : aud === 'Followers' ? ' followers' : '';
+  let reactions = '';
+  if (isOwner || tmp) {
+    const earned = REACTION_DEFS.filter(r => rx[r.k] > 0).map(r => `<span class="chip static" title="${r.label}">${r.icon}<span>${r.label}</span><b>${rx[r.k]}</b></span>`).join('');
+    reactions = earned ? `<div class="reactions">${earned}</div>` : '';
+  } else {
+    reactions = '<div class="reactions">' + REACTION_DEFS.map(r => {
+      const n = rx[r.k] || 0, on = mine === r.k;
+      return `<button class="chip${on ? ' on' : ''}" data-action="react" data-id="${id}" data-kind="${r.k}" aria-pressed="${on}" title="${r.label}">${r.icon}<span>${r.label}</span>${n ? `<b>${n}</b>` : ''}</button>`;
+    }).join('') + '</div>';
+  }
+  const bodyHTML = post.content ? `<div class="post-content"${open}>${richText(post.content)}</div>` : '';
+  return `<article class="card post-card${tmp ? ' pending' : ''}"><div class="post-header">${avatarHTML(u, true)}
+    <div class="post-id"><div class="username-row"><button class="display-name" data-action="profile" data-handle="${esc(u.handle)}">${esc(u.name)}</button>
+    <span class="handle">${esc(u.handle)}</span>${u.reputation ? `<span class="reputation-badge" title="Computed from the reactions this member's posts received">${esc(u.reputation)}</span>` : ''}</div>
+    <div class="post-meta"${open}>${tmp ? 'Publishing…' : formatTime(post.timestamp)} • Audience: <span class="audience-pill${audCls}">${esc(aud)}</span></div></div>
+    ${post.edits && post.edits.length ? `<button class="edited-pill" data-action="history" data-id="${id}" title="View edit history">Edited</button>` : ''}</div>
+    ${bodyHTML}${postMediaHTML(post, id)}${reactions}
+    <div class="post-actions">
+      <button class="action-btn" data-action="${opts.thread ? 'focus-reply' : 'reply'}" data-id="${id}">${ICON_REPLY}Reply (${replies.length})</button>
+      <button class="action-btn${post.iRecirculated ? ' active' : ''}" data-action="recirculate" data-id="${id}">${ICON_RECIRC}Recirculate (${post.recirculates || 0})</button>
+      ${isOwner && !tmp ? `<button class="action-btn icon-only push" data-action="edit" data-id="${id}" aria-label="Edit post" title="Edit">${ICON_EDIT}</button><button class="action-btn icon-only" data-action="delete" data-id="${id}" aria-label="Delete post" title="Delete">${ICON_DELETE}</button>` : ''}
+    </div></article>`;
+}
+
+function renderTimeline(filterHandle) {
+  const timeline = $('timeline');
+  updateTagBar();
+  $('feedHint').hidden = !(currentFeed === 'curated' && !filterHandle);
+  let list = (filterHandle ? allPosts() : posts).filter(canViewPost);
+  if (filterHandle) list = list.filter(p => p.handle === filterHandle);
+  if (activeTag) { const rx = tagRegex(activeTag); list = list.filter(p => rx.test(p.content)); }
+  list.sort((a, b) => {
+    if (currentFeed === 'chronological' || filterHandle) return toTime(b.timestamp) - toTime(a.timestamp);
+    return (rankScore(b) - rankScore(a)) || (toTime(b.timestamp) - toTime(a.timestamp));
+  });
+  const more = filterHandle ? !!profileMore[String(filterHandle).toLowerCase()] : hasMore;
+  const moreHTML = more
+    ? `<button class="btn-secondary load-more" data-action="load-more"${loadingMore ? ' disabled' : ''}>${loadingMore ? 'Loading…' : 'Load older posts'}</button>`
+    : (list.length ? '<div class="list-note">You’re all caught up</div>' : '');
+  if (!list.length) {
+    timeline.innerHTML = '<div class="empty">' + (activeTag ? 'No loaded posts with #' + esc(activeTag) + ' yet.' : filterHandle ? 'No visible posts from this account.' : 'No visible posts yet. Write the first one above.') + '</div>' + (more ? moreHTML : '');
+    return;
+  }
+  timeline.innerHTML = list.map(postCardHTML).join('') + moreHTML;
+}
+
+/* ---------- post actions ---------- */
+function createPost() {
+  const ta = $('postContent'), text = ta.value.trim();
+  const hasImg = !!(pendingMedia && pendingMedia.dataUrl);
+  if ((!text && !hasImg) || compressingMedia) return;
+
+  const audience = $('postAudience').value;
+  const altText = hasImg ? $('postAltInput').value.trim().slice(0, 300) : '';
+  const localPreview = hasImg ? pendingMedia.previewUrl : '';
+  const payloadMedia = hasImg ? { dataUrl: pendingMedia.dataUrl, alt: altText } : null;
+
+  const tmp = {
+    id: 'tmp_' + Date.now(), handle: me.handle, content: text, timestamp: new Date().toISOString(),
+    audience, recirculates: 0, iRecirculated: false, replies: [], edits: [],
+    media: hasImg ? { previewUrl: localPreview, alt: altText } : null
+  };
+  posts.unshift(tmp);
+  ta.value = ''; autosize(ta); clearDraft();
+  clearComposerMedia(true);
+  rerender();
+
+  queue(() => ({ action: 'ADD_POST', content: text, audience, media: payloadMedia }),
+    res => {
+      idMap[tmp.id] = res.post.id;
+      if (res.post.media && res.post.media.id && localPreview) {
+        localMediaPreviews[res.post.media.id] = localPreview;
+      }
+      if (threadPostId === tmp.id) threadPostId = res.post.id;
+      const i = posts.indexOf(tmp);
+      if (i > -1) posts[i] = res.post;
+      rerender();
+    },
+    () => {
+      if (!ta.value && text) { ta.value = text; autosize(ta); updateComposerMeta(); saveDraft(); }
+      if (localPreview) { try { URL.revokeObjectURL(localPreview); } catch (e) {} }
+    });
+}
+
+function toggleRecirculate(id) {
+  const p = findPost(id);
+  if (!p) return;
+  p.iRecirculated = !p.iRecirculated;
+  p.recirculates = Math.max(0, (p.recirculates || 0) + (p.iRecirculated ? 1 : -1));
+  rerender();
+  const on = p.iRecirculated;
+  queue(() => ({ action: 'SET_RECIRCULATE', id: realId(id), on }), mergeAndRender);
+}
+
+function editPost(id) {
+  const p = findPost(id);
+  if (!p || isTmp(id)) return;
+  editingPostId = p.id;
+  $('editPostInput').value = p.content;
+  $('editPostInput').required = !p.media;
+  if (p.media) {
+    $('editAltGroup').hidden = false;
+    $('editAltInput').value = p.media.alt || '';
+  } else {
+    $('editAltGroup').hidden = true;
+    $('editAltInput').value = '';
+  }
+  $('editError').hidden = true;
+  openModal('editModal');
+  $('editPostInput').focus();
+}
+function saveEdit(e) {
+  e.preventDefault();
+  const p = findPost(editingPostId), text = $('editPostInput').value.trim();
+  if (!p) { editingPostId = null; closeAllModals(); return; }
+  const er = $('editError');
+  if (!text && !p.media) {
+    er.textContent = 'A post without an image cannot be empty.';
+    er.hidden = false;
+    return;
+  }
+  if (text.length > MAX_POST) {
+    er.textContent = 'Posts are limited to ' + MAX_POST + ' characters. Shorten it to save.';
+    er.hidden = false;
+    return;
+  }
+  const nextAlt = p.media ? $('editAltInput').value.trim().slice(0, 300) : undefined;
+  const textChanged = text !== p.content;
+  const altChanged = p.media && nextAlt !== (p.media.alt || '');
+  if (textChanged || altChanged) {
+    if (textChanged) {
+      p.edits = (p.edits || []).concat({ text: p.content, time: new Date().toISOString() });
+      p.content = text;
+    }
+    if (altChanged) p.media.alt = nextAlt;
+    rerender();
+    const id = p.id;
+    queue(() => ({ action: 'EDIT_POST', id: realId(id), content: text, alt: nextAlt }), mergeAndRender);
+  }
+  editingPostId = null;
+  closeAllModals();
+}
+function showHistory(id) {
+  const p = findPost(id);
+  if (!p || !p.edits || !p.edits.length) return;
+  const total = p.edits.length;
+  let html = `<div class="history-item"><div class="history-time">Current Version</div><div>${esc(p.content)}</div></div>`;
+  p.edits.slice().reverse().forEach((ed, i) => {
+    html += `<div class="history-item"><div class="history-time">Revision ${total - i} • ${formatTime(ed.time)}</div><div>${esc(ed.text)}</div></div>`;
+  });
+  $('modalHistoryContent').innerHTML = html;
+  openModal('historyModal');
+}
+function showAltModal(id) {
+  const p = findPost(id);
+  if (!p || !p.media || !p.media.alt) return;
+  $('altModalText').textContent = p.media.alt;
+  openModal('altModal');
+}
+function openLightboxMedia(mediaObj) {
+  if (!mediaObj || (!mediaObj.id && !mediaObj.previewUrl)) return;
+  const img = $('lightboxImg');
+  const src = mediaSrc(mediaObj, 1600);
+  img.onerror = mediaObj.id ? () => resolveDriveMedia(img, mediaObj.id, 1600) : null;
+  delete img.dataset.fb;
+  img.src = src;
+  img.alt = mediaObj.alt || 'Image';
+  const cap = $('lightboxCaption');
+  if (mediaObj.alt) { cap.textContent = mediaObj.alt; cap.hidden = false; }
+  else { cap.textContent = ''; cap.hidden = true; }
+  openModal('lightboxModal');
+}
+function openLightbox(id) {
+  const p = findPost(id);
+  if (p && p.media) openLightboxMedia(p.media);
+}
+function switchFeed(type) {
+  currentFeed = type;
+  $('btn-chronological').classList.toggle('active', type === 'chronological');
+  $('btn-curated').classList.toggle('active', type === 'curated');
+  rerender();
+}
+
+/* ---------- paging ---------- */
+const olderThan = (p, k) => p.timestamp < k.t || (p.timestamp === k.t && String(p.id) < k.id);
+const keyOlder = (a, b) => a.t < b.t || (a.t === b.t && a.id < b.id);
+function oldestKey(list) {
+  let best = null;
+  list.forEach(p => {
+    if (isTmp(p.id)) return;
+    const k = { t: p.timestamp, id: String(p.id) };
+    if (!best || keyOlder(k, best)) best = k;
+  });
+  return best;
+}
+function mergeFirstPage(fresh, serverHasMore) {
+  const have = new Set(fresh.map(p => String(p.id))), edge = oldestKey(fresh);
+  const older = edge ? posts.filter(p => !isTmp(p.id) && !have.has(String(p.id)) && olderThan(p, edge)) : [];
+  posts = fresh.concat(older);
+  hasMore = older.length ? hasMore : serverHasMore;
+}
+async function loadMore() {
+  if (loadingMore) return;
+  const handle = viewingProfileHandle, key = handle ? String(handle).toLowerCase() : '';
+  if (!(handle ? profileMore[key] : hasMore)) return;
+  const before = oldestKey(handle ? allPosts().filter(p => p.handle === handle) : posts);
+  loadingMore = true; rerender();
+  try {
+    const res = await api(handle ? { action: 'GET_PROFILE', token, handle, before } : { action: 'LOAD_MORE', token, before });
+    if (res.status !== 'success') throw res;
+    ingestUsers(res.users);
+    if (handle) { ingestPosts(res.posts); profileMore[key] = !!res.hasMore; }
+    else {
+      const have = new Set(posts.map(p => String(p.id)));
+      (res.posts || []).forEach(p => { if (!have.has(String(p.id))) posts.push(p); });
+      hasMore = !!res.hasMore;
+    }
+  } catch (err) {
+    if (err && err.code === 'AUTH') { signOut(err.message); return; }
+    setStatus('error', (err && err.message) || 'Could not load older posts. Tap to retry.');
+  }
+  loadingMore = false; rerender();
+}
+
+/* ---------- trust ranking, merging server data ---------- */
+const trustOf = (u) => (u && typeof u.trust === 'number') ? u.trust : 50;
+function rankScore(p) {
+  const rx = p.reactions || {}, n = (rx.helpful || 0) + (rx.insightful || 0) + (rx.thoughtful || 0);
+  const ageDays = Math.max(0, (Date.now() - toTime(p.timestamp)) / 86400000);
+  return (1 + n) * (trustOf(userOf(p.handle)) / 100) / Math.pow(ageDays + 2, 1.3);
+}
+function allPosts() {
+  const have = new Set(posts.map(p => String(p.id)));
+  return posts.concat(Object.keys(extraPosts).map(k => extraPosts[k]).filter(p => !have.has(String(p.id))));
+}
+function ingestUsers(map) {
+  Object.keys(map || {}).forEach(h => {
+    if (me && h === me.handle) Object.assign(me, map[h]);
+    else users[h] = Object.assign(users[h] || {}, map[h]);
+  });
+}
+function ingestPosts(list) {
+  (list || []).forEach(p => {
+    const i = posts.findIndex(x => String(x.id) === String(p.id));
+    if (i > -1) { if (!pending) posts[i] = p; }
+    else extraPosts[String(p.id)] = p;
+  });
+}
+const isOn = (name) => !threadPostId && !activeTabId && !viewingProfileHandle && tab === name;
+
+async function ensureProfile(handle) {
+  try {
+    const res = await api({ action: 'GET_PROFILE', token, handle });
+    if (res.status !== 'success') return;
+    ingestUsers(res.users);
+    ingestUsers({ [res.user.handle]: res.user });
+    ingestPosts(res.posts);
+    const pkey = String(handle).toLowerCase();
+    profileMore[pkey] = !!res.hasMore;
+    const edge = oldestKey(res.posts || []), held = allPosts().filter(p => String(p.handle).toLowerCase() === pkey);
+    if (edge && held.some(p => olderThan(p, edge))) {
+      const r2 = await api({ action: 'GET_PROFILE', token, handle, before: oldestKey(held) });
+      if (r2.status === 'success') { ingestUsers(r2.users); ingestPosts(r2.posts); profileMore[pkey] = !!r2.hasMore; }
+    }
+    if (!threadPostId && !activeTabId && viewingProfileHandle && viewingProfileHandle.toLowerCase() === pkey) rerender();
+    if (peopleModalHandle && peopleModalHandle.toLowerCase() === pkey) renderPeopleModal();
+  } catch (e) {}
+}
+
+/* ---------- reactions ---------- */
+function toggleReaction(id, kind) {
+  const p = findPost(id);
+  if (!p || p.handle === me.handle || isTmp(id)) return;
+  const prev = p.myReaction || null, next = prev === kind ? null : kind;
+  p.reactions = Object.assign({ helpful: 0, insightful: 0, thoughtful: 0 }, p.reactions);
+  if (prev) p.reactions[prev] = Math.max(0, p.reactions[prev] - 1);
+  if (next) p.reactions[next] += 1;
+  p.myReaction = next;
+  rerender();
+  queue(() => ({ action: 'SET_REACTION', id: realId(id), type: next }), mergeAndRender);
+}
+
+/* ---------- thread page ---------- */
+async function ensureThread(id) {
+  threadError = '';
+  try {
+    const res = await api({ action: 'GET_POST', token, id });
+    if (res.status !== 'success') throw res;
+    ingestUsers(res.users);
+    ingestPosts([res.post]);
+  } catch (err) { if (!findPost(id)) threadError = (err && err.message) || 'Could not open that post.'; }
+  if (threadPostId && String(threadPostId) === String(id)) renderThread();
+}
+function replyHTML(r) {
+  const ru = userOf(r.handle);
+  return `<div class="card reply-card">${avatarHTML(ru, true, 'sm')}<div class="reply-main">
+    <div class="reply-head"><button class="display-name" data-action="profile" data-handle="${esc(ru.handle)}">${esc(ru.name)}</button><span class="handle">${esc(r.handle)}</span><span class="post-meta">${formatTime(r.timestamp)}</span></div>
+    <div class="reply-body">${richText(r.content)}</div></div></div>`;
+}
+function renderThread() {
+  const el = $('threadView'), p = findPost(threadPostId);
+  if (!p) { el.innerHTML = '<div class="empty">' + esc(threadError || 'Loading…') + '</div>'; return; }
+  const old = $('threadReplyInput'), draft = old ? old.value : '', hadFocus = !!old && document.activeElement === old;
+  const replies = p.replies || [], id = esc(p.id);
+  el.innerHTML = postCardHTML(p, { thread: true }) +
+    `<h2 class="section-title">Replies (${replies.length})</h2>` +
+    (replies.length ? replies.map(replyHTML).join('') : '<div class="empty small">No replies yet. Start the conversation.</div>') +
+    `<div class="card reply-box"><textarea id="threadReplyInput" rows="2" maxlength="500" placeholder="Reply responsibly…"></textarea>
+      <div class="reply-box-bar"><span class="char-count" id="replyCount"></span><button class="btn-primary btn-sm" id="threadReplyBtn" data-action="thread-reply" data-id="${id}" disabled>Reply</button></div></div>`;
+  const ta = $('threadReplyInput');
+  if (draft) ta.value = draft;
+  updateReplyMeta();
+  if (hadFocus || threadFocus) {
+    const fresh = threadFocus; threadFocus = false;
+    ta.focus();
+    if (fresh && ta.scrollIntoView) ta.scrollIntoView({ block: 'center' });
+  }
+}
+function updateReplyMeta() {
+  const ta = $('threadReplyInput'), b = $('threadReplyBtn');
+  if (!ta || !b) return;
+  b.disabled = !ta.value.trim();
+  $('replyCount').textContent = ta.value.length ? ta.value.length + '/500' : '';
+}
+function submitThreadReply(id) {
+  const ta = $('threadReplyInput'), text = ta ? ta.value.trim() : '', p = findPost(id);
+  if (!text || !p) return;
+  p.replies = (p.replies || []).concat({ id: 'tmp_' + Date.now(), handle: me.handle, content: text, timestamp: new Date().toISOString() });
+  ta.value = '';
+  rerender();
+  queue(() => ({ action: 'ADD_REPLY', id: realId(id), content: text }), mergeAndRender,
+    () => { const t2 = $('threadReplyInput'); if (t2 && !t2.value) { t2.value = text; updateReplyMeta(); } });
+}
+
+/* ---------- activity ---------- */
+async function openActivity() {
+  activitySeenPrev = activity.seen || '';
+  renderActivity();
+  if (activity.unread > 0) {
+    activity.unread = 0; updateTabbar();
+    try { const res = await api({ action: 'MARK_SEEN', token }); if (res.status === 'success') activity.seen = res.seen; } catch (e) {}
+  }
+}
+function maybeMarkSeen() { if (isOn('activity') && activity.unread > 0) openActivity(); }
+function renderActivity() {
+  const el = $('activityList'), items = activity.items || [];
+  if (!items.length) { el.innerHTML = '<div class="empty">Nothing yet. Replies, reactions and @mentions will show up here.</div>'; return; }
+  el.innerHTML = items.map(i => {
+    const u = userOf(i.handle), isNew = i.at > (activitySeenPrev || '');
+    const rd = i.type === 'reaction' ? reactionDef(i.kind) : null;
+    const what = i.type === 'reply' ? 'replied to your post' : i.type === 'mention' ? 'mentioned you' : 'reacted ' + rd.label + ' to your post';
+    const icon = i.type === 'reaction' ? rd.icon : i.type === 'reply' ? ICON_REPLY : ICON_AT;
+    return `<button class="card act-item${isNew ? ' new' : ''}" data-action="open-thread" data-id="${esc(i.postId)}">${avatarHTML(u, false, 'sm')}
+      <div class="act-main"><div class="act-line"><b>${esc(u.name)}</b> ${esc(what)} <span class="post-meta" style="display:inline">· ${formatTime(i.at)}</span></div>
+      <div class="act-snip">${esc(i.snippet)}</div></div><span class="act-icon">${icon}</span></button>`;
+  }).join('');
+}
+
+/* ---------- search + member directory ---------- */
+function memberRowHTML(d, opts) {
+  opts = opts || {};
+  const h = d[0], name = d[1], t = d[2] === undefined ? 50 : d[2], u = users[h], img = u && safeImg(u.avatar);
+  const face = img ? `<img src="${esc(img)}" alt="">` : esc(String(name || h).trim().charAt(0).toUpperCase());
+  const following = me.following.includes(h), inCircle = me.circle.includes(h);
+  let btn = '';
+  if (h !== me.handle) {
+    if (opts.circleToggle) {
+      btn = `<button class="btn-secondary btn-sm${inCircle ? ' circle-active' : ''}" data-action="toggle-circle" data-handle="${esc(h)}">${inCircle ? '✓ In circle' : '+ Circle'}</button>`;
+    } else {
+      btn = `<button class="btn-secondary btn-sm${following ? ' active' : ''}" data-action="toggle-follow" data-handle="${esc(h)}">${following ? '✓ Following' : '+ Follow'}</button>`;
+    }
+  }
+  return `<div class="card member-row" role="button" tabindex="0" data-action="profile" data-handle="${esc(h)}"><div class="avatar sm hue" style="--hue:${hueOf(h)}">${face}</div>
+    <div class="member-main"><div class="name">${esc(name)}</div><div class="handle">${esc(h)}</div></div>
+    <span class="reputation-badge" title="Computed from reactions received">Trust ${t}</span>${btn}</div>`;
+}
+function setSearchMode(mode) {
+  searchMode = mode;
+  document.querySelectorAll('#searchMode button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  if (mode === 'posts') runPostSearch(); else renderSearch();
+}
+function onSearchInput() {
+  searchQuery = $('searchInput').value;
+  if (searchMode === 'posts') renderSearch();
+  else { clearTimeout(searchTimer); searchTimer = setTimeout(runPostSearch, 300); }
+}
+function renderSearch() {
+  const el = $('searchResults'), q = searchQuery.trim();
+  if (searchMode === 'members') {
+    const needle = q.toLowerCase().replace(/^@/, '');
+    let list = directory.filter(d => !needle || String(d[0]).toLowerCase().includes(needle) || String(d[1]).toLowerCase().includes(needle));
+    const lead = (d) => needle && (String(d[0]).toLowerCase().replace('@', '').startsWith(needle) || String(d[1]).toLowerCase().startsWith(needle)) ? 0 : 1;
+    list.sort((a, b) => lead(a) - lead(b) || String(a[1]).toLowerCase().localeCompare(String(b[1]).toLowerCase()));
+    const total = list.length;
+    el.innerHTML = total
+      ? list.slice(0, 100).map(memberRowHTML).join('') + (total > 100 ? `<div class="list-note">Showing 100 of ${total}. Type to narrow it down.</div>` : '')
+      : '<div class="empty">No members match that.</div>';
+    return;
+  }
+  if (q.length < 2) { el.innerHTML = '<div class="empty">Type at least 2 characters to search posts.</div>'; return; }
+  if (searchDone !== q) { el.innerHTML = '<div class="empty">Searching…</div>'; return; }
+  const found = searchIds.map(findPost).filter(Boolean);
+  el.innerHTML = found.length ? found.map(p => postCardHTML(p)).join('') : '<div class="empty">No posts match that.</div>';
+}
+async function runPostSearch() {
+  const q = searchQuery.trim(), my = ++searchSeq;
+  if (q.length < 2) { searchIds = []; searchDone = ''; renderSearch(); return; }
+  renderSearch();
+  try {
+    const res = await api({ action: 'SEARCH_POSTS', token, q });
+    if (my !== searchSeq || res.status !== 'success') return;
+    ingestUsers(res.users); ingestPosts(res.posts);
+    searchIds = (res.posts || []).map(p => String(p.id)); searchDone = q;
+  } catch (e) { searchIds = []; searchDone = q; }
+  if (isOn('search')) renderSearch();
+}
+
+/* ---------- GETAWAY TABS (Isolated Bill Splitting) ---------- */
 function computeTabLedger(t) {
-  const balances = {}, paid = {}, share = {};
-  (t.members || []).forEach(h => { balances[h] = 0; paid[h] = 0; share[h] = 0; });
+  const paid = {}, share = {}, nets = {};
+  (t.members || []).forEach(h => { paid[h] = 0; share[h] = 0; nets[h] = 0; });
   let totalSpend = 0;
 
   (t.expenses || []).forEach(e => {
-    const amt = Math.round((Number(e.amount) || 0) * 100) / 100;
-    totalSpend += amt;
-    if (e.paidBy) {
-      balances[e.paidBy] = (balances[e.paidBy] || 0) + amt;
-      paid[e.paidBy] = (paid[e.paidBy] || 0) + amt;
-    }
+    const amt = roundMoney(e.amount);
+    totalSpend = roundMoney(totalSpend + amt);
+    if (paid[e.paidBy] === undefined) { paid[e.paidBy] = 0; share[e.paidBy] = 0; nets[e.paidBy] = 0; }
+    paid[e.paidBy] = roundMoney(paid[e.paidBy] + amt);
+    nets[e.paidBy] = roundMoney(nets[e.paidBy] + amt);
     (e.splits || []).forEach(s => {
-      const sa = Math.round((Number(s.amount) || 0) * 100) / 100;
-      balances[s.h] = (balances[s.h] || 0) - sa;
-      share[s.h] = (share[s.h] || 0) + sa;
+      const sa = roundMoney(s.amount);
+      if (share[s.handle] === undefined) { paid[s.handle] = 0; share[s.handle] = 0; nets[s.handle] = 0; }
+      share[s.handle] = roundMoney(share[s.handle] + sa);
+      nets[s.handle] = roundMoney(nets[s.handle] - sa);
     });
   });
 
   (t.settlements || []).forEach(s => {
-    const amt = Math.round((Number(s.amount) || 0) * 100) / 100;
-    balances[s.from] = (balances[s.from] || 0) + amt;
-    balances[s.to] = (balances[s.to] || 0) - amt;
+    const sa = roundMoney(s.amount);
+    if (nets[s.from] === undefined) nets[s.from] = 0;
+    if (nets[s.to] === undefined) nets[s.to] = 0;
+    nets[s.from] = roundMoney(nets[s.from] + sa);
+    nets[s.to] = roundMoney(nets[s.to] - sa);
   });
 
-  // Greedy minimum-transfer debt solver
+  // Minimum-transfer debt solver
   const debtors = [], creditors = [];
-  Object.keys(balances).forEach(h => {
-    const cents = Math.round(balances[h] * 100);
-    balances[h] = cents / 100;
-    if (cents < -1) debtors.push({ h, cents: -cents });
-    else if (cents > 1) creditors.push({ h, cents });
+  Object.keys(nets).forEach(h => {
+    const v = roundMoney(nets[h]);
+    if (v < -0.01) debtors.push({ handle: h, amount: -v });
+    else if (v > 0.01) creditors.push({ handle: h, amount: v });
   });
-  debtors.sort((a, b) => b.cents - a.cents);
-  creditors.sort((a, b) => b.cents - a.cents);
+  debtors.sort((a, b) => b.amount - a.amount);
+  creditors.sort((a, b) => b.amount - a.amount);
 
   const transfers = [];
   let di = 0, ci = 0;
   while (di < debtors.length && ci < creditors.length) {
-    const pay = Math.min(debtors[di].cents, creditors[ci].cents);
-    if (pay > 1) {
-      transfers.push({ from: debtors[di].h, to: creditors[ci].h, amount: pay / 100 });
-    }
-    debtors[di].cents -= pay;
-    creditors[ci].cents -= pay;
-    if (debtors[di].cents <= 1) di++;
-    if (creditors[ci].cents <= 1) ci++;
+    const d = debtors[di], c = creditors[ci];
+    const xfer = roundMoney(Math.min(d.amount, c.amount));
+    if (xfer > 0.01) transfers.push({ from: d.handle, to: c.handle, amount: xfer });
+    d.amount = roundMoney(d.amount - xfer);
+    c.amount = roundMoney(c.amount - xfer);
+    if (d.amount <= 0.01) di++;
+    if (c.amount <= 0.01) ci++;
   }
 
-  return { totalSpend: Math.round(totalSpend * 100) / 100, balances, paid, share, transfers };
+  return { totalSpend, paid, share, nets, transfers };
 }
 
 function renderTabsHub() {
-  const el = $('tabsList');
-  if (!tabs.length) {
-    el.innerHTML = '<div class="empty">No getaway tabs yet. Tap <b>New Tab</b> to start splitting a trip or dinner with your group.</div>';
-    return;
-  }
-  const open = tabs.filter(t => t.status !== 'ARCHIVED');
-  const archived = tabs.filter(t => t.status === 'ARCHIVED');
+  const el = $('tabsView');
+  const openTabs = getawayTabs.filter(t => t.status === 'OPEN');
+  const archTabs = getawayTabs.filter(t => t.status === 'ARCHIVED');
 
   function tabCardHTML(t) {
-    const L = computeTabLedger(t);
-    const myBal = L.balances[me.handle] || 0;
-    let pill = `<span class="bal-pill even">Settled up</span>`;
-    if (myBal > 0.01) pill = `<span class="bal-pill pos">Owed ${esc(fmtMoney(myBal, t.currency))}</span>`;
-    else if (myBal < -0.01) pill = `<span class="bal-pill neg">You owe ${esc(fmtMoney(-myBal, t.currency))}</span>`;
+    const led = computeTabLedger(t);
+    const myNet = roundMoney(led.nets[me.handle] || 0);
+    let badgeCls = 'zero', badgeText = 'Settled up';
+    if (myNet > 0.01) { badgeCls = 'pos'; badgeText = 'You are owed ' + fmtMoney(myNet, t.currency); }
+    else if (myNet < -0.01) { badgeCls = 'neg'; badgeText = 'You owe ' + fmtMoney(-myNet, t.currency); }
 
-    const shownMembers = (t.members || []).slice(0, 5);
-    const extra = Math.max(0, (t.members || []).length - shownMembers.length);
-    const stack = shownMembers.map(h => avatarHTML(userOf(h), false, 'xs')).join('') +
-      (extra ? `<span class="avatar-stack-more">+${extra}</span>` : '');
-    const expCount = (t.expenses || []).length;
+    const shownMems = (t.members || []).slice(0, 6);
+    const extraCount = Math.max(0, (t.members || []).length - 6);
+    const stack = shownMems.map(h => {
+      const u = userOf(h), img = safeImg(u.avatar);
+      return `<div class="avatar hue" style="--hue:${hueOf(h)}" title="${esc(u.name)}">${img ? `<img src="${esc(img)}" alt="">` : esc(initial(u))}</div>`;
+    }).join('') + (extraCount ? `<span class="stack-more">+${extraCount}</span>` : '');
+
     return `<article class="card tab-card${t.status === 'ARCHIVED' ? ' archived' : ''}" role="button" tabindex="0" data-action="open-tab" data-id="${esc(t.id)}">
       <div class="tab-card-top">
-        <div>
-          <div class="tab-card-title">${esc(t.title)}</div>
-          <div class="tab-card-sub">${esc(t.currency)} · ${(t.members || []).length} members · ${expCount} ${expCount === 1 ? 'expense' : 'expenses'}${t.status === 'ARCHIVED' ? ' · Archived' : ''}</div>
-        </div>
-        ${pill}
+        <div class="tab-card-title">${esc(t.title)}</div>
+        <span class="tab-cur-tag">${esc(t.currency)}</span>
+      </div>
+      <div class="tab-card-mid">
+        <div class="avatar-stack">${stack}</div>
+        <span class="net-pill ${badgeCls}">${esc(badgeText)}</span>
       </div>
       <div class="tab-card-foot">
-        <div class="avatar-stack">${stack}</div>
-        <div class="tab-spend-total">Total <b>${esc(fmtMoney(L.totalSpend, t.currency))}</b></div>
+        <span>Total: <b>${esc(fmtMoney(led.totalSpend, t.currency))}</b> · ${(t.expenses || []).length} expense${(t.expenses || []).length === 1 ? '' : 's'}</span>
+        <span>${t.status === 'ARCHIVED' ? 'Archived' : formatTime(t.created)}</span>
       </div>
     </article>`;
   }
 
-  let html = open.map(tabCardHTML).join('');
-  if (archived.length) {
-    html += '<h2 class="section-title" style="margin-top:6px;">Archived</h2>' + archived.map(tabCardHTML).join('');
+  let html = `<div class="tabs-hub-head">
+      <div>
+        <h1>Getaway Tabs</h1>
+        <div class="muted" style="font-size:.85rem;">Paywall-free bill splitting with your circle</div>
+      </div>
+      <button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Tab</button>
+    </div>`;
+
+  if (!openTabs.length && !archTabs.length) {
+    html += `<div class="card"><div class="empty">No getaway tabs yet.<br>Create one for your next weekend trip, group dinner, or shared booking.</div></div>`;
+  } else {
+    if (openTabs.length) {
+      html += openTabs.map(tabCardHTML).join('');
+    } else {
+      html += `<div class="empty small">No open tabs right now.</div>`;
+    }
+    if (archTabs.length) {
+      html += `<h2 class="section-title">Archived</h2>` + archTabs.map(tabCardHTML).join('');
+    }
   }
   el.innerHTML = html;
 }
 
 function renderTabDetail() {
-  const el = $('tabDetailView'), t = findTab(activeTabId);
+  const el = $('tabDetailView');
+  const t = findTab(activeTabId);
   if (!t) {
-    el.innerHTML = '<div class="empty">That getaway tab was not found.</div>';
+    el.innerHTML = '<div class="empty">Tab not found.</div>';
     return;
   }
-  const L = computeTabLedger(t);
-  const myBal = L.balances[me.handle] || 0;
-  const myShare = L.share[me.handle] || 0;
-  const balCls = myBal > 0.01 ? ' pos' : (myBal < -0.01 ? ' neg' : '');
-  const balLbl = myBal > 0.01 ? 'You are owed' : (myBal < -0.01 ? 'You owe' : 'Your balance');
-  const balVal = myBal > 0.01 ? fmtMoney(myBal, t.currency) : (myBal < -0.01 ? fmtMoney(-myBal, t.currency) : fmtMoney(0, t.currency));
+  const led = computeTabLedger(t);
+  const myNet = roundMoney(led.nets[me.handle] || 0);
+  const myCls = myNet > 0.01 ? 'pos' : (myNet < -0.01 ? 'neg' : '');
+  const myTxt = myNet > 0.01 ? '+' + fmtMoney(myNet, t.currency) : (myNet < -0.01 ? fmtMoney(myNet, t.currency) : fmtMoney(0, t.currency));
+  const isArchived = t.status === 'ARCHIVED';
 
-  const heroHTML = `<div class="card tab-hero">
+  let html = `<div class="card">
     <div class="tab-hero-top">
       <div>
-        <h1 class="tab-hero-title">${esc(t.title)}</h1>
-        <div class="tab-hero-meta">
-          <span class="curr-badge">${esc(t.currency)}</span>
-          <span>${(t.members || []).length} members</span>
-          ${t.status === 'ARCHIVED' ? '<span class="audience-pill">Archived</span>' : ''}
+        <div class="name-row">
+          <h1 class="tab-hero-title">${esc(t.title)}</h1>
+          <span class="tab-cur-tag">${esc(t.currency)}</span>
+          ${isArchived ? '<span class="audience-pill">Archived</span>' : ''}
         </div>
+        <div class="post-meta">${(t.members || []).length} members · Created by ${esc(userOf(t.creator).name)}</div>
       </div>
-      <button type="button" class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}">${ICON_EDIT}<span class="lbl">Settings</span></button>
+      <div class="tab-hero-actions">
+        <button class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" title="Tab settings">Edit</button>
+        <button class="btn-secondary btn-sm" data-action="toggle-tab-archive" data-id="${esc(t.id)}">${isArchived ? 'Reopen' : 'Archive'}</button>
+      </div>
     </div>
-    <div class="tab-metrics">
-      <div class="tab-metric"><div class="tab-metric-lbl">Group spend</div><div class="tab-metric-val">${esc(fmtMoney(L.totalSpend, t.currency))}</div></div>
-      <div class="tab-metric"><div class="tab-metric-lbl">Your share</div><div class="tab-metric-val">${esc(fmtMoney(myShare, t.currency))}</div></div>
-      <div class="tab-metric"><div class="tab-metric-lbl">${balLbl}</div><div class="tab-metric-val${balCls}">${esc(balVal)}</div></div>
+    <div class="tab-kpis">
+      <div class="kpi-box"><span class="kpi-lbl">Total Group Spend</span><span class="kpi-val">${esc(fmtMoney(led.totalSpend, t.currency))}</span></div>
+      <div class="kpi-box"><span class="kpi-lbl">Your Net Balance</span><span class="kpi-val ${myCls}">${esc(myTxt)}</span></div>
     </div>
-  </div>`;
-
-  const toolbarHTML = `<div class="tab-toolbar">
+  </div>
+  <div class="tab-subbar">
     <div class="seg">
-      <button type="button" class="${tabSubView === 'expenses' ? 'active' : ''}" data-action="tab-sub" data-sub="expenses">Expenses (${(t.expenses || []).length})</button>
-      <button type="button" class="${tabSubView === 'balances' ? 'active' : ''}" data-action="tab-sub" data-sub="balances">Settle (${L.transfers.length})</button>
-      <button type="button" class="${tabSubView === 'totals' ? 'active' : ''}" data-action="tab-sub" data-sub="totals">Totals</button>
+      <button class="${tabSubView === 'expenses' ? 'active' : ''}" data-action="tab-sub" data-sub="expenses">Expenses (${(t.expenses || []).length})</button>
+      <button class="${tabSubView === 'balances' ? 'active' : ''}" data-action="tab-sub" data-sub="balances">Balances</button>
+      <button class="${tabSubView === 'totals' ? 'active' : ''}" data-action="tab-sub" data-sub="totals">Totals</button>
     </div>
-    <button type="button" class="btn-primary btn-sm" data-action="add-expense" data-id="${esc(t.id)}">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-      <span>Expense</span>
-    </button>
+    ${!isArchived ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
   </div>`;
 
-  let bodyHTML = '';
   if (tabSubView === 'expenses') {
     const exps = t.expenses || [];
     if (!exps.length) {
-      bodyHTML = '<div class="empty">No expenses logged yet. Tap <b>+ Expense</b> to add the first bill.</div>';
+      html += `<div class="card"><div class="empty">No expenses logged yet.${isArchived ? '' : ' Tap <b>+ Add Expense</b> to log the first one.'}</div></div>`;
     } else {
-      bodyHTML = exps.map(e => {
+      html += exps.map(e => {
         const payer = userOf(e.paidBy);
-        const mySplit = (e.splits || []).find(s => s.h === me.handle);
-        const myOwed = mySplit ? (Number(mySplit.amount) || 0) : 0;
-        let tag = '';
-        if (e.paidBy === me.handle) {
-          const lent = Math.max(0, (Number(e.amount) || 0) - myOwed);
-          tag = lent > 0.01 ? `<span class="exp-share-tag pos">you lent ${esc(fmtMoney(lent, t.currency))}</span>` : `<span class="exp-share-tag">you paid</span>`;
-        } else if (myOwed > 0.01) {
-          tag = `<span class="exp-share-tag neg">your share ${esc(fmtMoney(myOwed, t.currency))}</span>`;
-        } else {
-          tag = `<span class="exp-share-tag">not involved</span>`;
-        }
-
-        const splitPills = (e.splits || []).map(s => {
-          const su = userOf(s.h);
-          const extra = e.splitType === 'shares' && s.share ? ` (${s.share}x)` : '';
-          return `<span class="split-pill">${esc(su.name.split(' ')[0])}: ${esc(fmtMoney(s.amount, t.currency))}${esc(extra)}</span>`;
+        const splitsHTML = (e.splits || []).map(s => {
+          const isMe = s.handle === me.handle;
+          const label = isMe ? 'You' : userOf(s.handle).name.split(' ')[0];
+          return `<span class="split-tag${isMe ? ' me' : ''}">${esc(label)}: ${esc(fmtMoney(s.amount, t.currency))}</span>`;
         }).join('');
-
-        let receiptHTML = '';
-        if (e.receiptId || e.receiptPreviewUrl) {
-          const rSrc = e.receiptPreviewUrl || mediaSrc({ id: e.receiptId }, 1024);
-          const rFb = e.receiptId ? ` onerror="resolveDriveMedia(this,'${esc(e.receiptId)}',1024)"` : '';
-          receiptHTML = `<div class="exp-receipt">
-            <img src="${esc(rSrc)}" alt="${esc(e.receiptAlt || 'Receipt')}" loading="lazy" data-action="exp-lightbox" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}"${rFb}>
-            <div class="exp-receipt-info"><b>Receipt attached</b><span>${esc(e.receiptAlt || 'Tap thumbnail to inspect full receipt')}</span></div>
-          </div>`;
-        }
-
-        const editedPill = (e.edits && e.edits.length)
-          ? `<button type="button" class="edited-pill" data-action="exp-history" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}">Edited (${e.edits.length})</button>`
+        const hasEdits = Array.isArray(e.edits) && e.edits.length > 0;
+        const receiptBtn = e.receiptId
+          ? `<button type="button" class="receipt-chip" data-action="view-receipt" data-exp="${esc(e.id)}">${ICON_RECEIPT} Receipt</button>`
           : '';
-
         return `<article class="card exp-card">
           <div class="exp-top">
-            <div class="exp-main">
-              <div class="username-row">
-                <span class="exp-title">${esc(e.title)}</span>
-                ${editedPill}
-              </div>
-              <div class="exp-sub">Paid by <b>${esc(payer.name)}</b> · ${formatTime(e.at)}</div>
+            <div>
+              <div class="exp-title">${esc(e.title)}</div>
+              <div class="exp-meta">Paid by <b>${esc(e.paidBy === me.handle ? 'You' : payer.name)}</b> · ${formatTime(e.at)} · <span class="audience-pill">${esc(e.splitType || 'equal')}</span></div>
             </div>
-            <div class="exp-amt">${esc(fmtMoney(e.amount, t.currency))}${tag}</div>
+            <div class="exp-amount">${esc(fmtMoney(e.amount, t.currency))}</div>
           </div>
-          <div class="exp-splits-list">${splitPills}</div>
-          ${receiptHTML}
-          <div class="post-actions">
-            <button type="button" class="action-btn" data-action="edit-expense" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}">${ICON_EDIT}Edit</button>
-            <button type="button" class="action-btn" data-action="delete-expense" data-tab="${esc(t.id)}" data-exp="${esc(e.id)}">${ICON_DELETE}Delete</button>
+          <div class="exp-splits">${splitsHTML}</div>
+          <div class="exp-foot">
+            ${receiptBtn}
+            <div class="exp-tools">
+              ${hasEdits ? `<button type="button" class="edited-pill" data-action="exp-history" data-exp="${esc(e.id)}" title="View edit history">Edited (${e.edits.length})</button>` : ''}
+              <button type="button" class="action-btn icon-only" data-action="edit-expense" data-exp="${esc(e.id)}" title="Edit expense" aria-label="Edit expense">${ICON_EDIT}</button>
+              <button type="button" class="action-btn icon-only" data-action="del-expense" data-exp="${esc(e.id)}" title="Delete expense" aria-label="Delete expense">${ICON_DELETE}</button>
+            </div>
           </div>
         </article>`;
       }).join('');
     }
   } else if (tabSubView === 'balances') {
-    const transfersHTML = L.transfers.length
-      ? L.transfers.map(tr => {
-          const fu = userOf(tr.from), tu = userOf(tr.to);
-          return `<div class="card settle-card">
-            <div class="settle-flow">
-              ${avatarHTML(fu, false, 'sm')}
-              <div class="settle-text">
-                <div><b>${esc(fu.name)}</b> ${ICON_ARROW} <b>${esc(tu.name)}</b></div>
-                <div class="settle-amt">${esc(fmtMoney(tr.amount, t.currency))}</div>
-              </div>
-            </div>
-            <button type="button" class="btn-primary btn-sm" data-action="open-settle" data-tab="${esc(t.id)}" data-from="${esc(tr.from)}" data-to="${esc(tr.to)}" data-amt="${tr.amount}">Settle</button>
-          </div>`;
-        }).join('')
-      : '<div class="card"><div class="empty small">Everyone in this tab is completely settled up!</div></div>';
+    // 1. Simplified Settle-Up Plan
+    html += `<h2 class="section-title">Simplified Settle Up</h2>`;
+    if (!led.transfers.length) {
+      html += `<div class="card"><div class="empty small">Everyone in this tab is completely settled up!</div></div>`;
+    } else {
+      html += led.transfers.map(xf => {
+        const fromU = userOf(xf.from), toU = userOf(xf.to);
+        const fromName = xf.from === me.handle ? 'You' : fromU.name;
+        const toName = xf.to === me.handle ? 'You' : toU.name;
+        return `<div class="card debt-card">
+          <div class="debt-info">
+            <div class="debt-line"><b>${esc(fromName)}</b> pays <b>${esc(toName)}</b></div>
+            <div class="debt-amount">${esc(fmtMoney(xf.amount, t.currency))}</div>
+          </div>
+          ${!isArchived ? `<button type="button" class="btn-primary btn-sm" data-action="open-settle" data-from="${esc(xf.from)}" data-to="${esc(xf.to)}" data-amt="${xf.amount}">Settle</button>` : ''}
+        </div>`;
+      }).join('');
+    }
 
-    const netRows = (t.members || []).map(h => {
-      const u = userOf(h), b = L.balances[h] || 0;
-      const cls = b > 0.01 ? ' pos' : (b < -0.01 ? ' neg' : '');
-      const txt = b > 0.01 ? ('+' + fmtMoney(b, t.currency)) : (b < -0.01 ? ('-' + fmtMoney(-b, t.currency)) : fmtMoney(0, t.currency));
+    // 2. Per-Member Net Balances
+    html += `<h2 class="section-title">Member Net Balances</h2><div class="card">`;
+    html += (t.members || []).map(h => {
+      const u = userOf(h), net = roundMoney(led.nets[h] || 0);
+      const cls = net > 0.01 ? 'pos' : (net < -0.01 ? 'neg' : 'zero');
+      const txt = net > 0.01 ? 'gets back ' + fmtMoney(net, t.currency) : (net < -0.01 ? 'owes ' + fmtMoney(-net, t.currency) : 'settled up');
       return `<div class="bal-row">
-        <div class="bal-user">${avatarHTML(u, true, 'sm')}<div><div class="bal-user-name">${esc(u.name)}</div><div class="bal-user-sub">${esc(u.handle)}</div></div></div>
-        <div class="bal-val${cls}">${esc(txt)}</div>
+        <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">${esc(h)}</div></div></div>
+        <div class="bal-amt ${cls}">${esc(txt)}</div>
       </div>`;
     }).join('');
+    html += `</div>`;
 
-    const settledLog = (t.settlements || []).length
-      ? '<h2 class="section-title">Recorded Settlements</h2>' + (t.settlements || []).map(s => {
-          const fu = userOf(s.from), tu = userOf(s.to);
-          return `<div class="card" style="padding:12px 14px;gap:4px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="font-size:.92rem;"><b>${esc(fu.name)}</b> paid <b>${esc(tu.name)}</b></span>
-              <span style="font-family:var(--font-display);font-weight:700;color:var(--success);">${esc(fmtMoney(s.amount, t.currency))}</span>
-            </div>
-            <div class="post-meta">${formatTime(s.at)}${s.note ? ' · ' + esc(s.note) : ''}</div>
-          </div>`;
-        }).join('')
-      : '';
-
-    bodyHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0;">
-        <h2 class="section-title" style="padding:0;">Suggested Transfers</h2>
-        <button type="button" class="btn-secondary btn-sm" data-action="open-settle" data-tab="${esc(t.id)}">+ Custom payment</button>
-      </div>
-      ${transfersHTML}
-      <h2 class="section-title">Net Balances</h2>
-      <div class="card">${netRows}</div>
-      ${settledLog}`;
+    // 3. Recorded Settlements
+    const stls = t.settlements || [];
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 class="section-title">Recorded Payments (${stls.length})</h2>
+      ${!isArchived ? `<button type="button" class="btn-secondary btn-sm" data-action="open-settle" style="margin-top:4px;">+ Record Payment</button>` : ''}
+    </div>`;
+    if (!stls.length) {
+      html += `<div class="card"><div class="empty small">No settlements recorded yet.</div></div>`;
+    } else {
+      html += `<div class="card">` + stls.map(s => {
+        const fn = s.from === me.handle ? 'You' : userOf(s.from).name;
+        const tn = s.to === me.handle ? 'You' : userOf(s.to).name;
+        return `<div class="stl-row">
+          <div>
+            <div style="font-size:.92rem;"><b>${esc(fn)}</b> paid <b>${esc(tn)}</b> <b style="color:var(--success);">${esc(fmtMoney(s.amount, t.currency))}</b></div>
+            <div class="stl-note">${formatTime(s.at)}${s.note ? ' · ' + esc(s.note) : ''}</div>
+          </div>
+          <button type="button" class="action-btn icon-only" data-action="del-settlement" data-stl="${esc(s.id)}" title="Undo payment" aria-label="Undo payment">${ICON_DELETE}</button>
+        </div>`;
+      }).join('') + `</div>`;
+    }
   } else if (tabSubView === 'totals') {
-    const rows = (t.members || []).map(h => {
-      const u = userOf(h), sh = L.share[h] || 0, pd = L.paid[h] || 0;
+    html += `<h2 class="section-title">Member Spend Breakdown</h2><div class="card">`;
+    html += (t.members || []).map(h => {
+      const u = userOf(h);
+      const myShare = roundMoney(led.share[h] || 0);
+      const myPaid = roundMoney(led.paid[h] || 0);
       return `<div class="bal-row">
-        <div class="bal-user">${avatarHTML(u, true, 'sm')}<div><div class="bal-user-name">${esc(u.name)}</div><div class="bal-user-sub">Paid upfront: ${esc(fmtMoney(pd, t.currency))}</div></div></div>
-        <div class="bal-val">${esc(fmtMoney(sh, t.currency))}</div>
+        <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">Paid ${esc(fmtMoney(myPaid, t.currency))}</div></div></div>
+        <div style="text-align:right;"><div class="bal-amt">${esc(fmtMoney(myShare, t.currency))}</div><div class="handle">share</div></div>
       </div>`;
     }).join('');
-    bodyHTML = `<h2 class="section-title">Actual Cost Per Person</h2><div class="card">${rows}</div>`;
+    html += `</div>`;
   }
 
-  el.innerHTML = heroHTML + toolbarHTML + bodyHTML;
+  el.innerHTML = html;
 }
 
-/* ---------- Tab & Expense Modals ---------- */
-function openTabModal(tabId) {
+/* ---------- Tab Create / Edit Modal ---------- */
+function openTabFormModal(tabId) {
   editingTabId = tabId || null;
-  const existing = editingTabId ? findTab(editingTabId) : null;
-  $('tabModalTitle').textContent = existing ? 'Tab Settings' : 'New Getaway Tab';
-  $('tabFormSaveBtn').textContent = existing ? 'Save Changes' : 'Create Tab';
-  $('tabTitleInput').value = existing ? existing.title : '';
-  $('tabCurrencyGroup').hidden = !!existing;
-  if (!existing) $('tabCurrencySelect').value = 'PHP';
+  const t = editingTabId ? findTab(editingTabId) : null;
+  $('tabFormTitle').textContent = t ? 'Edit Getaway Tab' : 'New Getaway Tab';
+  $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Create Tab';
+  $('tabTitleInput').value = t ? t.title : '';
+  $('tabCurrencyGroup').hidden = !!t;
+  if (!t) $('tabCurrencyInput').value = 'PHP';
+  $('tabFormError').hidden = true;
 
-  const selected = new Set(existing ? (existing.members || []) : [me.handle]);
-  const lockedMembers = new Set([me.handle]);
-  if (existing) {
-    lockedMembers.add(existing.creator);
-    (existing.expenses || []).forEach(e => {
-      lockedMembers.add(e.paidBy);
-      (e.splits || []).forEach(s => lockedMembers.add(s.h));
-    });
-    (existing.settlements || []).forEach(s => { lockedMembers.add(s.from); lockedMembers.add(s.to); });
+  const selected = new Set(t ? (t.members || []) : [me.handle]);
+  const locked = new Set();
+  if (t) {
+    locked.add(t.creator);
+    (t.expenses || []).forEach(e => { locked.add(e.paidBy); (e.splits || []).forEach(s => locked.add(s.handle)); });
+    (t.settlements || []).forEach(s => { locked.add(s.from); locked.add(s.to); });
+  } else {
+    locked.add(me.handle);
   }
 
-  const list = directory.slice().sort((a, b) => {
-    if (a[0] === me.handle) return -1;
-    if (b[0] === me.handle) return 1;
-    return String(a[1]).localeCompare(String(b[1]));
-  });
-  $('tabMemberPicker').innerHTML = list.map(d => {
-    const h = d[0], u = userOf(h), checked = selected.has(h), locked = lockedMembers.has(h);
-    return `<label class="pick-row">
-      <span class="pick-info">${avatarHTML(u, false, 'xs')}<span><b>${esc(u.name)}</b> <span class="handle">${esc(h)}</span></span></span>
-      <input type="checkbox" value="${esc(h)}"${checked ? ' checked' : ''}${locked ? ' checked disabled' : ''}>
+  const allHandles = directory.map(d => d[0]);
+  selected.forEach(h => { if (!allHandles.includes(h)) allHandles.push(h); });
+
+  $('tabMembersPicker').innerHTML = allHandles.map(h => {
+    const u = userOf(h);
+    const isChecked = selected.has(h);
+    const isLocked = locked.has(h);
+    return `<label class="member-pick">
+      <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+        ${avatarHTML(u, false, 'xs')}
+        <span style="overflow-wrap:anywhere;"><b>${esc(h === me.handle ? u.name + ' (You)' : u.name)}</b> <span class="handle">${esc(h)}</span></span>
+      </span>
+      <input type="checkbox" name="tabMember" value="${esc(h)}"${isChecked ? ' checked' : ''}${isLocked ? ' disabled' : ''}>
     </label>`;
   }).join('');
 
-  $('tabArchiveBtn').hidden = !existing;
-  if (existing) {
-    $('tabArchiveBtn').textContent = existing.status === 'ARCHIVED' ? 'Reopen Tab' : 'Archive Tab';
-  }
-  $('tabDeleteBtn').hidden = !(existing && existing.creator === me.handle);
-  $('tabFormError').hidden = true;
-  openModal('tabModal');
-  setTimeout(() => $('tabTitleInput').focus(), 50);
+  openModal('tabFormModal');
+  setTimeout(() => $('tabTitleInput').focus(), 40);
 }
 
-$('addCircleToTabBtn').addEventListener('click', () => {
+$('addCircleMembersBtn').addEventListener('click', () => {
   const circleSet = new Set(me.circle || []);
-  $('tabMemberPicker').querySelectorAll('input[type="checkbox"]').forEach(cb => {
+  if (!circleSet.size) {
+    const er = $('tabFormError');
+    er.textContent = 'Your Close Circle list is empty. Tick members below manually.';
+    er.hidden = false;
+    return;
+  }
+  $('tabFormError').hidden = true;
+  document.querySelectorAll('#tabMembersPicker input[type="checkbox"]').forEach(cb => {
     if (circleSet.has(cb.value)) cb.checked = true;
   });
 });
@@ -1949,212 +2406,288 @@ $('addCircleToTabBtn').addEventListener('click', () => {
 $('tabForm').addEventListener('submit', e => {
   e.preventDefault();
   const title = $('tabTitleInput').value.trim();
-  const errEl = $('tabFormError'); errEl.hidden = true;
-  if (!title) { errEl.textContent = 'Enter a name for this tab.'; errEl.hidden = false; return; }
+  const er = $('tabFormError'); er.hidden = true;
+  if (!title) { er.textContent = 'Enter a name for this tab.'; er.hidden = false; return; }
   const members = [me.handle];
-  $('tabMemberPicker').querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-    if (members.indexOf(cb.value) === -1) members.push(cb.value);
+  document.querySelectorAll('#tabMembersPicker input[type="checkbox"]:checked').forEach(cb => {
+    if (!members.includes(cb.value)) members.push(cb.value);
   });
+  if (members.length < 2) {
+    er.textContent = 'Select at least 1 other member to split with.';
+    er.hidden = false;
+    return;
+  }
 
   if (editingTabId) {
     const t = findTab(editingTabId);
-    if (t) { t.title = title; t.members = members; rerender(); }
-    const id = editingTabId;
-    closeAllModals();
-    queue(() => ({ action: 'UPDATE_TAB', id, title, members }), (res, last) => { if (last) { mergeTab(res.tab); rerender(); } });
+    if (t) {
+      t.title = title;
+      t.members = members;
+      rerender();
+      const id = t.id;
+      queue(() => ({ action: 'UPDATE_TAB', tabId: id, title, members }), mergeTabAndRender);
+    }
   } else {
-    const currency = $('tabCurrencySelect').value || 'PHP';
+    const currency = $('tabCurrencyInput').value || 'PHP';
+    const tmpTab = {
+      id: 'tmp_tab_' + Date.now(), title, currency, creator: me.handle, status: 'OPEN',
+      created: new Date().toISOString(), members, expenses: [], settlements: []
+    };
+    getawayTabs.unshift(tmpTab);
     closeAllModals();
-    queue(() => ({ action: 'CREATE_TAB', title, currency, members }), (res, last) => {
-      mergeTab(res.tab);
-      if (last) openGetawayTab(res.tab.id);
-    });
+    openGetawayTab(tmpTab.id);
+    queue(() => ({ action: 'CREATE_TAB', title, currency, members }),
+      (res, last) => {
+        const idx = getawayTabs.indexOf(tmpTab);
+        if (idx > -1 && res.tab) getawayTabs[idx] = res.tab;
+        if (activeTabId === tmpTab.id && res.tab) activeTabId = res.tab.id;
+        if (last) rerender();
+      });
+    return;
   }
+  closeAllModals();
 });
 
-$('tabArchiveBtn').addEventListener('click', () => {
-  const t = findTab(editingTabId);
+function toggleTabArchive(tabId) {
+  const t = findTab(tabId);
   if (!t) return;
   const nextStatus = t.status === 'ARCHIVED' ? 'OPEN' : 'ARCHIVED';
   t.status = nextStatus;
-  const id = t.id;
-  closeAllModals();
   rerender();
-  queue(() => ({ action: 'UPDATE_TAB', id, status: nextStatus }), (res, last) => { if (last) { mergeTab(res.tab); rerender(); } });
-});
-
-$('tabDeleteBtn').addEventListener('click', async () => {
-  const id = editingTabId;
-  closeAllModals();
-  const ok = await confirmDialog('Delete this getaway tab?', 'All expenses and attached receipts in this tab will be removed.', 'Delete');
-  if (!ok) return;
-  tabs = tabs.filter(x => String(x.id) !== String(id));
-  if (String(activeTabId) === String(id)) navigate({ tab: 'tabs' }, { replace: true });
-  else rerender();
-  queue(() => ({ action: 'DELETE_TAB', id }), null);
-});
-
-function clearExpReceiptState(keepUrl) {
-  if (expReceiptMedia && expReceiptMedia.previewUrl && !keepUrl) {
-    try { URL.revokeObjectURL(expReceiptMedia.previewUrl); } catch (e) {}
-  }
-  expReceiptMedia = null;
-  compressingReceipt = false;
-  $('expReceiptWrap').hidden = true;
-  $('expReceiptPreviewImg').src = '';
-  $('expReceiptAltInput').value = '';
-  $('expReceiptBtnLbl').textContent = 'Attach Receipt';
+  queue(() => ({ action: 'UPDATE_TAB', tabId: t.id, status: nextStatus }), mergeTabAndRender);
 }
 
-function openExpenseModal(tabId, expenseId) {
-  const t = findTab(tabId);
+/* ---------- Expense Add / Edit Modal ---------- */
+function clearExpReceipt(keepPreview) {
+  if (expPendingReceipt && expPendingReceipt.previewUrl && !keepPreview) {
+    try { URL.revokeObjectURL(expPendingReceipt.previewUrl); } catch (e) {}
+  }
+  expPendingReceipt = null;
+  compressingReceipt = false;
+  $('expReceiptBtn').disabled = false;
+}
+
+function renderExpReceiptState() {
+  const wrap = $('expReceiptPreviewWrap');
+  const img = $('expReceiptPreviewImg');
+  const remBtn = $('expRemoveReceiptBtn');
+  if (expPendingReceipt && expPendingReceipt.previewUrl) {
+    img.src = expPendingReceipt.previewUrl;
+    wrap.hidden = false;
+    remBtn.hidden = false;
+  } else if (expExistingReceiptId && !expRemoveExistingReceipt) {
+    img.onerror = () => resolveDriveMedia(img, expExistingReceiptId, 1024);
+    delete img.dataset.fb;
+    img.src = mediaSrc({ id: expExistingReceiptId }, 1024);
+    wrap.hidden = false;
+    remBtn.hidden = false;
+  } else {
+    img.src = '';
+    wrap.hidden = true;
+    remBtn.hidden = true;
+  }
+}
+
+function setExpSplitMode(mode) {
+  expSplitMode = mode;
+  document.querySelectorAll('#expSplitModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.splitMode === mode));
+  renderExpSplitRows();
+}
+
+function renderExpSplitRows(presetMap) {
+  const t = findTab(activeTabId);
   if (!t) return;
-  activeTabId = t.id;
-  editingExpenseId = expenseId || null;
+  const existing = presetMap || {};
+  if (!presetMap) {
+    document.querySelectorAll('#expSplitRows .split-row').forEach(row => {
+      const h = row.dataset.handle;
+      const cb = row.querySelector('input[type="checkbox"]');
+      const num = row.querySelector('input[type="number"]');
+      existing[h] = { checked: cb ? cb.checked : true, val: num ? num.value : '' };
+    });
+  }
+
+  $('expSplitRows').innerHTML = (t.members || []).map(h => {
+    const u = userOf(h);
+    const st = existing[h] || { checked: true, val: expSplitMode === 'shares' ? '1' : '' };
+    const label = h === me.handle ? u.name + ' (You)' : u.name;
+    if (expSplitMode === 'equal') {
+      return `<div class="split-row" data-handle="${esc(h)}">
+        <label><input type="checkbox"${st.checked ? ' checked' : ''}><span>${esc(label)}</span></label>
+        <span class="split-share-val" data-share-preview></span>
+      </div>`;
+    }
+    if (expSplitMode === 'exact') {
+      return `<div class="split-row" data-handle="${esc(h)}">
+        <label><span>${esc(label)}</span></label>
+        <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" value="${esc(st.val)}">
+      </div>`;
+    }
+    return `<div class="split-row" data-handle="${esc(h)}">
+      <label><span>${esc(label)}</span></label>
+      <input type="number" step="0.5" min="0" inputmode="decimal" placeholder="1" value="${esc(st.val !== '' ? st.val : '1')}">
+      <span class="split-share-val" data-share-preview></span>
+    </div>`;
+  }).join('');
+
+  recalcExpSplits();
+}
+
+function recalcExpSplits() {
+  const t = findTab(activeTabId);
+  if (!t) return;
+  const total = roundMoney($('expAmountInput').value);
+  const sumEl = $('expSplitSummary');
+  const rows = Array.from(document.querySelectorAll('#expSplitRows .split-row'));
+
+  if (expSplitMode === 'equal') {
+    const active = rows.filter(r => r.querySelector('input[type="checkbox"]').checked);
+    const n = active.length;
+    const base = n > 0 && total > 0 ? Math.floor((total * 100) / n) / 100 : 0;
+    let rem = n > 0 && total > 0 ? Math.round((total - base * n) * 100) : 0;
+    rows.forEach(r => {
+      const checked = r.querySelector('input[type="checkbox"]').checked;
+      let amt = 0;
+      if (checked && n > 0 && total > 0) {
+        amt = roundMoney(base + (rem > 0 ? 0.01 : 0));
+        if (rem > 0) rem--;
+      }
+      r.dataset.computedAmt = String(amt);
+      const pv = r.querySelector('[data-share-preview]');
+      if (pv) pv.textContent = checked ? fmtMoney(amt, t.currency) : '—';
+    });
+    sumEl.classList.toggle('bad', n === 0);
+    sumEl.textContent = n ? `${n} member${n === 1 ? '' : 's'} selected` : 'Select at least 1 person';
+  } else if (expSplitMode === 'exact') {
+    let entered = 0;
+    rows.forEach(r => {
+      const val = roundMoney(r.querySelector('input[type="number"]').value);
+      r.dataset.computedAmt = String(val);
+      entered = roundMoney(entered + val);
+    });
+    const diff = roundMoney(total - entered);
+    const ok = total > 0 && Math.abs(diff) <= 0.01;
+    sumEl.classList.toggle('bad', !ok && total > 0);
+    sumEl.textContent = `Assigned: ${fmtMoney(entered, t.currency)} · Remaining: ${fmtMoney(diff, t.currency)}`;
+  } else {
+    let totalShares = 0;
+    rows.forEach(r => {
+      const sh = Math.max(0, Number(r.querySelector('input[type="number"]').value) || 0);
+      r.dataset.computedShare = String(sh);
+      totalShares += sh;
+    });
+    let assigned = 0;
+    const active = rows.filter(r => Number(r.dataset.computedShare) > 0);
+    active.forEach((r, idx) => {
+      const sh = Number(r.dataset.computedShare);
+      let amt = 0;
+      if (total > 0 && totalShares > 0) {
+        amt = idx === active.length - 1 ? roundMoney(total - assigned) : roundMoney((total * sh) / totalShares);
+        assigned = roundMoney(assigned + amt);
+      }
+      r.dataset.computedAmt = String(amt);
+      const pv = r.querySelector('[data-share-preview]');
+      if (pv) pv.textContent = fmtMoney(amt, t.currency);
+    });
+    rows.filter(r => !(Number(r.dataset.computedShare) > 0)).forEach(r => {
+      r.dataset.computedAmt = '0';
+      const pv = r.querySelector('[data-share-preview]');
+      if (pv) pv.textContent = '—';
+    });
+    sumEl.classList.toggle('bad', totalShares <= 0);
+    sumEl.textContent = `Total shares: ${totalShares}`;
+  }
+}
+
+function openExpenseModal(expId) {
+  const t = findTab(activeTabId);
+  if (!t) return;
+  editingExpenseId = expId || null;
   const exp = editingExpenseId ? (t.expenses || []).find(e => String(e.id) === String(editingExpenseId)) : null;
 
   $('expenseModalTitle').textContent = exp ? 'Edit Expense' : 'Add Expense';
-  $('expAmountLabel').textContent = 'Amount (' + t.currency + ')';
+  $('expenseSaveBtn').textContent = exp ? 'Save Changes' : 'Add Expense';
+  $('expAmountLabel').textContent = `Amount (${t.currency})`;
   $('expTitleInput').value = exp ? exp.title : '';
   $('expAmountInput').value = exp ? exp.amount : '';
+  $('expenseError').hidden = true;
 
-  $('expPaidBySelect').innerHTML = (t.members || []).map(h => {
+  $('expPaidByInput').innerHTML = (t.members || []).map(h => {
     const u = userOf(h);
-    return `<option value="${esc(h)}">${esc(u.name)} (${esc(h)})</option>`;
+    return `<option value="${esc(h)}">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</option>`;
   }).join('');
-  $('expPaidBySelect').value = exp ? exp.paidBy : me.handle;
+  $('expPaidByInput').value = exp ? exp.paidBy : me.handle;
 
-  expSplitType = exp ? (exp.splitType || 'equal') : 'equal';
-  expSplitValues = {};
-  if (exp) {
-    (exp.splits || []).forEach(s => {
-      expSplitValues[s.h] = expSplitType === 'shares' ? (s.share || 1) : (s.amount || 0);
-    });
-  } else {
-    (t.members || []).forEach(h => { expSplitValues[h] = true; });
-  }
-
-  clearExpReceiptState(false);
+  clearExpReceipt();
   expExistingReceiptId = exp && exp.receiptId ? exp.receiptId : '';
-  expRemoveReceipt = false;
-  if (expExistingReceiptId) {
-    const rImg = $('expReceiptPreviewImg');
-    rImg.onerror = () => resolveDriveMedia(rImg, expExistingReceiptId, 1024);
-    rImg.src = mediaSrc({ id: expExistingReceiptId }, 1024);
-    $('expReceiptAltInput').value = exp.receiptAlt || '';
-    $('expReceiptWrap').hidden = false;
-    $('expReceiptBtnLbl').textContent = 'Replace Receipt';
-  }
+  expRemoveExistingReceipt = false;
+  $('expReceiptAltInput').value = exp && exp.receiptAlt ? exp.receiptAlt : '';
+  renderExpReceiptState();
 
-  $('expenseFormError').hidden = true;
-  renderExpenseSplitRows();
+  const preset = {};
+  if (exp) {
+    const splitMap = {};
+    (exp.splits || []).forEach(s => { splitMap[s.handle] = s; });
+    (t.members || []).forEach(h => {
+      const s = splitMap[h];
+      if (exp.splitType === 'equal') preset[h] = { checked: !!s, val: '' };
+      else if (exp.splitType === 'exact') preset[h] = { checked: !!s, val: s ? String(s.amount) : '' };
+      else preset[h] = { checked: !!s, val: s ? String(s.share || 1) : '0' };
+    });
+    expSplitMode = exp.splitType || 'equal';
+  } else {
+    (t.members || []).forEach(h => { preset[h] = { checked: true, val: '1' }; });
+    expSplitMode = 'equal';
+  }
+  document.querySelectorAll('#expSplitModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.splitMode === expSplitMode));
+  renderExpSplitRows(preset);
+
   openModal('expenseModal');
-  setTimeout(() => $('expTitleInput').focus(), 50);
+  setTimeout(() => $('expTitleInput').focus(), 40);
 }
 
-function renderExpenseSplitRows() {
-  const t = findTab(activeTabId);
-  if (!t) return;
-  document.querySelectorAll('#expSplitSeg button').forEach(b => b.classList.toggle('active', b.dataset.split === expSplitType));
-  const box = $('expSplitList');
-  box.innerHTML = (t.members || []).map(h => {
-    const u = userOf(h);
-    if (expSplitType === 'equal') {
-      const checked = expSplitValues[h] === undefined ? true : !!expSplitValues[h];
-      return `<label class="pick-row">
-        <span class="pick-info">${avatarHTML(u, false, 'xs')}<span><b>${esc(u.name)}</b></span></span>
-        <input type="checkbox" data-split-member="${esc(h)}"${checked ? ' checked' : ''}>
-      </label>`;
-    }
-    const val = expSplitValues[h] !== undefined && expSplitValues[h] !== true ? expSplitValues[h] : '';
-    const ph = expSplitType === 'shares' ? '1' : '0.00';
-    const step = expSplitType === 'shares' ? '0.5' : '0.01';
-    return `<div class="split-row">
-      <span class="pick-info">${avatarHTML(u, false, 'xs')}<span><b>${esc(u.name)}</b></span></span>
-      <input type="number" step="${step}" min="0" inputmode="decimal" placeholder="${ph}" value="${esc(val)}" data-split-member="${esc(h)}">
-    </div>`;
-  }).join('');
-  updateExpenseSplitSummary();
-}
-
-function updateExpenseSplitSummary() {
-  const t = findTab(activeTabId);
-  if (!t) return;
-  const total = Math.round((Number($('expAmountInput').value) || 0) * 100) / 100;
-  const el = $('expSplitSummary');
-  el.classList.remove('warn');
-
-  if (expSplitType === 'equal') {
-    const count = (t.members || []).filter(h => expSplitValues[h] === undefined ? true : !!expSplitValues[h]).length;
-    if (!count) { el.textContent = 'Select at least 1 person'; el.classList.add('warn'); return; }
-    const each = total > 0 ? total / count : 0;
-    el.innerHTML = `<span>Split ${count} ways</span><span>${esc(fmtMoney(each, t.currency))} / person</span>`;
-  } else if (expSplitType === 'exact') {
-    let sum = 0;
-    (t.members || []).forEach(h => { sum += Math.round((Number(expSplitValues[h]) || 0) * 100) / 100; });
-    const diff = Math.round((total - sum) * 100) / 100;
-    el.innerHTML = `<span>Assigned: ${esc(fmtMoney(sum, t.currency))}</span><span>${Math.abs(diff) <= 0.01 ? 'Matched ✓' : ('Remaining: ' + esc(fmtMoney(diff, t.currency)))}</span>`;
-    if (Math.abs(diff) > 0.01) el.classList.add('warn');
-  } else if (expSplitType === 'shares') {
-    let shares = 0;
-    (t.members || []).forEach(h => { const v = Number(expSplitValues[h]); if (!isNaN(v) && v > 0) shares += v; });
-    if (shares <= 0) { el.textContent = 'Enter at least 1 positive share'; el.classList.add('warn'); return; }
-    const perShare = total > 0 ? total / shares : 0;
-    el.innerHTML = `<span>Total shares: ${shares}</span><span>1x = ${esc(fmtMoney(perShare, t.currency))}</span>`;
+$('expSplitModeSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-split-mode]');
+  if (btn) setExpSplitMode(btn.dataset.splitMode);
+});
+$('expAmountInput').addEventListener('input', recalcExpSplits);
+$('expSplitRows').addEventListener('input', recalcExpSplits);
+$('expSplitRows').addEventListener('change', recalcExpSplits);
+$('expSelectAllBtn').addEventListener('click', () => {
+  if (expSplitMode === 'equal') {
+    document.querySelectorAll('#expSplitRows input[type="checkbox"]').forEach(cb => { cb.checked = true; });
+  } else if (expSplitMode === 'shares') {
+    document.querySelectorAll('#expSplitRows input[type="number"]').forEach(inp => { inp.value = '1'; });
   }
-}
-
-$('expSplitSeg').addEventListener('click', e => {
-  const b = e.target.closest('[data-split]');
-  if (!b || b.dataset.split === expSplitType) return;
-  expSplitType = b.dataset.split;
-  const t = findTab(activeTabId);
-  expSplitValues = {};
-  if (t) (t.members || []).forEach(h => { expSplitValues[h] = expSplitType === 'equal' ? true : (expSplitType === 'shares' ? 1 : ''); });
-  renderExpenseSplitRows();
+  recalcExpSplits();
 });
-
-$('expSplitList').addEventListener('input', e => {
-  const h = e.target.dataset.splitMember;
-  if (!h) return;
-  expSplitValues[h] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-  updateExpenseSplitSummary();
-});
-$('expAmountInput').addEventListener('input', updateExpenseSplitSummary);
 
 $('expReceiptBtn').addEventListener('click', () => $('expReceiptInput').click());
+$('expRemoveReceiptBtn').addEventListener('click', () => {
+  clearExpReceipt();
+  if (expExistingReceiptId) expRemoveExistingReceipt = true;
+  $('expReceiptAltInput').value = '';
+  renderExpReceiptState();
+});
 $('expReceiptInput').addEventListener('change', async e => {
-  const input = e.target, file = input.files[0];
-  input.value = '';
-  if (!file) return;
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !/^image\//.test(file.type)) return;
   compressingReceipt = true;
-  $('expenseSaveBtn').disabled = true;
-  $('expReceiptBtnLbl').textContent = 'Compressing…';
+  $('expReceiptBtn').disabled = true;
   try {
-    const compressed = await compressPostImage(file);
-    if (expReceiptMedia && expReceiptMedia.previewUrl) {
-      try { URL.revokeObjectURL(expReceiptMedia.previewUrl); } catch (err) {}
-    }
-    expReceiptMedia = compressed;
-    expRemoveReceipt = false;
-    $('expReceiptPreviewImg').onerror = null;
-    $('expReceiptPreviewImg').src = compressed.previewUrl;
-    $('expReceiptWrap').hidden = false;
-    $('expReceiptBtnLbl').textContent = 'Replace Receipt';
+    const comp = await compressPostImage(file);
+    clearExpReceipt();
+    expPendingReceipt = comp;
+    expRemoveExistingReceipt = false;
+    renderExpReceiptState();
   } catch (err) {
-    $('expenseFormError').textContent = (err && err.message) || 'Could not process receipt image.';
-    $('expenseFormError').hidden = false;
+    const er = $('expenseError');
+    er.textContent = (err && err.message) || 'Could not process receipt image.';
+    er.hidden = false;
   } finally {
     compressingReceipt = false;
-    $('expenseSaveBtn').disabled = false;
-  }
-});
-
-$('removeExpReceiptBtn').addEventListener('click', () => {
-  clearExpReceiptState(false);
-  if (expExistingReceiptId) {
-    expRemoveReceipt = true;
-    expExistingReceiptId = '';
+    $('expReceiptBtn').disabled = false;
   }
 });
 
@@ -2163,719 +2696,176 @@ $('expenseForm').addEventListener('submit', e => {
   if (compressingReceipt) return;
   const t = findTab(activeTabId);
   if (!t) return;
-  const errEl = $('expenseFormError'); errEl.hidden = true;
-  const title = $('expTitleInput').value.trim();
-  const amount = Math.round((Number($('expAmountInput').value) || 0) * 100) / 100;
-  const paidBy = $('expPaidBySelect').value;
-  if (!title) { errEl.textContent = 'Enter a description.'; errEl.hidden = false; return; }
-  if (isNaN(amount) || amount <= 0) { errEl.textContent = 'Enter a valid amount greater than zero.'; errEl.hidden = false; return; }
+  const er = $('expenseError'); er.hidden = true;
 
+  const title = $('expTitleInput').value.trim();
+  const amount = roundMoney($('expAmountInput').value);
+  const paidBy = $('expPaidByInput').value;
+  if (!title) { er.textContent = 'Enter a description for this expense.'; er.hidden = false; return; }
+  if (!(amount > 0)) { er.textContent = 'Enter an amount greater than 0.'; er.hidden = false; return; }
+
+  recalcExpSplits();
   const splits = [];
-  if (expSplitType === 'equal') {
-    const inc = (t.members || []).filter(h => expSplitValues[h] === undefined ? true : !!expSplitValues[h]);
-    if (!inc.length) { errEl.textContent = 'Select at least one member to split with.'; errEl.hidden = false; return; }
-    const totalCents = Math.round(amount * 100), base = Math.floor(totalCents / inc.length), rem = totalCents - base * inc.length;
-    inc.forEach((h, i) => splits.push({ h, amount: (base + (i < rem ? 1 : 0)) / 100, share: 1 }));
-  } else if (expSplitType === 'exact') {
-    let sum = 0;
-    (t.members || []).forEach(h => {
-      const a = Math.round((Number(expSplitValues[h]) || 0) * 100) / 100;
-      if (a > 0) { splits.push({ h, amount: a }); sum += a; }
-    });
-    if (!splits.length || Math.abs(Math.round((sum - amount) * 100)) > 1) {
-      errEl.textContent = 'Exact amounts must add up to ' + fmtMoney(amount, t.currency) + '.';
-      errEl.hidden = false;
-      return;
+  document.querySelectorAll('#expSplitRows .split-row').forEach(r => {
+    const amt = roundMoney(r.dataset.computedAmt);
+    if (amt > 0) {
+      const item = { handle: r.dataset.handle, amount: amt };
+      if (expSplitMode === 'shares') item.share = Number(r.dataset.computedShare) || 1;
+      splits.push(item);
     }
-  } else if (expSplitType === 'shares') {
-    let totalShares = 0, raw = [];
-    (t.members || []).forEach(h => {
-      const s = Number(expSplitValues[h]);
-      if (!isNaN(s) && s > 0) { raw.push({ h, share: Math.round(s * 100) / 100 }); totalShares += s; }
-    });
-    if (!raw.length || totalShares <= 0) { errEl.textContent = 'Enter at least one positive share.'; errEl.hidden = false; return; }
-    const targetCents = Math.round(amount * 100);
-    let allocated = 0;
-    raw.forEach((item, idx) => {
-      const cents = (idx === raw.length - 1) ? (targetCents - allocated) : Math.round(targetCents * (item.share / totalShares));
-      allocated += cents;
-      splits.push({ h: item.h, amount: cents / 100, share: item.share });
-    });
+  });
+  if (!splits.length) { er.textContent = 'Select at least one person to split with.'; er.hidden = false; return; }
+  const sum = roundMoney(splits.reduce((acc, s) => acc + s.amount, 0));
+  if (Math.abs(sum - amount) > 0.02) {
+    er.textContent = `Split total (${fmtMoney(sum, t.currency)}) must equal ${fmtMoney(amount, t.currency)}.`;
+    er.hidden = false;
+    return;
   }
 
-  const receiptAlt = $('expReceiptAltInput').value.trim();
-  const capturedReceipt = expReceiptMedia ? { dataUrl: expReceiptMedia.dataUrl, alt: receiptAlt, previewUrl: expReceiptMedia.previewUrl } : null;
-  const removeRec = expRemoveReceipt;
+  const receiptAlt = $('expReceiptAltInput').value.trim().slice(0, 300);
+  const payloadReceipt = expPendingReceipt ? { dataUrl: expPendingReceipt.dataUrl, alt: receiptAlt } : null;
+  const localPreview = expPendingReceipt ? expPendingReceipt.previewUrl : '';
   const tabId = t.id;
-  const expId = editingExpenseId;
 
-  if (expId) {
+  if (editingExpenseId) {
+    const expId = editingExpenseId;
     const idx = (t.expenses || []).findIndex(x => String(x.id) === String(expId));
     if (idx > -1) {
-      const old = t.expenses[idx];
-      t.expenses[idx] = Object.assign({}, old, {
-        title, amount, paidBy, splitType: expSplitType, splits,
-        receiptId: capturedReceipt ? '' : (removeRec ? '' : old.receiptId),
-        receiptAlt: capturedReceipt ? receiptAlt : (removeRec ? '' : receiptAlt),
-        receiptPreviewUrl: capturedReceipt ? capturedReceipt.previewUrl : (removeRec ? '' : old.receiptPreviewUrl)
-      });
+      const cur = t.expenses[idx];
+      cur.title = title;
+      cur.amount = amount;
+      cur.paidBy = paidBy;
+      cur.splitType = expSplitMode;
+      cur.splits = splits;
+      if (localPreview) cur.receiptAlt = receiptAlt;
+      else if (expRemoveExistingReceipt) { cur.receiptId = ''; cur.receiptAlt = ''; }
+      else if (cur.receiptId) cur.receiptAlt = receiptAlt;
     }
-    clearExpReceiptState(true);
+    clearExpReceipt(true);
     closeAllModals();
     rerender();
     queue(() => ({
-      action: 'EDIT_EXPENSE', tabId, expenseId: expId, title, amount, paidBy, splitType: expSplitType, splits,
-      receipt: capturedReceipt ? { dataUrl: capturedReceipt.dataUrl, alt: capturedReceipt.alt } : null,
-      receiptAlt, removeReceipt: removeRec
+      action: 'EDIT_EXPENSE', tabId, expenseId: expId, title, amount, paidBy,
+      splitType: expSplitMode, splits, receipt: payloadReceipt,
+      removeReceipt: expRemoveExistingReceipt, receiptAlt
     }), (res, last) => {
-      if (capturedReceipt && capturedReceipt.previewUrl) {
-        const savedExp = (res.tab.expenses || []).find(x => String(x.id) === String(expId));
-        if (savedExp && savedExp.receiptId) localMediaPreviews[savedExp.receiptId] = capturedReceipt.previewUrl;
+      if (res.tab && localPreview) {
+        const updated = (res.tab.expenses || []).find(x => String(x.id) === String(expId));
+        if (updated && updated.receiptId) localMediaPreviews[updated.receiptId] = localPreview;
       }
-      if (last) { mergeTab(res.tab); rerender(); }
+      mergeTabAndRender(res, last);
     });
   } else {
-    const tmpExpId = 'tmp_exp_' + Date.now();
-    t.expenses.unshift({
-      id: tmpExpId, title, amount, paidBy, splitType: expSplitType, splits,
-      receiptId: '', receiptAlt, receiptPreviewUrl: capturedReceipt ? capturedReceipt.previewUrl : '',
-      addedBy: me.handle, at: new Date().toISOString(), edits: []
-    });
-    clearExpReceiptState(true);
+    const tmpExp = {
+      id: 'tmp_exp_' + Date.now(), title, amount, paidBy, splitType: expSplitMode, splits,
+      receiptId: '', receiptAlt, addedBy: me.handle, at: new Date().toISOString(), edits: []
+    };
+    t.expenses.unshift(tmpExp);
+    clearExpReceipt(true);
     closeAllModals();
     rerender();
     queue(() => ({
-      action: 'ADD_EXPENSE', tabId, title, amount, paidBy, splitType: expSplitType, splits,
-      receipt: capturedReceipt ? { dataUrl: capturedReceipt.dataUrl, alt: capturedReceipt.alt } : null
+      action: 'ADD_EXPENSE', tabId, title, amount, paidBy,
+      splitType: expSplitMode, splits, receipt: payloadReceipt
     }), (res, last) => {
-      if (capturedReceipt && capturedReceipt.previewUrl && res.tab.expenses && res.tab.expenses[0] && res.tab.expenses[0].receiptId) {
-        localMediaPreviews[res.tab.expenses[0].receiptId] = capturedReceipt.previewUrl;
+      if (res.tab && localPreview && res.tab.expenses && res.tab.expenses[0] && res.tab.expenses[0].receiptId) {
+        localMediaPreviews[res.tab.expenses[0].receiptId] = localPreview;
       }
-      if (last) { mergeTab(res.tab); rerender(); }
+      mergeTabAndRender(res, last);
     });
   }
-});
+}
+);
 
-function openSettleModal(tabId, from, to, amt) {
-  const t = findTab(tabId);
+function showExpenseHistory(expId) {
+  const t = findTab(activeTabId);
   if (!t) return;
-  activeTabId = t.id;
+  const e = (t.expenses || []).find(x => String(x.id) === String(expId));
+  if (!e || !e.edits || !e.edits.length) return;
+  let html = `<div class="history-item"><div class="history-time">Current Version</div><div><b>${esc(e.title)}</b> — ${esc(fmtMoney(e.amount, t.currency))} (paid by ${esc(userOf(e.paidBy).name)})</div></div>`;
+  e.edits.slice().reverse().forEach(ed => {
+    html += `<div class="history-item"><div class="history-time">Edited by ${esc(userOf(ed.by).name)} • ${formatTime(ed.time)}</div><div>Previous: <b>${esc(ed.title)}</b> — ${esc(fmtMoney(ed.amount, t.currency))} (paid by ${esc(userOf(ed.paidBy).name)})</div></div>`;
+  });
+  $('modalHistoryContent').innerHTML = html;
+  openModal('historyModal');
+}
+
+/* ---------- Settle Up Modal ---------- */
+function openSettleModal(fromHandle, toHandle, amt) {
+  const t = findTab(activeTabId);
+  if (!t) return;
   const opts = (t.members || []).map(h => {
     const u = userOf(h);
-    return `<option value="${esc(h)}">${esc(u.name)} (${esc(h)})</option>`;
+    return `<option value="${esc(h)}">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</option>`;
   }).join('');
-  $('settleFromSelect').innerHTML = opts;
-  $('settleToSelect').innerHTML = opts;
-  $('settleFromSelect').value = from || me.handle;
-  const other = (t.members || []).find(h => h !== (from || me.handle)) || me.handle;
-  $('settleToSelect').value = to || other;
-  $('settleAmountLabel').textContent = 'Amount (' + t.currency + ')';
-  $('settleAmountInput').value = amt ? Number(amt).toFixed(2) : '';
-  $('settleNoteInput').value = '';
-  $('settleFormError').hidden = true;
+  $('stlFromInput').innerHTML = opts;
+  $('stlToInput').innerHTML = opts;
+  $('stlFromInput').value = fromHandle || me.handle;
+  const fallbackTo = (t.members || []).find(h => h !== $('stlFromInput').value) || me.handle;
+  $('stlToInput').value = toHandle || fallbackTo;
+  $('stlAmountLabel').textContent = `Amount (${t.currency})`;
+  $('stlAmountInput').value = amt ? Number(amt).toFixed(ZERO_DECIMAL_CURRENCIES.has(t.currency) ? 0 : 2) : '';
+  $('stlNoteInput').value = '';
+  $('settleError').hidden = true;
   openModal('settleModal');
-  setTimeout(() => $('settleAmountInput').focus(), 50);
+  setTimeout(() => $('stlAmountInput').focus(), 40);
 }
 
 $('settleForm').addEventListener('submit', e => {
   e.preventDefault();
   const t = findTab(activeTabId);
   if (!t) return;
-  const errEl = $('settleFormError'); errEl.hidden = true;
-  const from = $('settleFromSelect').value;
-  const to = $('settleToSelect').value;
-  const amount = Math.round((Number($('settleAmountInput').value) || 0) * 100) / 100;
-  const note = $('settleNoteInput').value.trim();
-  if (from === to) { errEl.textContent = 'Choose two different members.'; errEl.hidden = false; return; }
-  if (isNaN(amount) || amount <= 0) { errEl.textContent = 'Enter a valid amount.'; errEl.hidden = false; return; }
+  const er = $('settleError'); er.hidden = true;
+  const from = $('stlFromInput').value;
+  const to = $('stlToInput').value;
+  const amount = roundMoney($('stlAmountInput').value);
+  const note = $('stlNoteInput').value.trim();
 
-  t.settlements.unshift({
-    id: 'tmp_set_' + Date.now(), from, to, amount, note, by: me.handle, at: new Date().toISOString()
-  });
+  if (from === to) { er.textContent = 'Payer and recipient must be different people.'; er.hidden = false; return; }
+  if (!(amount > 0)) { er.textContent = 'Enter a valid settlement amount.'; er.hidden = false; return; }
+
+  const tmpStl = {
+    id: 'tmp_stl_' + Date.now(), from, to, amount, note,
+    recordedBy: me.handle, at: new Date().toISOString()
+  };
+  t.settlements.unshift(tmpStl);
   const tabId = t.id;
   closeAllModals();
   rerender();
-  queue(() => ({ action: 'ADD_SETTLEMENT', tabId, from, to, amount, note }), (res, last) => {
-    if (last) { mergeTab(res.tab); rerender(); }
-  });
+  queue(() => ({ action: 'ADD_SETTLEMENT', tabId, from, to, amount, note }), mergeTabAndRender);
 });
 
-function showExpenseHistory(tabId, expId) {
-  const t = findTab(tabId);
-  if (!t) return;
-  const exp = (t.expenses || []).find(e => String(e.id) === String(expId));
-  if (!exp) return;
-  const payer = userOf(exp.paidBy);
-  const current = `<div class="history-item"><div class="history-time">Current version</div><div><b>${esc(exp.title)}</b> — ${esc(fmtMoney(exp.amount, t.currency))} (paid by ${esc(payer.name)})</div></div>`;
-  const prior = (exp.edits || []).slice().reverse().map(ed => {
-    const byU = userOf(ed.by || exp.addedBy);
-    const oldPayer = userOf(ed.paidBy || exp.paidBy);
-    return `<div class="history-item"><div class="history-time">Before edit by ${esc(byU.name)} · ${formatTime(ed.time)}</div><div><b>${esc(ed.title)}</b> — ${esc(fmtMoney(ed.amount, t.currency))} (paid by ${esc(oldPayer.name)})</div></div>`;
-  }).join('');
-  $('historyModalTitle').textContent = 'Expense History';
-  $('modalHistoryContent').innerHTML = current + prior;
-  openModal('historyModal');
-}
-
-/* ---------- feed ---------- */
-function setFeed(type) {
-  currentFeed = type;
-  $('btn-chronological').classList.toggle('active', type === 'chronological');
-  $('btn-curated').classList.toggle('active', type === 'curated');
-  $('feedHint').hidden = type !== 'curated';
-  renderTimeline();
-}
-
-function visiblePosts(onlyHandle) {
-  let list = posts.filter(canViewPost);
-  if (onlyHandle) return list.filter(p => p.handle === onlyHandle);
-  if (activeTag) list = list.filter(p => tagRegex(activeTag).test(p.content));
-  return list;
-}
-
-// Top Trust ranks by constructive reactions, weighted by the author's trust, with newer posts getting a boost.
-function postScore(p) {
-  const rx = p.reactions || {};
-  const points = (rx.helpful || 0) * 3 + (rx.insightful || 0) * 3 + (rx.thoughtful || 0) * 2 + (p.replies || []).length * 1.5;
-  const trust = typeof userOf(p.handle).trust === 'number' ? userOf(p.handle).trust : 50;
-  const ageHours = Math.max(0, (Date.now() - toTime(p.timestamp)) / 3600000);
-  return (points + 1) * (trust / 50) / Math.pow(ageHours + 2, 1.35);
-}
-
-function renderTimeline(onlyHandle) {
-  if (onlyHandle === undefined) onlyHandle = viewingProfileHandle;
-  const tl = $('timeline');
-  const sorted = visiblePosts(onlyHandle);
-  if (!onlyHandle && currentFeed === 'curated') {
-    sorted.sort((a, b) => postScore(b) - postScore(a));
-  } else {
-    sorted.sort((a, b) => toTime(b.timestamp) - toTime(a.timestamp));
-  }
-  const hasOlder = onlyHandle ? !!profileMore[onlyHandle] : (hasMore && !activeTag && currentFeed === 'chronological');
-  const tail = hasOlder
-    ? `<button class="btn-secondary load-more" data-action="load-more"${loadingMore ? ' disabled' : ''}>${loadingMore ? 'Loading…' : 'Load older posts'}</button>`
-    : (sorted.length && !onlyHandle && activeTag ? '<div class="list-note">Filtered to loaded posts.</div>' : '');
-  tl.innerHTML = sorted.length
-    ? sorted.map(p => renderPostHTML(p)).join('') + tail
-    : `<div class="empty">${onlyHandle ? 'No posts to show.' : activeTag ? 'No posts tagged #' + esc(activeTag) + '.' : 'No posts yet. Write the first one above.'}</div>`;
-}
-
-const AUDIENCE_LABEL = { Public: '🌐 Everyone', Followers: '🔒 Followers Only', Circle: '👥 Close Circle' };
-const AUDIENCE_CLASS = { Followers: ' followers', Circle: ' circle' };
-
-function postMediaHTML(p) {
-  const m = p.media;
-  if (!m) return '';
-  const src = mediaSrc(m, 1024);
-  if (!src) return '';
-  const alt = m.alt || '';
-  const altBtn = alt
-    ? `<button type="button" class="alt-badge" data-action="show-alt" data-id="${esc(p.id)}" title="Read image description">ALT</button>`
-    : '';
-  const fallback = m.id
-    ? ` onerror="resolveDriveMedia(this,'${esc(m.id)}',1024)"`
-    : '';
-  return `<div class="post-media">
-    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" data-action="lightbox" data-id="${esc(p.id)}"${fallback}>
-    ${altBtn}
-  </div>`;
-}
-
-function renderPostHTML(p, opts) {
-  opts = opts || {};
-  const u = userOf(p.handle), own = me && p.handle === me.handle, temp = isTmp(p.id);
-  const edited = p.edits && p.edits.length > 0;
-  const aud = String(p.audience || 'Public');
-  const replyOpen = !opts.inThread && activeReplyPostId === p.id;
-  const replies = p.replies || [];
-  const repliesBlock = opts.inThread ? '' : `
-      ${replies.length ? `<div class="replies">${replies.map(r => {
-        const ru = userOf(r.handle);
-        return `<div class="reply">
-          <div class="reply-head"><strong><button class="display-name" data-action="profile" data-handle="${esc(r.handle)}">${esc(ru.name)}</button> <span class="handle">${esc(ru.handle)}</span></strong><span>${formatTime(r.timestamp)}</span></div>
-          <div class="reply-body">${richText(r.content)}</div>
-        </div>`;
-      }).join('')}</div>` : ''}
-      ${replyOpen ? `<div class="reply-composer">
-        <input type="text" id="replyInput-${esc(p.id)}" maxlength="500" placeholder="Write a reply…" onkeydown="if(event.key==='Enter'){event.preventDefault();submitReply('${esc(p.id)}');}">
-        <button class="btn-primary btn-sm" data-action="send-reply" data-id="${esc(p.id)}">Reply</button>
-      </div>` : ''}`;
-
-  return `
-    <article class="card post-card${temp ? ' pending' : ''}" data-post-id="${esc(p.id)}">
-      <div class="post-header">
-        ${avatarHTML(u, true)}
-        <div class="post-id">
-          <div class="username-row">
-            <button class="display-name" data-action="profile" data-handle="${esc(p.handle)}">${esc(u.name)}</button>
-            <span class="handle">${esc(u.handle)}</span>
-            ${u.reputation ? `<span class="reputation-badge">${esc(u.reputation)}</span>` : ''}
-          </div>
-          <div class="post-meta"${opts.inThread || temp ? '' : ` data-action="open-thread" data-id="${esc(p.id)}"`}>
-            <span>${formatTime(p.timestamp)}</span>
-            <span>·</span>
-            <span class="audience-pill${AUDIENCE_CLASS[aud] || ''}">${AUDIENCE_LABEL[aud] || esc(aud)}</span>
-          </div>
-        </div>
-        ${edited ? `<button class="edited-pill" data-action="history" data-id="${esc(p.id)}">Edited</button>` : ''}
-      </div>
-      ${p.content ? `<div class="post-content"${opts.inThread || temp ? '' : ` data-action="open-thread" data-id="${esc(p.id)}"`}>${richText(p.content)}</div>` : ''}
-      ${postMediaHTML(p)}
-      ${reactionsHTML(p, own, temp)}
-      <div class="post-actions">
-        <button class="action-btn" data-action="reply" data-id="${esc(p.id)}" aria-expanded="${replyOpen}"${temp ? ' disabled' : ''}>${ICON_REPLY}Reply (${replies.length})</button>
-        <button class="action-btn${p.iRecirculated ? ' active' : ''}" data-action="recirculate" data-id="${esc(p.id)}" aria-pressed="${!!p.iRecirculated}"${temp ? ' disabled' : ''}>${ICON_RECIRC}${p.iRecirculated ? 'Recirculated' : 'Recirculate'} (${p.recirculates || 0})</button>
-        ${own ? `<button class="action-btn push" data-action="edit" data-id="${esc(p.id)}"${temp ? ' disabled' : ''}>${ICON_EDIT}Edit</button>` : ''}
-        ${own ? `<button class="action-btn icon-only" data-action="delete" data-id="${esc(p.id)}" aria-label="Delete post" title="Delete post"${temp ? ' disabled' : ''}>${ICON_DELETE}</button>` : ''}
-      </div>
-      ${repliesBlock}
-    </article>`;
-}
-
-/* ---------- actions ---------- */
-const AUDIENCE_HINT = {
-  Followers: 'Only people who follow you can see this post.',
-  Circle: 'Only people in your close circle (and mutual follows, if enabled) can see this post.'
-};
-function updateComposerMeta() {
-  const txt = $('postContent').value;
-  const n = txt.length;
-  const hasText = txt.trim().length > 0;
-  const hasImg = !!pendingMedia;
-  $('publishBtn').disabled = compressingMedia || (!hasText && !hasImg) || n > MAX_POST;
-  $('charCount').textContent = n > MAX_POST - 100 ? (MAX_POST - n) : '';
-  $('charCount').classList.toggle('warn', n > MAX_POST - 20);
-  const hint = AUDIENCE_HINT[$('postAudience').value] || '';
-  $('audienceHint').textContent = hint;
-  $('audienceHint').hidden = !hint;
-}
-function publishPost() {
-  if (compressingMedia) return;
-  const content = $('postContent').value.trim();
-  if ((!content && !pendingMedia) || content.length > MAX_POST) return;
-  const audience = $('postAudience').value;
-  const alt = pendingMedia ? $('postAltInput').value.trim() : '';
-  const capturedMedia = pendingMedia ? { dataUrl: pendingMedia.dataUrl, previewUrl: pendingMedia.previewUrl, alt } : null;
-
-  $('postContent').value = '';
-  clearDraft();
-  clearComposerMedia(true); // keep previewUrl alive for the optimistic post card
-
-  const tmpId = 'tmp_' + Date.now();
-  posts.unshift({
-    id: tmpId, handle: me.handle, content, timestamp: new Date().toISOString(), audience,
-    recirculates: 0, iRecirculated: false, replies: [], edits: [],
-    media: capturedMedia ? { id: '', alt: capturedMedia.alt, previewUrl: capturedMedia.previewUrl } : null
-  });
-  rerender();
-
-  queue(() => ({
-    action: 'ADD_POST',
-    content,
-    audience,
-    media: capturedMedia ? { dataUrl: capturedMedia.dataUrl, alt: capturedMedia.alt } : null
-  }), (res, last) => {
-    idMap[tmpId] = res.post.id;
-    if (capturedMedia && capturedMedia.previewUrl && res.post.media && res.post.media.id) {
-      localMediaPreviews[res.post.media.id] = capturedMedia.previewUrl;
-    }
-    const i = posts.findIndex(p => p.id === tmpId);
-    if (i > -1) posts[i] = res.post;
-    if (last) rerender();
-  }, () => {
-    if (capturedMedia && capturedMedia.previewUrl) {
-      try { URL.revokeObjectURL(capturedMedia.previewUrl); } catch (e) {}
-    }
-  });
-}
-
-function toggleReply(id) {
-  if (isTmp(id)) return;
-  activeReplyPostId = activeReplyPostId === id ? null : id;
-  rerender();
-  if (activeReplyPostId) setTimeout(() => { const el = $('replyInput-' + id); if (el) el.focus(); }, 20);
-}
-function submitReply(id) {
-  const real = realId(id);
-  const input = $('replyInput-' + id) || $('threadReplyInput');
-  if (!input) return;
-  const content = input.value.trim();
-  const post = findPost(real);
-  if (!content || !post) return;
-  post.replies.push({ id: 'tmp', handle: me.handle, content, timestamp: new Date().toISOString() });
-  input.value = '';
-  if (!threadPostId) activeReplyPostId = null;
-  rerender();
-  queue(() => ({ action: 'ADD_REPLY', id: real, content }), mergeAndRender);
-}
-
-function toggleRecirculate(id) {
-  const real = realId(id), post = findPost(real);
-  if (!post || isTmp(real)) return;
-  const on = !post.iRecirculated;
-  post.iRecirculated = on;
-  post.recirculates = Math.max(0, (post.recirculates || 0) + (on ? 1 : -1));
-  rerender();
-  queue(() => ({ action: 'SET_RECIRCULATE', id: real, on }), mergeAndRender);
-}
-
-function openEditModal(id) {
-  const post = findPost(realId(id));
-  if (!post) return;
-  editingPostId = post.id;
-  $('editPostInput').value = post.content;
-  const hasMedia = !!post.media;
-  $('editAltGroup').hidden = !hasMedia;
-  $('editAltInput').value = hasMedia ? (post.media.alt || '') : '';
-  $('editError').hidden = true;
-  openModal('editModal');
-  setTimeout(() => $('editPostInput').focus(), 50);
-}
-function saveEditedPost(e) {
-  e.preventDefault();
-  const content = $('editPostInput').value.trim();
-  const post = findPost(editingPostId);
-  if (!post) return;
-  if (!content && !post.media) {
-    $('editError').textContent = 'A post without an image cannot be empty.';
-    $('editError').hidden = false;
-    return;
-  }
-  const nextAlt = post.media ? $('editAltInput').value.trim() : undefined;
-  const textChanged = content !== post.content;
-  const altChanged = post.media && nextAlt !== (post.media.alt || '');
-  if (textChanged) {
-    post.edits.push({ text: post.content, time: new Date().toISOString() });
-    post.content = content;
-  }
-  if (altChanged) {
-    post.media.alt = nextAlt;
-  }
-  const id = post.id;
-  closeAllModals();
-  rerender();
-  if (textChanged || altChanged) {
-    queue(() => ({ action: 'EDIT_POST', id, content, alt: nextAlt }), mergeAndRender);
-  }
-}
-
-async function deletePost(id) {
-  const real = realId(id);
-  if (isTmp(real)) return;
-  const ok = await confirmDialog('Delete this post?', 'This removes the post (and any attached image) from Pulse.', 'Delete');
-  if (!ok) return;
-  posts = posts.filter(p => String(p.id) !== String(real));
-  delete extraPosts[String(real)];
-  if (threadPostId === String(real)) { goBack(); } else { rerender(); }
-  queue(() => ({ action: 'DELETE_POST', id: real }), null);
-}
-
-function showHistory(id) {
-  const post = findPost(realId(id));
-  if (!post) return;
-  const current = `<div class="history-item"><div class="history-time">Current version</div><div>${esc(post.content)}</div></div>`;
-  const prior = post.edits.slice().reverse().map(ed => `<div class="history-item"><div class="history-time">Before edit · ${formatTime(ed.time)}</div><div>${esc(ed.text)}</div></div>`).join('');
-  $('historyModalTitle').textContent = 'Revision History';
-  $('modalHistoryContent').innerHTML = current + prior;
-  openModal('historyModal');
-}
-
-function showAltModal(id) {
-  const post = findPost(realId(id));
-  if (!post || !post.media || !post.media.alt) return;
-  $('altModalText').textContent = post.media.alt;
-  openModal('altModal');
-}
-
-function openLightbox(id) {
-  const post = findPost(realId(id));
-  if (!post || !post.media) return;
-  const src = mediaSrc(post.media, 1600);
-  if (!src) return;
-  const img = $('lightboxImg');
-  delete img.dataset.fb;
-  img.onerror = post.media.id ? () => resolveDriveMedia(img, post.media.id, 1600) : null;
-  img.src = src;
-  img.alt = post.media.alt || '';
-  const cap = $('lightboxCaption');
-  if (post.media.alt) {
-    cap.textContent = post.media.alt;
-    cap.hidden = false;
-  } else {
-    cap.textContent = '';
-    cap.hidden = true;
-  }
-  $('lightboxModal').classList.add('open');
-  document.body.classList.add('modal-open');
-}
-
-function openReceiptLightbox(tabId, expId) {
-  const t = findTab(tabId);
-  if (!t) return;
-  const exp = (t.expenses || []).find(e => String(e.id) === String(expId));
-  if (!exp || (!exp.receiptId && !exp.receiptPreviewUrl)) return;
-  const src = exp.receiptPreviewUrl || mediaSrc({ id: exp.receiptId }, 1600);
-  const img = $('lightboxImg');
-  delete img.dataset.fb;
-  img.onerror = exp.receiptId ? () => resolveDriveMedia(img, exp.receiptId, 1600) : null;
-  img.src = src;
-  img.alt = exp.receiptAlt || exp.title || 'Receipt';
-  const cap = $('lightboxCaption');
-  cap.textContent = exp.receiptAlt || (exp.title + ' — ' + fmtMoney(exp.amount, t.currency));
-  cap.hidden = false;
-  $('lightboxModal').classList.add('open');
-  document.body.classList.add('modal-open');
-}
-
 /* ---------- modals ---------- */
+let modalTrigger = null;
 function openModal(id) {
+  modalTrigger = document.activeElement;
   $(id).classList.add('open');
   document.body.classList.add('modal-open');
 }
 function closeAllModals() {
-  document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
-  if ($('lightboxModal').classList.contains('open')) {
-    $('lightboxModal').classList.remove('open');
-    $('lightboxImg').src = '';
-  }
-  peopleModalHandle = null;
-  document.body.classList.remove('modal-open');
   if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
+  document.querySelectorAll('.modal-overlay.open, .lightbox-overlay.open').forEach(el => el.classList.remove('open'));
+  document.body.classList.remove('modal-open');
+  if (modalTrigger && modalTrigger.focus) modalTrigger.focus();
+  modalTrigger = null;
 }
-document.querySelectorAll('.modal-overlay, .lightbox-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeAllModals(); }));
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAllModals));
+document.querySelectorAll('.modal-overlay, .lightbox-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) closeAllModals(); });
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
 
-/* ---------- reactions, thread, activity, search ---------- */
-const RX_META = [
-  ['helpful', '<svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>', 'Helpful'],
-  ['insightful', '<svg viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>', 'Insightful'],
-  ['thoughtful', '<svg viewBox="0 0 24 24"><path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/></svg>', 'Thoughtful']
-];
-const RX_VERB = { helpful: 'found your post helpful', insightful: 'found your post insightful', thoughtful: 'found your post thoughtful' };
-
-function reactionsHTML(p, own, temp) {
-  const rx = p.reactions || {}, mine = p.myReaction || null;
-  const chips = RX_META.map(([k, ic, label]) => {
-    const n = rx[k] || 0;
-    if (own) return n ? `<span class="chip static">${ic}<span>${label}</span><b>${n}</b></span>` : '';
-    const on = mine === k;
-    return `<button class="chip${on ? ' on' : ''}" data-action="react" data-id="${esc(p.id)}" data-rx="${k}" aria-pressed="${on}"${temp ? ' disabled' : ''}>${ic}<span>${label}</span>${n ? `<b>${n}</b>` : ''}</button>`;
-  }).join('');
-  return chips ? `<div class="reactions">${chips}</div>` : '';
-}
-
-function toggleReaction(id, kind) {
-  const real = realId(id), post = findPost(real);
-  if (!post || isTmp(real) || !me || post.handle === me.handle) return;
-  const rx = Object.assign({ helpful: 0, insightful: 0, thoughtful: 0 }, post.reactions);
-  const prev = post.myReaction || null, next = prev === kind ? null : kind;
-  if (prev) rx[prev] = Math.max(0, (rx[prev] || 0) - 1);
-  if (next) rx[next] = (rx[next] || 0) + 1;
-  post.reactions = rx; post.myReaction = next;
-  rerender();
-  queue(() => ({ action: 'SET_REACTION', id: real, type: next }), mergeAndRender);
-}
-
-// Single-post thread view
-function renderThread() {
-  const el = $('threadView'), post = findPost(threadPostId);
-  if (!post) {
-    el.innerHTML = threadError
-      ? `<div class="empty">${esc(threadError)}</div>`
-      : '<div class="empty">Loading thread…</div>';
-    return;
-  }
-  const replies = (post.replies || []).map(r => {
-    const ru = userOf(r.handle);
-    return `<div class="card reply-card">${avatarHTML(ru, true, 'sm')}<div class="reply-main">
-      <div class="reply-head"><button class="display-name" data-action="profile" data-handle="${esc(r.handle)}">${esc(ru.name)}</button> <span class="handle">${esc(ru.handle)}</span> <span>· ${formatTime(r.timestamp)}</span></div>
-      <div class="reply-body">${richText(r.content)}</div>
-    </div></div>`;
-  }).join('');
-  el.innerHTML = renderPostHTML(post, { inThread: true }) +
-    `<div class="card reply-box">
-      <textarea id="threadReplyInput" rows="2" maxlength="500" placeholder="Write a reply…"></textarea>
-      <div class="reply-box-bar"><button class="btn-primary btn-sm" data-action="send-reply" data-id="${esc(post.id)}">Reply</button></div>
-    </div>
-    <h2 class="section-title">Replies (${(post.replies || []).length})</h2>` +
-    (replies || '<div class="empty small">No replies yet. Start the thread above.</div>');
-  if (threadFocus) { threadFocus = false; setTimeout(() => { const i = $('threadReplyInput'); if (i) i.focus(); }, 40); }
-}
-
-async function ensureThread(id) {
-  threadError = '';
-  if (!findPost(id)) {
-    try {
-      const res = await api({ action: 'GET_POST', token, id });
-      if (res.status !== 'success') throw res;
-      Object.assign(users, res.users || {});
-      extraPosts[String(res.post.id)] = res.post;
-      if (threadPostId === id) renderThread();
-    } catch (err) {
-      if (err && err.code === 'AUTH') { signOut(err.message); return; }
-      threadError = (err && err.message) || 'Could not load that post.';
-      if (threadPostId === id) renderThread();
-    }
-  }
-}
-
-// Activity
-function renderActivity() {
-  const el = $('activityList'), items = activity.items || [];
-  const seen = activitySeenPrev || activity.seen || '';
-  if (!items.length) { el.innerHTML = '<div class="empty">Nothing here yet. Replies, reactions and @mentions show up here.</div>'; return; }
-  const rxIcon = {}; RX_META.forEach(([k, ic]) => { rxIcon[k] = ic; });
-  el.innerHTML = items.map(it => {
-    const u = userOf(it.handle);
-    const ic = it.type === 'reply' ? ICON_REPLY : it.type === 'mention' ? ICON_AT : (rxIcon[it.kind] || ICON_CHECK);
-    const verb = it.type === 'reply' ? 'replied to your post' : it.type === 'mention' ? 'mentioned you' : (RX_VERB[it.kind] || 'reacted');
-    const isNew = seen && it.at > seen;
-    return `<button class="card act-item${isNew ? ' new' : ''}" data-action="open-thread" data-id="${esc(it.postId)}">
-      <span class="act-icon" aria-hidden="true">${ic}</span>
-      ${avatarHTML(u, false, 'sm')}
-      <div class="act-main">
-        <div class="act-line"><strong>${esc(u.name)}</strong> <span class="handle">${esc(u.handle)}</span> ${verb} · <span class="handle">${formatTime(it.at)}</span></div>
-        ${it.snippet ? `<div class="act-snip">${esc(it.snippet)}</div>` : ''}
-      </div>
-    </button>`;
-  }).join('');
-}
-
-function openActivity() {
-  activitySeenPrev = activity.seen || '';
-  renderActivity();
-  if (activity.unread > 0) {
-    activity.unread = 0;
-    const newest = activity.items[0] && activity.items[0].at;
-    if (newest && newest > activity.seen) activity.seen = newest;
-    updateTabbar();
-    queue(() => ({ action: 'MARK_SEEN' }), (res, last) => { if (last && res.seen) activity.seen = res.seen; });
-  }
-}
-
-// Search + member directory
-function memberRowHTML(d, opts) {
-  opts = opts || {};
-  const u = userOf(d[0]);
-  const inCircle = me && Array.isArray(me.circle) && me.circle.includes(d[0]);
-  const btn = opts.circleToggle
-    ? `<button class="btn-secondary btn-sm${inCircle ? ' circle-active' : ''}" data-action="toggle-circle" data-handle="${esc(d[0])}">${inCircle ? 'In circle' : 'Add back'}</button>`
-    : '';
-  return `<div class="card member-row" role="button" tabindex="0" data-action="profile" data-handle="${esc(d[0])}">
-    <div class="avatar hue" style="--hue:${hueOf(d[0])}">${safeImg(u.avatar) ? `<img src="${esc(safeImg(u.avatar))}" alt="">` : esc((d[1] || d[0]).replace('@', '').charAt(0).toUpperCase())}</div>
-    <div class="member-main"><div class="name">${esc(d[1])}</div><div class="handle">${esc(d[0])}</div></div>
-    ${btn}
-    <span class="reputation-badge">Trust ${d[2]}</span>
-  </div>`;
-}
-
-function renderSearch() {
-  document.querySelectorAll('#searchMode button').forEach(b => b.classList.toggle('active', b.dataset.mode === searchMode));
-  const q = searchQuery.trim().toLowerCase(), box = $('searchResults');
-  if (searchMode === 'members') {
-    const list = directory.filter(d => !q || d[0].toLowerCase().includes(q) || d[1].toLowerCase().includes(q));
-    list.sort((a, b) => a[1].localeCompare(b[1]));
-    box.innerHTML = list.length ? list.map(d => memberRowHTML(d)).join('') : '<div class="empty">No matching members.</div>';
-    return;
-  }
-  if (q.length < 2) { box.innerHTML = '<div class="empty">Type at least 2 characters to search posts.</div>'; return; }
-  if (searchDone !== q) { box.innerHTML = '<div class="empty">Searching…</div>'; return; }
-  const hits = searchIds.map(findPost).filter(Boolean);
-  box.innerHTML = hits.length ? hits.map(p => renderPostHTML(p)).join('') : '<div class="empty">No matching posts.</div>';
-}
-
-function runPostSearch() {
-  const q = searchQuery.trim().toLowerCase(), seq = ++searchSeq;
-  if (q.length < 2) { searchIds = []; searchDone = ''; renderSearch(); return; }
-  renderSearch();
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(async () => {
-    try {
-      const res = await api({ action: 'SEARCH_POSTS', token, q });
-      if (seq !== searchSeq) return;
-      if (res.status !== 'success') throw res;
-      Object.assign(users, res.users || {});
-      res.posts.forEach(p => { if (!findPost(p.id)) extraPosts[String(p.id)] = p; });
-      searchIds = res.posts.map(p => String(p.id));
-      searchDone = q;
-      if (tab === 'search' && searchMode === 'posts') renderSearch();
-    } catch (err) {
-      if (err && err.code === 'AUTH') { signOut(err.message); return; }
-      if (seq === searchSeq && tab === 'search') $('searchResults').innerHTML = '<div class="empty">Could not search right now.</div>';
-    }
-  }, 260);
-}
-
-/* ---------- pagination + profile loading ---------- */
-function mergeFirstPage(fresh, serverMore) {
-  const ids = new Set(fresh.map(p => String(p.id)));
-  const older = posts.filter(p => !ids.has(String(p.id)) && !isTmp(p.id));
-  const mine = posts.filter(p => isTmp(p.id));
-  posts = mine.concat(fresh, older);
-  hasMore = serverMore || older.length > 0;
-}
-function mergePosts(list) {
-  const idx = {}; posts.forEach((p, i) => { idx[String(p.id)] = i; });
-  list.forEach(p => { const k = String(p.id); if (k in idx) posts[idx[k]] = p; else { idx[k] = posts.length; posts.push(p); } });
-}
-function oldestCursor(list) {
-  if (!list.length) return null;
-  let o = list[0];
-  list.forEach(p => { if (p.timestamp < o.timestamp || (p.timestamp === o.timestamp && String(p.id) < String(o.id))) o = p; });
-  return { t: o.timestamp, id: String(o.id) };
-}
-
-async function ensureProfile(handle) {
-  try {
-    const res = await api({ action: 'GET_PROFILE', token, handle });
-    if (res.status !== 'success') return;
-    users[res.user.handle] = Object.assign(users[res.user.handle] || {}, res.user);
-    Object.assign(users, res.users || {});
-    mergePosts(res.posts);
-    profileMore[res.user.handle] = !!res.hasMore;
-    if (viewingProfileHandle === res.user.handle) rerender();
-    if (peopleModalHandle === res.user.handle) renderPeopleModal();
-  } catch (err) {
-    if (err && err.code === 'AUTH') signOut(err.message);
-  }
-}
-
-async function loadMore() {
-  if (loadingMore) return;
-  const h = viewingProfileHandle;
-  const list = h ? posts.filter(p => p.handle === h && !isTmp(p.id)) : posts.filter(p => !isTmp(p.id));
-  const before = oldestCursor(list);
-  if (!before) return;
-  loadingMore = true; rerender();
-  try {
-    const res = await api(h ? { action: 'GET_PROFILE', token, handle: h, before } : { action: 'LOAD_MORE', token, before });
-    if (res.status !== 'success') throw res;
-    Object.assign(users, res.users || {});
-    mergePosts(res.posts);
-    if (h) profileMore[h] = !!res.hasMore; else hasMore = !!res.hasMore;
-  } catch (err) {
-    if (err && err.code === 'AUTH') { signOut(err.message); return; }
-    setStatus('error', (err && err.message) || 'Could not load older posts.');
-  } finally {
-    loadingMore = false;
-    rerender();
-  }
-}
-
-/* ---------- rich text, cache, drafts, confirm ---------- */
-// Renders http(s) links, @mentions and #hashtags safely (everything else is escaped).
-const TOKEN_RE = /(https?:\/\/[^\s<]+)|(^|[^A-Za-z0-9_])(@[A-Za-z0-9_]{3,20}|#[A-Za-z0-9_]{1,40})(?![A-Za-z0-9_])/g;
+/* ---------- rich text, drafts, cache, background refresh ---------- */
+const TOKEN_RX = /(https?:\/\/[^\s<>"')]+)|(^|[^A-Za-z0-9_])(@[A-Za-z0-9_]{3,20}|#[A-Za-z0-9_]{1,50})(?![A-Za-z0-9_])/g;
 function richText(text) {
   const s = String(text || '');
   let out = '', last = 0, m;
-  TOKEN_RE.lastIndex = 0;
-  while ((m = TOKEN_RE.exec(s)) !== null) {
+  TOKEN_RX.lastIndex = 0;
+  while ((m = TOKEN_RX.exec(s)) !== null) {
     out += esc(s.slice(last, m.index));
     if (m[1]) {
-      let url = m[1], tail = '';
-      while (/[.,!?;:)\]]$/.test(url)) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
-      out += `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>${esc(tail)}`;
+      let url = m[1], trail = '';
+      while (/[.,!?;:]$/.test(url)) { trail = url.slice(-1) + trail; url = url.slice(0, -1); }
+      out += `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>${esc(trail)}`;
     } else {
       out += esc(m[2]);
       const tok = m[3];
@@ -2886,66 +2876,141 @@ function richText(text) {
         out += `<button type="button" class="hashtag" data-action="tag" data-tag="${esc(tok.slice(1))}">${esc(tok)}</button>`;
       }
     }
-    last = m.index + m[0].length;
+    last = TOKEN_RX.lastIndex;
   }
   return out + esc(s.slice(last));
 }
-
-function saveCache() {
-  if (!me) return;
-  try {
-    const slim = {};
-    Object.keys(users).forEach(k => { const u = users[k]; slim[k] = { handle: u.handle, name: u.name, bio: u.bio, avatar: u.avatar, reputation: u.reputation, trust: u.trust }; });
-    const firstPage = posts.filter(p => !isTmp(p.id)).slice(0, 30);
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ me, users: slim, posts: firstPage, tabs, directory, activity, hasMore: hasMore || posts.length > firstPage.length }));
-  } catch (e) {}
+function autosize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 260) + 'px';
 }
-function readCache() {
-  try {
-    const d = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    return d && d.me && Array.isArray(d.posts) ? d : null;
-  } catch (e) { return null; }
+function updateComposerMeta() {
+  const ta = $('postContent'), n = ta.value.length, left = MAX_POST - n;
+  const hasImg = !!(pendingMedia && pendingMedia.dataUrl);
+  $('publishBtn').disabled = compressingMedia || (!ta.value.trim() && !hasImg) || left < 0;
+  const c = $('charCount');
+  c.textContent = left <= 100 ? left : '';
+  c.classList.toggle('warn', left <= 20);
 }
-function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
-
 function saveDraft() {
-  try {
-    const v = $('postContent').value;
-    if (v.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ content: v, audience: $('postAudience').value }));
-    else localStorage.removeItem(DRAFT_KEY);
-  } catch (e) {}
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    try {
+      const v = $('postContent').value;
+      if (v) localStorage.setItem(DRAFT_KEY, JSON.stringify({ text: v, audience: $('postAudience').value }));
+      else localStorage.removeItem(DRAFT_KEY);
+    } catch (e) {}
+  }, 250);
 }
+function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 function restoreDraft() {
   if (draftRestored) return;
   draftRestored = true;
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-    if (d && d.content && !$('postContent').value) {
-      $('postContent').value = d.content;
+    if (d && d.text) {
+      $('postContent').value = d.text;
       if (d.audience) $('postAudience').value = d.audience;
+      autosize($('postContent'));
       updateComposerMeta();
+      updateAudienceHint();
     }
   } catch (e) {}
 }
-function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
-
+function saveCache() {
+  if (!me) return;
+  try {
+    const keep = new Set([me.handle]);
+    const top = posts.filter(p => !isTmp(p.id)).slice(0, 30);
+    top.forEach(p => { keep.add(p.handle); (p.replies || []).forEach(r => keep.add(r.handle)); });
+    (activity.items || []).forEach(i => keep.add(i.handle));
+    getawayTabs.forEach(t => (t.members || []).forEach(h => keep.add(h)));
+    const u = {};
+    keep.forEach(h => { if (users[h]) u[h] = users[h]; });
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ me, users: u, posts: top, directory, activity, tabs: getawayTabs, hasMore, at: Date.now() }));
+  } catch (e) {}
+}
+function readCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    return c && c.me && Array.isArray(c.posts) ? c : null;
+  } catch (e) { return null; }
+}
+function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
 function showPill(n) {
   newCount = n;
   const p = $('newPill');
   p.hidden = n <= 0;
-  if (n > 0) p.textContent = n === 1 ? '1 new post' : n + ' new posts';
+  if (n > 0) p.textContent = n + ' new post' + (n === 1 ? '' : 's') + ' · Show';
 }
-
 function confirmDialog(title, msg, okLabel) {
-  $('confirmTitle').textContent = title;
-  $('confirmMsg').textContent = msg;
-  $('confirmOk').textContent = okLabel || 'Confirm';
-  openModal('confirmModal');
-  $('confirmCancel').focus();
-  return new Promise(r => { confirmResolve = r; });
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    $('confirmTitle').textContent = title;
+    $('confirmMsg').textContent = msg;
+    $('confirmOk').textContent = okLabel || 'Delete';
+    openModal('confirmModal');
+    $('confirmCancel').focus();
+  });
+}
+function resolveConfirm(val) {
+  const r = confirmResolve; confirmResolve = null;
+  closeAllModals();
+  if (r) r(val);
 }
 
-/* ---------- events + live polling ---------- */
+/* ---------- event wiring ---------- */
+$('avatarBtn').addEventListener('click', () => $('avatarInput').click());
+$('avatarInput').addEventListener('change', handleAvatarUpload);
+$('addImageBtn').addEventListener('click', () => $('postImageInput').click());
+$('postImageInput').addEventListener('change', handlePostImageSelect);
+$('removeMediaBtn').addEventListener('click', () => clearComposerMedia(false));
+$('editProfileBtn').addEventListener('click', openProfileModal);
+$('profileForm').addEventListener('submit', saveProfile);
+$('signOutBtn').addEventListener('click', () => signOut('Signed out. Use a new invite code or your recovery passphrase to sign back in.'));
+$('editPostForm').addEventListener('submit', saveEdit);
+$('publishBtn').addEventListener('click', createPost);
+$('postContent').addEventListener('input', e => { autosize(e.target); updateComposerMeta(); saveDraft(); });
+$('postContent').addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') createPost(); });
+$('btn-chronological').addEventListener('click', () => switchFeed('chronological'));
+$('btn-curated').addEventListener('click', () => switchFeed('curated'));
+$('syncStatus').addEventListener('click', async () => {
+  if ($('syncWrap').dataset.state !== 'error' || pending) return;
+  setStatus('busy', 'Reconnecting…');
+  try { applyData(await fetchData()); setStatus('ok', 'Connected'); renderMainView(); }
+  catch (err) {
+    if (err && err.code === 'AUTH') { signOut(err.message); return; }
+    setStatus('error', (err && err.message) || 'Still offline. Tap to retry.');
+  }
+});
+
+$('headerBackBtn').addEventListener('click', goBack);
+$('logoBtn').addEventListener('click', goHome);
+$('homeProfileLink').addEventListener('click', () => viewUserProfile(me.handle));
+$('homeProfileLink').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewUserProfile(me.handle); } });
+$('tagClear').addEventListener('click', () => setTag(null));
+$('newPill').addEventListener('click', () => { showPill(0); window.scrollTo({ top: 0, behavior: 'smooth' }); rerender(); });
+$('confirmCancel').addEventListener('click', () => resolveConfirm(false));
+$('confirmOk').addEventListener('click', () => resolveConfirm(true));
+$('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
+$('searchInput').addEventListener('input', onSearchInput);
+$('mainArea').addEventListener('input', e => { if (e.target.id === 'threadReplyInput') updateReplyMeta(); });
+$('mainArea').addEventListener('keydown', e => {
+  if (e.target.id === 'threadReplyInput' && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    const b = $('threadReplyBtn'); if (b && !b.disabled) submitThreadReply(b.dataset.id);
+  }
+});
+window.addEventListener('popstate', e => {
+  const s = e.state;
+  if (s && s.pulse) {
+    navDepth = s.d || 0;
+    applyView(s);
+    if (typeof s.y === 'number') setTimeout(() => window.scrollTo(0, s.y), 0);
+  } else {
+    navDepth = 0;
+    applyView({});
+  }
+});
 function showAuthMode(mode) {
   const rec = mode === 'recover';
   $('authForm').hidden = rec; $('recoverForm').hidden = !rec;
@@ -2954,45 +3019,21 @@ function showAuthMode(mode) {
 }
 $('toRecover').addEventListener('click', () => showAuthMode('recover'));
 $('recoverBack').addEventListener('click', () => showAuthMode('invite'));
-$('recoverHandle').addEventListener('input', e => cleanHandleInput(e.target));
-$('recoverForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const errEl = $('recoverError'); errEl.hidden = true;
-  const handle = normalizeHandle($('recoverHandle').value), pass = $('recoverPass').value;
-  if (validateHandle(handle) || !pass) { errEl.textContent = 'Enter your username and recovery passphrase.'; errEl.hidden = false; return; }
-  const btn = $('recoverBtn');
-  btn.disabled = true; btn.textContent = 'Signing in…';
-  try {
-    const res = await api({ action: 'RECOVER', handle, passphrase: pass });
-    if (res.status !== 'success') throw res;
-    clearCache(); clearDraft();
-    token = res.token;
-    const saved = saveToken(token);
-    $('recoverPass').value = '';
-    await enterFromServer(await fetchData());
-    $('sessionTokenStatus').textContent = saved ? 'Signed in on this device' : 'This browser cannot remember you';
-  } catch (err) {
-    errEl.textContent = (err && err.message) || 'Could not connect. Check your connection and try again.';
-    errEl.hidden = false;
-  } finally {
-    btn.disabled = false; btn.textContent = 'Sign in';
-  }
-});
 $('nudgeBtn').addEventListener('click', () => { openProfileModal(); setTimeout(() => $('editPassInput').focus(), 60); });
-
 $('onboardHandle').addEventListener('input', e => cleanHandleInput(e.target));
+$('recoverHandle').addEventListener('input', e => cleanHandleInput(e.target));
+$('editHandleInput').addEventListener('input', e => cleanHandleInput(e.target));
+$('onboardBack').addEventListener('click', () => signOut(''));
 $('onboardForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const handle = normalizeHandle($('onboardHandle').value), name = $('onboardName').value.trim(), pass = $('onboardPass').value;
-  const bad = validateHandle(handle) || (!name ? 'Display name is required.' : '') || validatePass(pass) ||
-    (pass.toLowerCase().replace(/^@/, '') === handle.toLowerCase().replace(/^@/, '') ? 'Your passphrase cannot be your username.' : '');
+  const handle = normalizeHandle($('onboardHandle').value), name = $('onboardName').value.trim(), passphrase = $('onboardPass').value;
+  const bad = validateHandle(handle) || (!name ? 'Display name is required.' : '') || validatePass(passphrase);
   if (bad) { setOnboardError(bad); return; }
   const btn = $('onboardBtn');
-  btn.disabled = true; btn.textContent = 'Setting up…'; setOnboardError('');
+  btn.disabled = true; btn.textContent = 'Saving…'; setOnboardError('');
   try {
-    const res = await api({ action: 'CLAIM_HANDLE', token, handle, name, passphrase: pass });
+    const res = await api({ action: 'CLAIM_HANDLE', token, handle, name, passphrase });
     if (res.status !== 'success') throw res;
-    $('onboardPass').value = '';
     await enterFromServer(await fetchData());
   } catch (err) {
     if (err && err.code === 'AUTH') { signOut(err.message); return; }
@@ -3001,174 +3042,153 @@ $('onboardForm').addEventListener('submit', async e => {
     btn.disabled = false; btn.textContent = 'Continue';
   }
 });
-$('onboardBack').addEventListener('click', () => signOut(''));
-$('editHandleInput').addEventListener('input', e => cleanHandleInput(e.target));
-$('confirmCancel').addEventListener('click', closeAllModals);
-$('confirmOk').addEventListener('click', () => { const r = confirmResolve; confirmResolve = null; closeAllModals(); if (r) r(true); });
-$('tagClear').addEventListener('click', () => { activeTag = null; updateTagBar(); renderTimeline(); });
-$('newPill').addEventListener('click', () => {
-  showPill(0);
-  if (viewingProfileHandle || activeTag || threadPostId || activeTabId || tab !== 'home') goHome();
-  else { rerender(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+$('recoverForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const handle = normalizeHandle($('recoverHandle').value), passphrase = $('recoverPass').value;
+  const er = $('recoverError'); er.hidden = true;
+  if (!passphrase) return;
+  const btn = $('recoverBtn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const res = await api({ action: 'RECOVER', handle, passphrase });
+    if (res.status !== 'success') throw res;
+    clearCache(); clearDraft(); $('recoverPass').value = '';
+    token = res.token;
+    const saved = saveToken(token);
+    await enterFromServer(await fetchData());
+    $('sessionTokenStatus').textContent = saved ? 'Signed in on this device' : 'This browser cannot remember you';
+  } catch (err) {
+    er.textContent = (err && err.message) || 'Could not sign in. Check your connection and try again.';
+    er.hidden = false;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
 });
+const AUDIENCE_HINTS = {
+  Followers: 'Only people who follow you will see this.',
+  Circle: 'Only people you added to your close circle — and friends who follow you back — will see this.'
+};
+function updateAudienceHint() {
+  const hint = AUDIENCE_HINTS[$('postAudience').value] || '';
+  $('audienceHint').textContent = hint;
+  $('audienceHint').hidden = !hint;
+}
+$('postAudience').addEventListener('change', () => { updateAudienceHint(); saveDraft(); });
 
-$('avatarBtn').addEventListener('click', () => $('avatarInput').click());
-$('avatarInput').addEventListener('change', handleAvatarUpload);
-$('addImageBtn').addEventListener('click', () => $('postImageInput').click());
-$('postImageInput').addEventListener('change', handlePostImageSelect);
-$('removeMediaBtn').addEventListener('click', () => clearComposerMedia(false));
-$('editProfileBtn').addEventListener('click', openProfileModal);
-$('profileForm').addEventListener('submit', saveProfile);
-$('signOutBtn').addEventListener('click', () => signOut(''));
-$('editPostForm').addEventListener('submit', saveEditedPost);
-$('postContent').addEventListener('input', () => { updateComposerMeta(); clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); });
-$('postContent').addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); publishPost(); } });
-$('postAudience').addEventListener('change', () => { updateComposerMeta(); saveDraft(); });
-$('publishBtn').addEventListener('click', publishPost);
-$('newTabBtn').addEventListener('click', () => openTabModal(null));
-$('btn-chronological').addEventListener('click', () => setFeed('chronological'));
-$('btn-curated').addEventListener('click', () => setFeed('curated'));
-$('headerBackBtn').addEventListener('click', goBack);
-$('logoBtn').addEventListener('click', goHome);
-$('homeProfileLink').addEventListener('click', () => { if (me) viewUserProfile(me.handle); });
-$('homeProfileLink').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && me) { e.preventDefault(); viewUserProfile(me.handle); } });
-
-const isOn = (t) => !viewingProfileHandle && !threadPostId && !activeTabId && tab === t;
-$('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
-$('searchInput').addEventListener('input', e => { searchQuery = e.target.value; if (searchMode === 'posts') runPostSearch(); else renderSearch(); });
-$('searchMode').addEventListener('click', e => {
-  const b = e.target.closest('[data-mode]');
-  if (!b || b.dataset.mode === searchMode) return;
-  searchMode = b.dataset.mode;
-  if (searchMode === 'posts') runPostSearch(); else renderSearch();
-});
-
-$('mainArea').addEventListener('click', e => {
+function handleActionClick(e) {
   const el = e.target.closest('[data-action]');
   if (!el) return;
-  const { action, id, handle, tag } = el.dataset;
-  if (action === 'reply') threadPostId ? openThread(id, true) : toggleReply(id);
-  else if (action === 'send-reply') submitReply(id);
-  else if (action === 'recirculate') toggleRecirculate(id);
-  else if (action === 'react') toggleReaction(id, el.dataset.rx);
-  else if (action === 'open-thread') openThread(id);
+  if (el.closest('.modal-overlay') && el.dataset.action !== 'people-tab') {
+    closeAllModals();
+  }
+  const { action, id, handle } = el.dataset;
+  if (action === 'profile') { e.stopPropagation(); viewUserProfile(handle); }
+  else if (action === 'tag') { e.stopPropagation(); setTag(el.dataset.tag); }
+  else if (action === 'open-thread') openThread(id, false);
+  else if (action === 'reply') openThread(id, true);
+  else if (action === 'focus-reply') { const ta = $('threadReplyInput'); if (ta) ta.focus(); }
+  else if (action === 'thread-reply') submitThreadReply(id);
+  else if (action === 'react') toggleReaction(id, el.dataset.kind);
+  else if (action === 'search-mode') setSearchMode(el.dataset.mode);
   else if (action === 'load-more') loadMore();
-  else if (action === 'edit') openEditModal(id);
+  else if (action === 'recirculate') toggleRecirculate(id);
+  else if (action === 'edit') editPost(id);
   else if (action === 'delete') deletePost(id);
   else if (action === 'history') showHistory(id);
-  else if (action === 'show-alt') showAltModal(id);
-  else if (action === 'lightbox') openLightbox(id);
-  else if (action === 'profile') viewUserProfile(handle);
-  else if (action === 'tag') setTag(tag);
-  else if (action === 'toggle-follow') toggleFollow(handle);
-  else if (action === 'toggle-circle') toggleCircle(handle);
-  else if (action === 'people-list') openPeopleModal(handle, el.dataset.tab);
+  else if (action === 'show-alt') { e.stopPropagation(); showAltModal(id); }
+  else if (action === 'lightbox') { e.stopPropagation(); openLightbox(id); }
   else if (action === 'edit-profile') openProfileModal();
   else if (action === 'change-avatar') $('avatarInput').click();
+  else if (action === 'toggle-follow') { e.stopPropagation(); toggleFollow(handle); }
+  else if (action === 'toggle-circle') { e.stopPropagation(); toggleCircle(handle); }
+  else if (action === 'people-list') { e.stopPropagation(); openPeopleModal(handle, el.dataset.tab); }
+  else if (action === 'people-tab') { e.stopPropagation(); peopleModalTab = el.dataset.tab; renderPeopleModal(); }
   /* Getaway Tabs actions */
+  else if (action === 'new-tab') openTabFormModal(null);
   else if (action === 'open-tab') openGetawayTab(id);
-  else if (action === 'edit-tab') openTabModal(id);
+  else if (action === 'edit-tab') openTabFormModal(id);
+  else if (action === 'toggle-tab-archive') toggleTabArchive(id);
   else if (action === 'tab-sub') { tabSubView = el.dataset.sub; renderTabDetail(); }
-  else if (action === 'add-expense') openExpenseModal(id, null);
-  else if (action === 'edit-expense') openExpenseModal(el.dataset.tab, el.dataset.exp);
-  else if (action === 'delete-expense') {
-    const tid = el.dataset.tab, eid = el.dataset.exp;
-    confirmDialog('Delete this expense?', 'Balances in this tab will automatically recalculate.', 'Delete').then(ok => {
-      if (!ok) return;
-      const t = findTab(tid);
-      if (t) { t.expenses = (t.expenses || []).filter(x => String(x.id) !== String(eid)); rerender(); }
-      queue(() => ({ action: 'DELETE_EXPENSE', tabId: tid, expenseId: eid }), (res, last) => { if (last) { mergeTab(res.tab); rerender(); } });
-    });
+  else if (action === 'new-expense') openExpenseModal(null);
+  else if (action === 'edit-expense') openExpenseModal(el.dataset.exp);
+  else if (action === 'del-expense') deleteExpense(el.dataset.exp);
+  else if (action === 'exp-history') showExpenseHistory(el.dataset.exp);
+  else if (action === 'view-receipt') {
+    const t = findTab(activeTabId);
+    const exp = t && (t.expenses || []).find(x => String(x.id) === String(el.dataset.exp));
+    if (exp && exp.receiptId) openLightboxMedia({ id: exp.receiptId, alt: exp.receiptAlt || exp.title });
   }
-  else if (action === 'exp-history') showExpenseHistory(el.dataset.tab, el.dataset.exp);
-  else if (action === 'exp-lightbox') openReceiptLightbox(el.dataset.tab, el.dataset.exp);
-  else if (action === 'open-settle') openSettleModal(el.dataset.tab, el.dataset.from, el.dataset.to, el.dataset.amt);
-});
-
-$('mainArea').addEventListener('keydown', e => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  const el = e.target.closest('[data-action="profile"], [data-action="open-tab"]');
-  if (el && el.tagName !== 'BUTTON') {
-    e.preventDefault();
-    if (el.dataset.action === 'open-tab') openGetawayTab(el.dataset.id);
-    else viewUserProfile(el.dataset.handle);
-  }
-});
-
-$('peopleModal').addEventListener('click', e => {
-  const el = e.target.closest('[data-action]');
-  if (!el) return;
-  const { action, handle } = el.dataset;
-  if (action === 'people-tab') {
-    peopleModalTab = el.dataset.tab;
-    renderPeopleModal();
-  } else if (action === 'toggle-circle') {
-    e.stopPropagation();
-    toggleCircle(handle);
-  } else if (action === 'profile') {
-    closeAllModals();
-    viewUserProfile(handle);
-  }
-});
-
-$('peopleModal').addEventListener('keydown', e => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  const el = e.target.closest('[data-action="profile"]');
-  if (el && el.tagName !== 'BUTTON') {
-    e.preventDefault();
-    closeAllModals();
-    viewUserProfile(el.dataset.handle);
-  }
-});
-
-window.addEventListener('popstate', e => {
-  const st = e.state;
-  if (!st || !st.pulse) { navDepth = 0; applyView({}); return; } // back past the start of this session: stay on Home
-  navDepth = st.d || 0;
-  applyView(st);
-  setTimeout(() => window.scrollTo(0, st.y || 0), 0); // restore where the user had scrolled
-});
-
-$('syncWrap').addEventListener('click', () => { if ($('syncWrap').dataset.state === 'error') refresh(true); });
-
-async function refresh(force) {
-  if (!loaded || pending > 0 || document.hidden) return;
-  if (force) setStatus('busy', 'Refreshing…');
-  try {
-    const res = await fetchData();
-    const next = JSON.stringify({ posts: res.posts, tabs: res.tabs });
-    if (next !== snapshot) {
-      const known = new Set(posts.map(p => String(p.id)));
-      const incoming = res.posts.filter(p => !known.has(String(p.id)) && p.handle !== me.handle && canViewPost(p)).length;
-      if (window.scrollY > 240 && incoming > 0 && !viewingProfileHandle && !activeTag) {
-        me = res.me; me.following = me.following || []; me.circle = me.circle || [];
-        Object.assign(users, res.users || {}); users[me.handle] = me;
-        directory = res.directory || []; activity = res.activity || activity;
-        dirMap = {}; directory.forEach(d => { dirMap[String(d[0]).toLowerCase()] = d[0]; });
-        mergeFirstPage(res.posts, !!res.hasMore);
-        tabs = res.tabs || [];
-        snapshot = next;
-        updateTabbar(); saveCache();
-        showPill(newCount + incoming); // wait for a tap instead of shifting the post being read
-      } else {
-        applyData(res);
-        renderMainView();
-      }
-    } else {
-      tabs = res.tabs || [];
-      activity = res.activity || activity; updateTabbar();
-      if (tab === 'tabs') renderTabsHub();
-      if (activeTabId) renderTabDetail();
-    }
-    setStatus('ok', 'Connected');
-  } catch (err) {
-    if (err && err.code === 'AUTH') { signOut(err.message); return; }
-    if (force) setStatus('error', 'Offline — tap to retry');
-  }
+  else if (action === 'open-settle') openSettleModal(el.dataset.from, el.dataset.to, el.dataset.amt);
+  else if (action === 'del-settlement') deleteSettlement(el.dataset.stl);
 }
 
-setInterval(() => refresh(false), 12000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+$('mainArea').addEventListener('click', handleActionClick);
+$('peopleModal').addEventListener('click', handleActionClick);
+$('mainArea').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest('[role="button"][data-action]');
+  if (!el) return;
+  e.preventDefault();
+  el.click();
+});
+
+async function deletePost(id) {
+  const p = findPost(id);
+  if (!p || isTmp(id)) return;
+  if (!(await confirmDialog('Delete this post?', 'This post will be removed from the timeline for everyone.', 'Delete'))) return;
+  const idx = posts.indexOf(p);
+  if (idx > -1) posts.splice(idx, 1);
+  delete extraPosts[String(p.id)];
+  if (threadPostId && String(threadPostId) === String(p.id)) { goBack(); } else { rerender(); }
+  queue(() => ({ action: 'DELETE_POST', id: realId(id) }), null, () => {
+    if (idx > -1) posts.splice(Math.min(idx, posts.length), 0, p);
+    rerender();
+  });
+}
+
+async function deleteExpense(expId) {
+  const t = findTab(activeTabId);
+  if (!t) return;
+  const idx = (t.expenses || []).findIndex(e => String(e.id) === String(expId));
+  if (idx === -1) return;
+  const exp = t.expenses[idx];
+  if (!(await confirmDialog('Delete this expense?', `Remove "${exp.title}" (${fmtMoney(exp.amount, t.currency)})? Balances will recalculate automatically.`, 'Delete'))) return;
+  t.expenses.splice(idx, 1);
+  rerender();
+  queue(() => ({ action: 'DELETE_EXPENSE', tabId: t.id, expenseId: expId }), mergeTabAndRender);
+}
+
+async function deleteSettlement(stlId) {
+  const t = findTab(activeTabId);
+  if (!t) return;
+  const idx = (t.settlements || []).findIndex(s => String(s.id) === String(stlId));
+  if (idx === -1) return;
+  if (!(await confirmDialog('Undo this settlement?', 'Remove this recorded payment and restore the previous balance?', 'Undo'))) return;
+  t.settlements.splice(idx, 1);
+  rerender();
+  queue(() => ({ action: 'DELETE_SETTLEMENT', tabId: t.id, settlementId: stlId }), mergeTabAndRender);
+}
+
+/* ---------- background refresh ---------- */
+setInterval(async () => {
+  if (!loaded || pending || document.hidden || $('syncWrap').dataset.state === 'error') return;
+  try {
+    const res = await fetchData();
+    const s = JSON.stringify({ posts: res.posts, tabs: res.tabs });
+    if (s !== snapshot) {
+      const seen = new Set(posts.map(p => String(p.id)));
+      const incoming = (res.posts || []).filter(p => !seen.has(String(p.id)) && p.handle !== me.handle).length;
+      const atTop = !viewingProfileHandle && !threadPostId && !activeTabId && tab === 'home' && window.scrollY < 160;
+      applyData(res);
+      maybeMarkSeen();
+      if (incoming > 0 && !atTop) { showPill(newCount + incoming); updateTabbar(); }
+      else rerender();
+    } else if (res.activity) {
+      activity = res.activity; maybeMarkSeen(); updateTabbar();
+      if (isOn('activity')) renderActivity();
+    }
+  } catch (e) {}
+}, 30000);
 
 boot();
 </script>
