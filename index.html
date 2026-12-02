@@ -1272,6 +1272,295 @@ function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
     root.PulseMoney = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);  
+
+/* ---------- IndexedDB Cache (PulseCache) ---------- */
+const PulseCache = (() => {
+  const DB_NAME = 'pulse_cache_v1';
+  const DB_VERSION = 1;
+  const STORE_KV = 'kv';
+  const STORE_MEDIA = 'media';
+  const MAX_MEDIA_ENTRIES = 80;
+
+  let dbPromise = null;
+  let gen = 0;
+  let saveTimer = null;
+  let pendingFlush = null;
+  const memFallback = new Map();
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(resolve => {
+      if (typeof indexedDB === 'undefined') {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_KV)) {
+            db.createObjectStore(STORE_KV);
+          }
+          if (!db.objectStoreNames.contains(STORE_MEDIA)) {
+            const ms = db.createObjectStore(STORE_MEDIA, { keyPath: 'key' });
+            ms.createIndex('by_at', 'at', { unique: false });
+          }
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => {
+            db.close();
+            dbPromise = null;
+          };
+          resolve(db);
+        };
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+    return dbPromise;
+  }
+
+  async function kvGet(key) {
+    const db = await openDB();
+    if (!db) return memFallback.has(key) ? memFallback.get(key) : null;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(STORE_KV, 'readonly');
+        const req = tx.objectStore(STORE_KV).get(key);
+        req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+        req.onerror = () => resolve(memFallback.has(key) ? memFallback.get(key) : null);
+      } catch (e) {
+        resolve(memFallback.has(key) ? memFallback.get(key) : null);
+      }
+    });
+  }
+
+  async function kvSet(key, val) {
+    memFallback.set(key, val);
+    const db = await openDB();
+    if (!db) return false;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(STORE_KV, 'readwrite');
+        tx.objectStore(STORE_KV).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }
+
+  async function kvDel(key) {
+    memFallback.delete(key);
+    const db = await openDB();
+    if (!db) return;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(STORE_KV, 'readwrite');
+        tx.objectStore(STORE_KV).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  function migrateLegacyLocalStorage(legacyKey) {
+    if (!legacyKey || typeof localStorage === 'undefined') return null;
+    try {
+      const raw = localStorage.getItem(legacyKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      localStorage.removeItem(legacyKey);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function loadSnapshot(handle, legacyStorageKey) {
+    if (!handle) return null;
+    const startGen = gen;
+    const key = 'snap:' + handle;
+    let snap = await kvGet(key);
+
+    if (!snap && legacyStorageKey) {
+      snap = migrateLegacyLocalStorage(legacyStorageKey);
+      if (snap) await kvSet(key, snap);
+    }
+
+    // Ignore stale disk read if live state mutated while IndexedDB was opening
+    if (gen !== startGen) return null;
+    return snap;
+  }
+
+  async function saveSnapshot(handle, snapshot) {
+    if (!handle || !snapshot) return false;
+    gen++;
+    const payload = Object.assign({}, snapshot, { cachedAt: Date.now() });
+    return kvSet('snap:' + handle, payload);
+  }
+
+  function scheduleSave(handle, buildSnapshotFn, delayMs = 180) {
+    if (!handle || typeof buildSnapshotFn !== 'function') return;
+    gen++;
+    if (saveTimer) clearTimeout(saveTimer);
+
+    const run = () => {
+      saveTimer = null;
+      pendingFlush = null;
+      const snap = buildSnapshotFn();
+      if (snap) saveSnapshot(handle, snap);
+    };
+
+    pendingFlush = run;
+    saveTimer = setTimeout(run, delayMs);
+  }
+
+  function flushPending() {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    if (typeof pendingFlush === 'function') {
+      const fn = pendingFlush;
+      pendingFlush = null;
+      fn();
+    }
+  }
+
+  async function loadOutbox(handle) {
+    if (!handle) return [];
+    const list = await kvGet('outbox:' + handle);
+    return Array.isArray(list) ? list : [];
+  }
+
+  async function saveOutbox(handle, items) {
+    if (!handle) return false;
+    return kvSet('outbox:' + handle, Array.isArray(items) ? items : []);
+  }
+
+  async function getMedia(key) {
+    const db = await openDB();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(STORE_MEDIA, 'readwrite');
+        const store = tx.objectStore(STORE_MEDIA);
+        const req = store.get(key);
+        req.onsuccess = () => {
+          const rec = req.result;
+          if (!rec || !rec.blob) {
+            resolve(null);
+            return;
+          }
+          rec.at = Date.now();
+          store.put(rec);
+          resolve(rec.blob);
+        };
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function putMedia(key, blob) {
+    if (!key || !blob) return;
+    const db = await openDB();
+    if (!db) return;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(STORE_MEDIA, 'readwrite');
+        const store = tx.objectStore(STORE_MEDIA);
+        store.put({ key, blob, at: Date.now() });
+
+        const countReq = store.count();
+        countReq.onsuccess = () => {
+          let excess = (countReq.result || 0) - MAX_MEDIA_ENTRIES;
+          if (excess <= 0) return;
+          const idx = store.index('by_at');
+          const curReq = idx.openCursor();
+          curReq.onsuccess = () => {
+            const cursor = curReq.result;
+            if (cursor && excess > 0) {
+              cursor.delete();
+              excess--;
+              cursor.continue();
+            }
+          };
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  async function clearAll(handle) {
+    flushPending();
+    if (handle) {
+      await kvDel('snap:' + handle);
+      await kvDel('outbox:' + handle);
+    }
+    memFallback.clear();
+    const db = await openDB();
+    if (!db) return;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction([STORE_KV, STORE_MEDIA], 'readwrite');
+        tx.objectStore(STORE_KV).clear();
+        tx.objectStore(STORE_MEDIA).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  async function stats() {
+    if (navigator.storage && navigator.storage.estimate) {
+      try {
+        const est = await navigator.storage.estimate();
+        return {
+          usedMB: Number(((est.usage || 0) / (1024 * 1024)).toFixed(2)),
+          quotaMB: Number(((est.quota || 0) / (1024 * 1024)).toFixed(0))
+        };
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushPending();
+    });
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', flushPending);
+  }
+
+  return {
+    loadSnapshot,
+    saveSnapshot,
+    scheduleSave,
+    flushPending,
+    loadOutbox,
+    saveOutbox,
+    getMedia,
+    putMedia,
+    clearAll,
+    stats
+  };
+})();
   
 /* ---------- state ---------- */
 let token = readToken();
@@ -1422,7 +1711,7 @@ function applyData(res, fromCache) {
 async function boot() {
   $('bootRetry').hidden = true; $('bootMsg').textContent = 'Loading…';
   if (!token) { showView('auth'); return; }
-  const cached = readCache();
+  const cached = await readCache();
   if (cached) {
     applyData(cached, true);
     showView('app');
@@ -1442,6 +1731,7 @@ async function boot() {
 }
 
 function signOut(msg) {
+  PulseCache.clearAll(token);
   clearToken(); clearCache(); clearDraft(); clearComposerMedia();
   token = ''; me = null; users = {}; posts = []; directory = []; dirMap = {}; getawayTabs = []; loaded = false;
   activeTag = null; draftRestored = false; showPill(0);
@@ -4383,24 +4673,27 @@ function restoreDraft() {
     }
   } catch (e) {}
 }
-function saveCache() {
-  if (!me) return;
-  try {
-    const keep = new Set([me.handle]);
-    const top = posts.filter(p => !isTmp(p.id)).slice(0, 30);
-    top.forEach(p => { keep.add(p.handle); (p.replies || []).forEach(r => keep.add(r.handle)); });
-    (activity.items || []).forEach(i => keep.add(i.handle));
-    getawayTabs.forEach(t => (t.members || []).forEach(h => keep.add(h)));
-    const u = {};
-    keep.forEach(h => { if (users[h]) u[h] = users[h]; });
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ me, users: u, posts: top, directory, activity, tabs: getawayTabs, hasMore, at: Date.now() }));
-  } catch (e) {}
+function buildCacheSnapshot() {
+  if (!me) return null;
+  return {
+    me,
+    users,
+    directory,
+    posts: posts.filter(p => !isTmp(p.id)),
+    activity,
+    getawayTabs
+  };
 }
-function readCache() {
-  try {
-    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    return c && c.me && Array.isArray(c.posts) ? c : null;
-  } catch (e) { return null; }
+
+function saveCache() {
+  if (!token || !me) return;
+  PulseCache.scheduleSave(token, buildCacheSnapshot);
+}
+
+async function readCache() {
+  if (!token) return null;
+  const c = await PulseCache.loadSnapshot(token, CACHE_KEY);
+  return c && c.me && Array.isArray(c.posts) ? c : null;
 }
 function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
 function showPill(n) {
