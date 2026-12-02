@@ -700,12 +700,12 @@ main {
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Search</span>
       </button>
-      <button class="tab" data-tab="tabs" aria-label="Splits">
+      <button class="tab" data-tab="tabs" aria-label="Tabs">
         <span class="tab-ico">
           <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
           <i class="tab-dot warn" id="tabsDot" hidden></i>
         </span>
-        <span>Splits</span>
+        <span>Tabs</span>
       </button>
       <button class="tab" data-tab="activity" aria-label="Activity">
         <span class="tab-ico">
@@ -2301,19 +2301,19 @@ function renderTabsHub() {
 
   let html = `<div class="tabs-hub-head">
       <div>
-        <h1>Splits</h1>
+        <h1>Shared Tabs</h1>
         <div class="muted" style="font-size:.85rem;">Paywall-free bill splitting with your circle</div>
       </div>
       <button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Split</button>
     </div>`;
 
   if (!openTabs.length && !archTabs.length) {
-    html += `<div class="card"><div class="empty">No splits yet.<br>Create one for your next weekend trip, group dinner, or shared booking.</div></div>`;
+    html += `<div class="card"><div class="empty">No shared tabs yet.<br>Create one for your next weekend trip, group dinner, or shared booking.</div></div>`;
   } else {
     if (openTabs.length) {
       html += openTabs.map(tabCardHTML).join('');
     } else {
-      html += `<div class="empty small">No open splits right now.</div>`;
+      html += `<div class="empty small">No open tabs right now.</div>`;
     }
     if (archTabs.length) {
       html += `<h2 class="section-title">Archived</h2>` + archTabs.map(tabCardHTML).join('');
