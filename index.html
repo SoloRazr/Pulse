@@ -532,6 +532,14 @@ main {
 }
 @media (max-width: 380px) { .btn-secondary .lbl { display: none; } .btn-secondary { padding: 0 12px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.reply-card.pending { opacity: .7; }
+.reply-tools { margin-left: auto; display: inline-flex; align-items: center; }
+.reply-tools .action-btn { min-height: 32px; padding: 0 8px; }
+.reply-tools .action-btn svg { width: 15px; height: 15px; }
+.action-btn[data-action="reply-delete"]:hover { color: var(--danger); background: transparent; }
+.reply-edit-input { width: 100%; min-height: 64px; max-height: 200px; padding: 8px 10px; background: var(--surface-2); border: var(--hair) solid var(--border, var(--line)); border-radius: var(--r-sm); outline: 0; font-size: .95rem; line-height: 1.5; resize: none; }
+.reply-edit-input:focus { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.reply-edit-bar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -963,6 +971,7 @@ let expPendingReceipt = null, expExistingReceiptId = '', expRemoveExistingReceip
 let activeTag = null, newCount = 0, confirmResolve = null, draftRestored = false, draftTimer = null, needsReload = false;
 let currentFeed = 'chronological', viewingProfileHandle = null;
 let activeReplyPostId = null, editingPostId = null, loaded = false, snapshot = '';
+let editingReply = null;
 let tab = 'home', threadPostId = null, searchQuery = '', searchMode = 'members', searchIds = [], searchDone = '', searchSeq = 0, searchTimer = null;
 let activity = { items: [], unread: 0, seen: '' }, activitySeenPrev = '', extraPosts = {}, threadFocus = false, threadError = '';
 let hasMore = false, loadingMore = false, profileMore = {};
@@ -1090,6 +1099,7 @@ function applyData(res, fromCache) {
   directory = res.directory || [];
   activity = res.activity || { items: [], unread: 0, seen: '' };
   getawayTabs = res.tabs || [];
+  if (res.rev) lastRev = res.rev;
   dirMap = {};
   directory.forEach(d => { dirMap[String(d[0]).toLowerCase()] = d[0]; });
   snapshot = JSON.stringify({ posts: res.posts, tabs: res.tabs });
@@ -1542,6 +1552,7 @@ const sameView = (a, b) => (a.handle || null) === (b.handle || null) && (a.tag |
   (a.tab || 'home') === (b.tab || 'home') && (a.thread || null) === (b.thread || null) && (a.tabId || null) === (b.tabId || null);
 
 function applyView(v) {
+  editingReply = null;
   viewingProfileHandle = v.handle ? aliasOf(v.handle) : null;
   activeTag = v.tag || null;
   tab = v.tab || 'home';
@@ -2012,25 +2023,40 @@ async function ensureThread(id) {
   } catch (err) { if (!findPost(id)) threadError = (err && err.message) || 'Could not open that post.'; }
   if (threadPostId && String(threadPostId) === String(id)) renderThread();
 }
-function replyHTML(r) {
-  const ru = userOf(r.handle);
+function replyHTML(r, p) {
+  const ru = userOf(r.handle), rid = esc(r.id), pid = esc(p.id);
+  const mine = r.handle === me.handle, canDel = mine || p.handle === me.handle;
+  const editing = !!(editingReply && String(editingReply.postId) === String(p.id) && String(editingReply.replyId) === String(r.id));
+  const edited = r.edits && r.edits.length ? '<span class="post-meta">· edited</span>' : '';
+  const tools = (!editing && canDel)
+    ? '<div class="reply-tools">' +
+        (mine ? `<button type="button" class="action-btn icon-only" data-action="reply-edit" data-id="${pid}" data-rid="${rid}" aria-label="Edit reply" title="Edit">${ICON_EDIT}</button>` : '') +
+        `<button type="button" class="action-btn icon-only" data-action="reply-delete" data-id="${pid}" data-rid="${rid}" aria-label="Delete reply" title="Delete">${ICON_DELETE}</button></div>`
+    : '';
+  const body = editing
+    ? `<textarea class="reply-edit-input" id="replyEditInput" rows="2" maxlength="500" aria-label="Edit reply">${esc(editingReply.draft)}</textarea>
+       <div class="reply-edit-bar"><button type="button" class="btn-secondary btn-sm" data-action="reply-edit-cancel">Cancel</button><button type="button" class="btn-primary btn-sm" data-action="reply-edit-save" data-id="${pid}" data-rid="${rid}">Save</button></div>`
+    : `<div class="reply-body">${richText(r.content)}</div>`;
   return `<div class="card reply-card">${avatarHTML(ru, true, 'sm')}<div class="reply-main">
-    <div class="reply-head"><button class="display-name" data-action="profile" data-handle="${esc(ru.handle)}">${esc(ru.name)}</button><span class="handle">${esc(r.handle)}</span><span class="post-meta">${formatTime(r.timestamp)}</span></div>
-    <div class="reply-body">${richText(r.content)}</div></div></div>`;
+    <div class="reply-head"><button class="display-name" data-action="profile" data-handle="${esc(ru.handle)}">${esc(ru.name)}</button><span class="handle">${esc(r.handle)}</span><span class="post-meta">${formatTime(r.timestamp)}</span>${edited}${tools}</div>
+    ${body}</div></div>`;
 }
 function renderThread() {
   const el = $('threadView'), p = findPost(threadPostId);
   if (!p) { el.innerHTML = '<div class="empty">' + esc(threadError || 'Loading…') + '</div>'; return; }
+  const oldEdit = $('replyEditInput'), editHadFocus = !!oldEdit && document.activeElement === oldEdit;
+  if (oldEdit && editingReply) editingReply.draft = oldEdit.value;
   const old = $('threadReplyInput'), draft = old ? old.value : '', hadFocus = !!old && document.activeElement === old;
   const replies = p.replies || [], id = esc(p.id);
   el.innerHTML = postCardHTML(p, { thread: true }) +
     `<h2 class="section-title">Replies (${replies.length})</h2>` +
-    (replies.length ? replies.map(replyHTML).join('') : '<div class="empty small">No replies yet. Start the conversation.</div>') +
+    (replies.length ? replies.map(r => replyHTML(r, p)).join('') : '<div class="empty small">No replies yet. Start the conversation.</div>') +
     `<div class="card reply-box"><textarea id="threadReplyInput" rows="2" maxlength="500" placeholder="Reply responsibly…"></textarea>
       <div class="reply-box-bar"><span class="char-count" id="replyCount"></span><button class="btn-primary btn-sm" id="threadReplyBtn" data-action="thread-reply" data-id="${id}" disabled>Reply</button></div></div>`;
   const ta = $('threadReplyInput');
   if (draft) ta.value = draft;
   updateReplyMeta();
+  if (editHadFocus) { const ne = $('replyEditInput'); if (ne) { ne.focus(); ne.setSelectionRange(ne.value.length, ne.value.length); } }
   if (hadFocus || threadFocus) {
     const fresh = threadFocus; threadFocus = false;
     ta.focus();
@@ -2052,6 +2078,49 @@ function submitThreadReply(id) {
   queue(() => ({ action: 'ADD_REPLY', id: realId(id), content: text }), mergeAndRender,
     () => { const t2 = $('threadReplyInput'); if (t2 && !t2.value) { t2.value = text; updateReplyMeta(); } });
 }
+
+/* ---------- reply edit / delete ---------- */
+const findReply = (p, rid) => (p.replies || []).find(x => String(x.id) === String(rid));
+function startEditReply(pid, rid) {
+  const p = findPost(pid), r = p && findReply(p, rid);
+  if (!r || r.handle !== me.handle) return;
+  editingReply = { postId: String(pid), replyId: String(rid), draft: r.content };
+  renderThread();
+  const ta = $('replyEditInput');
+  if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+function cancelEditReply() { editingReply = null; renderThread(); }
+function saveEditReply(pid, rid) {
+  const ta = $('replyEditInput'), text = ta ? ta.value.trim() : '', p = findPost(pid), r = p && findReply(p, rid);
+  if (!p || !r) { editingReply = null; renderThread(); return; }
+  if (!text) return; // an empty reply is not allowed: keep the editor open
+  editingReply = null;
+  if (text !== r.content) {
+    r.edits = (r.edits || []).concat({ text: r.content, time: new Date().toISOString() });
+    r.content = text;
+    rerender();
+    queue(() => ({ action: 'EDIT_REPLY', id: realId(pid), replyId: String(rid), content: text }), mergeAndRender);
+  } else rerender();
+}
+async function deleteReply(pid, rid) {
+  const p = findPost(pid), r = p && findReply(p, rid);
+  if (!r) return;
+  if (!(await confirmDialog('Delete this reply?', 'This reply will be removed from the thread.', 'Delete'))) return;
+  const i = (p.replies || []).indexOf(r);
+  if (i === -1) return;
+  p.replies.splice(i, 1);
+  rerender();
+  queue(() => ({ action: 'DELETE_REPLY', id: realId(pid), replyId: String(rid) }), mergeAndRender);
+}
+$('mainArea').addEventListener('keydown', e => {
+  if (e.target.id !== 'replyEditInput') return;
+  if (e.key === 'Escape') { e.stopPropagation(); cancelEditReply(); }
+  else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    const b = document.querySelector('[data-action="reply-edit-save"]');
+    if (b) saveEditReply(b.dataset.id, b.dataset.rid);
+  }
+});
 
 /* ---------- activity ---------- */
 async function openActivity() {
@@ -3218,6 +3287,10 @@ function handleActionClick(e) {
   else if (action === 'reply') openThread(id, true);
   else if (action === 'focus-reply') { const ta = $('threadReplyInput'); if (ta) ta.focus(); }
   else if (action === 'thread-reply') submitThreadReply(id);
+  else if (action === 'reply-edit') startEditReply(id, el.dataset.rid);
+  else if (action === 'reply-edit-cancel') cancelEditReply();
+  else if (action === 'reply-edit-save') saveEditReply(id, el.dataset.rid);
+  else if (action === 'reply-delete') deleteReply(id, el.dataset.rid);
   else if (action === 'react') toggleReaction(id, el.dataset.kind);
   else if (action === 'search-mode') setSearchMode(el.dataset.mode);
   else if (action === 'load-more') loadMore();
@@ -3301,9 +3374,25 @@ async function deleteSettlement(stlId) {
   queue(() => ({ action: 'DELETE_SETTLEMENT', tabId: realId(tabId), settlementId: realId(stlId) }), mergeTabAndRender);
 }
 
+/* ---------- cheap change check (PING) ---------- */
+let lastRev = null, pingBroken = false;
+async function somethingChanged() {
+  if (pingBroken) return true;
+  try {
+    const r = await api({ action: 'PING', token });
+    if (r.status !== 'success') throw r;
+    return lastRev === null || r.rev !== lastRev;
+  } catch (err) {
+    if (err && err.code === 'AUTH') { signOut(err.message); return false; }
+    if (err && err.code === 'BAD') pingBroken = true; // older backend: fall back to full-reload polling
+    return true;
+  }
+}
+
 /* ---------- background refresh ---------- */
 async function backgroundRefresh() {
   if (!loaded || pending || document.hidden || $('syncWrap').dataset.state === 'error') return;
+  if (!(await somethingChanged())) return;
   try {
     const res = await fetchData();
     const s = JSON.stringify({ posts: res.posts, tabs: res.tabs });
