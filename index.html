@@ -961,6 +961,318 @@ function readToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } cat
 function saveToken(t) { try { localStorage.setItem(TOKEN_KEY, t); return true; } catch (e) { return false; } }
 function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 
+/* ───────────── Integer-Centavo Money Engine ───────────── */
+(function (root) {
+  'use strict';
+
+  var ZERO_DECIMAL = { JPY: 1, KRW: 1, VND: 1 };
+
+  function normCurrency(raw) {
+    return String(raw || 'PHP').trim().toUpperCase();
+  }
+
+  function decimalsOf(currency) {
+    return ZERO_DECIMAL[normCurrency(currency)] ? 0 : 2;
+  }
+
+  function scaleOf(currency) {
+    return decimalsOf(currency) === 0 ? 1 : 100;
+  }
+
+  function isSafeInt(n) {
+    return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && Math.abs(n) <= 9007199254740991;
+  }
+
+  // Parses numbers or decimal strings without IEEE-754 float multiplication drift (e.g. 1.005 -> 101)
+  function toMinor(major, currency) {
+    if (major === null || major === undefined || typeof major === 'boolean') {
+      throw new Error('Invalid monetary amount.');
+    }
+    var dec = decimalsOf(currency);
+    var scale = dec === 0 ? 1 : 100;
+    var s;
+
+    if (typeof major === 'number') {
+      if (!isFinite(major)) throw new Error('Invalid monetary amount.');
+      s = Math.floor(major) === major ? String(major) : major.toFixed(12).replace(/\.?0+$/, '');
+      if (!s || s === '-') s = '0';
+    } else {
+      s = String(major).trim().replace(/,/g, '');
+    }
+
+    var m = /^([+-])?(\d+)(?:\.(\d+))?$/.exec(s);
+    if (!m) throw new Error('Invalid monetary amount: ' + major);
+
+    var sign = m[1] === '-' ? -1 : 1;
+    var whole = Number(m[2]);
+    var frac = m[3] || '';
+    while (frac.length < dec + 1) frac += '0';
+
+    var sub = dec > 0 ? Number(frac.slice(0, dec)) : 0;
+    var roundUp = Number(frac.charAt(dec)) >= 5 ? 1 : 0;
+    var minor = sign * (whole * scale + sub + roundUp);
+
+    if (!isSafeInt(minor)) throw new Error('Monetary amount exceeds safe integer range.');
+    return minor;
+  }
+
+  function fromMinor(minor, currency) {
+    var n = Math.round(Number(minor) || 0);
+    var scale = scaleOf(currency);
+    return scale === 1 ? n : Math.round(n) / 100;
+  }
+
+  function readMinor(obj, currency) {
+    if (obj && isSafeInt(obj.amountMinor)) return obj.amountMinor;
+    return toMinor(obj ? obj.amount : 0, currency);
+  }
+
+  function format(minor, currency, withCode) {
+    var cur = normCurrency(currency);
+    var dec = decimalsOf(cur);
+    var n = Math.round(Number(minor) || 0);
+    var neg = n < 0;
+    var abs = Math.abs(n);
+    var whole, frac = '';
+
+    if (dec === 0) {
+      whole = String(abs);
+    } else {
+      whole = String(Math.floor(abs / 100));
+      frac = '.' + ('0' + (abs % 100)).slice(-2);
+    }
+    whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var numStr = (neg ? '-' : '') + whole + frac;
+    return withCode ? cur + ' ' + numStr : numStr;
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) {
+      var t = b;
+      b = a % b;
+      a = t;
+    }
+    return a || 1;
+  }
+
+  // Deterministic equal split: first (totalMinor % n) handles get +1 minor unit
+  function splitEqual(totalMinor, handles) {
+    if (!isSafeInt(totalMinor) || totalMinor < 0) throw new Error('totalMinor must be a non-negative integer.');
+    if (!Array.isArray(handles) || !handles.length) throw new Error('At least one participant is required.');
+    var n = handles.length;
+    var base = Math.floor(totalMinor / n);
+    var rem = totalMinor - base * n;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push({ handle: handles[i], amountMinor: base + (i < rem ? 1 : 0) });
+    }
+    return out;
+  }
+
+  // Deterministic weighted/shares split via exact integer Hamilton (largest-remainder) method
+  function splitShares(totalMinor, entries) {
+    if (!isSafeInt(totalMinor) || totalMinor < 0) throw new Error('totalMinor must be a non-negative integer.');
+    if (!Array.isArray(entries) || !entries.length) throw new Error('At least one share entry is required.');
+
+    var weights = [];
+    var i;
+    for (i = 0; i < entries.length; i++) {
+      var sh = Number(entries[i].share);
+      if (!isFinite(sh) || sh <= 0) throw new Error('Share weight must be greater than 0.');
+      var w = Math.round(sh * 100);
+      if (w <= 0) throw new Error('Share weight is too small.');
+      weights.push(w);
+    }
+
+    var g = weights[0];
+    for (i = 1; i < weights.length; i++) g = gcd(g, weights[i]);
+    var totalW = 0;
+    for (i = 0; i < weights.length; i++) {
+      weights[i] = weights[i] / g;
+      totalW += weights[i];
+    }
+
+    var floors = [];
+    var rems = [];
+    var floorSum = 0;
+    for (i = 0; i < weights.length; i++) {
+      var num = totalMinor * weights[i];
+      var fl = Math.floor(num / totalW);
+      var rm = num % totalW;
+      floors.push(fl);
+      floorSum += fl;
+      rems.push({ idx: i, rem: rm });
+    }
+
+    var leftover = totalMinor - floorSum;
+    rems.sort(function (a, b) {
+      return b.rem !== a.rem ? b.rem - a.rem : a.idx - b.idx;
+    });
+    for (i = 0; i < leftover; i++) {
+      floors[rems[i].idx] += 1;
+    }
+
+    var out = [];
+    for (i = 0; i < entries.length; i++) {
+      out.push({
+        handle: entries[i].handle,
+        share: Math.round(Number(entries[i].share) * 100) / 100,
+        amountMinor: floors[i]
+      });
+    }
+    return out;
+  }
+
+  // Validates and normalizes incoming splits (accepts amountMinor or major amount)
+  function validateSplits(totalMinor, splitType, rawSplits, validMembers, currency) {
+    if (!isSafeInt(totalMinor) || totalMinor <= 0) throw new Error('Total must be greater than 0.');
+    var list = Array.isArray(rawSplits) ? rawSplits : [];
+    var allowed = {};
+    var i;
+    for (i = 0; i < validMembers.length; i++) allowed[validMembers[i]] = true;
+
+    var seen = {};
+    var splits = [];
+    var sumMinor = 0;
+
+    for (i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (!s) continue;
+      var h = String(s.handle || '').trim();
+      if (!h || seen[h] || !allowed[h]) continue;
+      var minor = isSafeInt(s.amountMinor) ? s.amountMinor : toMinor(s.amount, currency);
+      if (!isSafeInt(minor) || minor <= 0) continue;
+
+      seen[h] = true;
+      sumMinor += minor;
+      var item = { handle: h, amountMinor: minor, amount: fromMinor(minor, currency) };
+      if (splitType === 'shares') {
+        var shVal = Number(s.share);
+        if (isFinite(shVal) && shVal > 0) item.share = Math.round(shVal * 100) / 100;
+      }
+      splits.push(item);
+    }
+
+    if (!splits.length) throw new Error('Select at least one person to split this expense with.');
+    if (sumMinor !== totalMinor) {
+      throw new Error('The split total (' + format(sumMinor, currency) + ') must match the expense total (' + format(totalMinor, currency) + ').');
+    }
+    return splits;
+  }
+
+  // Normalizes legacy float-stored expenses and settlements on a tab object
+  function normalizeTab(tab) {
+    if (!tab) return tab;
+    var cur = normCurrency(tab.currency);
+    (tab.expenses || []).forEach(function (e) {
+      var em = readMinor(e, cur);
+      e.amountMinor = em;
+      e.amount = fromMinor(em, cur);
+      (e.splits || []).forEach(function (s) {
+        var sm = readMinor(s, cur);
+        s.amountMinor = sm;
+        s.amount = fromMinor(sm, cur);
+      });
+    });
+    (tab.settlements || []).forEach(function (st) {
+      var stm = readMinor(st, cur);
+      st.amountMinor = stm;
+      st.amount = fromMinor(stm, cur);
+    });
+    return tab;
+  }
+
+  // Computes exact integer balances per member: netMinor > 0 means owed money, < 0 means owes money
+  function computeBalances(members, expenses, settlements, currency) {
+    var cur = normCurrency(currency);
+    var bal = {};
+    (members || []).forEach(function (h) {
+      bal[h] = { handle: h, paidMinor: 0, owedMinor: 0, sentMinor: 0, receivedMinor: 0, netMinor: 0 };
+    });
+
+    (expenses || []).forEach(function (e) {
+      var amt = readMinor(e, cur);
+      if (bal[e.paidBy]) bal[e.paidBy].paidMinor += amt;
+      (e.splits || []).forEach(function (s) {
+        var samt = readMinor(s, cur);
+        if (bal[s.handle]) bal[s.handle].owedMinor += samt;
+      });
+    });
+
+    (settlements || []).forEach(function (st) {
+      var amt = readMinor(st, cur);
+      if (bal[st.from]) bal[st.from].sentMinor += amt;
+      if (bal[st.to]) bal[st.to].receivedMinor += amt;
+    });
+
+    Object.keys(bal).forEach(function (h) {
+      var b = bal[h];
+      b.netMinor = b.paidMinor - b.owedMinor + b.sentMinor - b.receivedMinor;
+      b.net = fromMinor(b.netMinor, cur);
+    });
+    return bal;
+  }
+
+  // Deterministic minimum-transfer debt simplification
+  function simplifyDebts(balances, currency) {
+    var cur = normCurrency(currency);
+    var creditors = [];
+    var debtors = [];
+
+    Object.keys(balances || {}).forEach(function (h) {
+      var net = balances[h].netMinor;
+      if (net > 0) creditors.push({ handle: h, amt: net });
+      else if (net < 0) debtors.push({ handle: h, amt: -net });
+    });
+
+    var transfers = [];
+    while (creditors.length && debtors.length) {
+      creditors.sort(function (a, b) { return b.amt !== a.amt ? b.amt - a.amt : (a.handle < b.handle ? -1 : 1); });
+      debtors.sort(function (a, b) { return b.amt !== a.amt ? b.amt - a.amt : (a.handle < b.handle ? -1 : 1); });
+
+      var c = creditors[0];
+      var d = debtors[0];
+      var pay = Math.min(c.amt, d.amt);
+
+      transfers.push({
+        from: d.handle,
+        to: c.handle,
+        amountMinor: pay,
+        amount: fromMinor(pay, cur)
+      });
+
+      c.amt -= pay;
+      d.amt -= pay;
+      if (c.amt === 0) creditors.shift();
+      if (d.amt === 0) debtors.shift();
+    }
+    return transfers;
+  }
+
+  var api = {
+    decimalsOf: decimalsOf,
+    scaleOf: scaleOf,
+    toMinor: toMinor,
+    fromMinor: fromMinor,
+    readMinor: readMinor,
+    format: format,
+    splitEqual: splitEqual,
+    splitShares: splitShares,
+    validateSplits: validateSplits,
+    normalizeTab: normalizeTab,
+    computeBalances: computeBalances,
+    simplifyDebts: simplifyDebts
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.PulseMoney = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);  
+  
 /* ---------- state ---------- */
 let token = readToken();
 let me = null, users = {}, posts = [], directory = [], dirMap = {};
@@ -2208,59 +2520,349 @@ async function runPostSearch() {
   if (isOn('search')) renderSearch();
 }
 
+/* ───────────── Integer-Centavo Money Engine ───────────── */
+(function (root) {
+  'use strict';
+
+  var ZERO_DECIMAL = { JPY: 1, KRW: 1, VND: 1 };
+
+  function normCurrency(raw) {
+    return String(raw || 'PHP').trim().toUpperCase();
+  }
+
+  function decimalsOf(currency) {
+    return ZERO_DECIMAL[normCurrency(currency)] ? 0 : 2;
+  }
+
+  function scaleOf(currency) {
+    return decimalsOf(currency) === 0 ? 1 : 100;
+  }
+
+  function isSafeInt(n) {
+    return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && Math.abs(n) <= 9007199254740991;
+  }
+
+  function toMinor(major, currency) {
+    if (major === null || major === undefined || typeof major === 'boolean') {
+      throw new Error('Invalid monetary amount.');
+    }
+    var dec = decimalsOf(currency);
+    var scale = dec === 0 ? 1 : 100;
+    var s;
+
+    if (typeof major === 'number') {
+      if (!isFinite(major)) throw new Error('Invalid monetary amount.');
+      s = Math.floor(major) === major ? String(major) : major.toFixed(12).replace(/\.?0+$/, '');
+      if (!s || s === '-') s = '0';
+    } else {
+      s = String(major).trim().replace(/,/g, '');
+    }
+
+    var m = /^([+-])?(\d+)(?:\.(\d+))?$/.exec(s);
+    if (!m) throw new Error('Invalid monetary amount: ' + major);
+
+    var sign = m[1] === '-' ? -1 : 1;
+    var whole = Number(m[2]);
+    var frac = m[3] || '';
+    while (frac.length < dec + 1) frac += '0';
+
+    var sub = dec > 0 ? Number(frac.slice(0, dec)) : 0;
+    var roundUp = Number(frac.charAt(dec)) >= 5 ? 1 : 0;
+    var minor = sign * (whole * scale + sub + roundUp);
+
+    if (!isSafeInt(minor)) throw new Error('Monetary amount exceeds safe integer range.');
+    return minor;
+  }
+
+  function fromMinor(minor, currency) {
+    var n = Math.round(Number(minor) || 0);
+    var scale = scaleOf(currency);
+    return scale === 1 ? n : Math.round(n) / 100;
+  }
+
+  function readMinor(obj, currency) {
+    if (obj && isSafeInt(obj.amountMinor)) return obj.amountMinor;
+    return toMinor(obj ? obj.amount : 0, currency);
+  }
+
+  function format(minor, currency, withCode) {
+    var cur = normCurrency(currency);
+    var dec = decimalsOf(cur);
+    var n = Math.round(Number(minor) || 0);
+    var neg = n < 0;
+    var abs = Math.abs(n);
+    var whole, frac = '';
+
+    if (dec === 0) {
+      whole = String(abs);
+    } else {
+      whole = String(Math.floor(abs / 100));
+      frac = '.' + ('0' + (abs % 100)).slice(-2);
+    }
+    whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var numStr = (neg ? '-' : '') + whole + frac;
+    return withCode ? cur + ' ' + numStr : numStr;
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) {
+      var t = b;
+      b = a % b;
+      a = t;
+    }
+    return a || 1;
+  }
+
+  function splitEqual(totalMinor, handles) {
+    if (!isSafeInt(totalMinor) || totalMinor < 0) throw new Error('totalMinor must be a non-negative integer.');
+    if (!Array.isArray(handles) || !handles.length) throw new Error('At least one participant is required.');
+    var n = handles.length;
+    var base = Math.floor(totalMinor / n);
+    var rem = totalMinor - base * n;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push({ handle: handles[i], amountMinor: base + (i < rem ? 1 : 0) });
+    }
+    return out;
+  }
+
+  function splitShares(totalMinor, entries) {
+    if (!isSafeInt(totalMinor) || totalMinor < 0) throw new Error('totalMinor must be a non-negative integer.');
+    if (!Array.isArray(entries) || !entries.length) throw new Error('At least one share entry is required.');
+
+    var weights = [];
+    var i;
+    for (i = 0; i < entries.length; i++) {
+      var sh = Number(entries[i].share);
+      if (!isFinite(sh) || sh <= 0) throw new Error('Share weight must be greater than 0.');
+      var w = Math.round(sh * 100);
+      if (w <= 0) throw new Error('Share weight is too small.');
+      weights.push(w);
+    }
+
+    var g = weights[0];
+    for (i = 1; i < weights.length; i++) g = gcd(g, weights[i]);
+    var totalW = 0;
+    for (i = 0; i < weights.length; i++) {
+      weights[i] = weights[i] / g;
+      totalW += weights[i];
+    }
+
+    var floors = [];
+    var rems = [];
+    var floorSum = 0;
+    for (i = 0; i < weights.length; i++) {
+      var num = totalMinor * weights[i];
+      var fl = Math.floor(num / totalW);
+      var rm = num % totalW;
+      floors.push(fl);
+      floorSum += fl;
+      rems.push({ idx: i, rem: rm });
+    }
+
+    var leftover = totalMinor - floorSum;
+    rems.sort(function (a, b) {
+      return b.rem !== a.rem ? b.rem - a.rem : a.idx - b.idx;
+    });
+    for (i = 0; i < leftover; i++) {
+      floors[rems[i].idx] += 1;
+    }
+
+    var out = [];
+    for (i = 0; i < entries.length; i++) {
+      out.push({
+        handle: entries[i].handle,
+        share: Math.round(Number(entries[i].share) * 100) / 100,
+        amountMinor: floors[i]
+      });
+    }
+    return out;
+  }
+
+  function validateSplits(totalMinor, splitType, rawSplits, validMembers, currency) {
+    if (!isSafeInt(totalMinor) || totalMinor <= 0) throw new Error('Total must be greater than 0.');
+    var list = Array.isArray(rawSplits) ? rawSplits : [];
+    var allowed = {};
+    var i;
+    for (i = 0; i < validMembers.length; i++) allowed[validMembers[i]] = true;
+
+    var seen = {};
+    var splits = [];
+    var sumMinor = 0;
+
+    for (i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (!s) continue;
+      var h = String(s.handle || '').trim();
+      if (!h || seen[h] || !allowed[h]) continue;
+      var minor = isSafeInt(s.amountMinor) ? s.amountMinor : toMinor(s.amount, currency);
+      if (!isSafeInt(minor) || minor <= 0) continue;
+
+      seen[h] = true;
+      sumMinor += minor;
+      var item = { handle: h, amountMinor: minor, amount: fromMinor(minor, currency) };
+      if (splitType === 'shares') {
+        var shVal = Number(s.share);
+        if (isFinite(shVal) && shVal > 0) item.share = Math.round(shVal * 100) / 100;
+      }
+      splits.push(item);
+    }
+
+    if (!splits.length) throw new Error('Select at least one person to split this expense with.');
+    if (sumMinor !== totalMinor) {
+      throw new Error('The split total (' + format(sumMinor, currency) + ') must match the expense total (' + format(totalMinor, currency) + ').');
+    }
+    return splits;
+  }
+
+  function normalizeTab(tab) {
+    if (!tab) return tab;
+    var cur = normCurrency(tab.currency);
+    (tab.expenses || []).forEach(function (e) {
+      var em = readMinor(e, cur);
+      e.amountMinor = em;
+      e.amount = fromMinor(em, cur);
+      (e.splits || []).forEach(function (s) {
+        var sm = readMinor(s, cur);
+        s.amountMinor = sm;
+        s.amount = fromMinor(sm, cur);
+      });
+    });
+    (tab.settlements || []).forEach(function (st) {
+      var stm = readMinor(st, cur);
+      st.amountMinor = stm;
+      st.amount = fromMinor(stm, cur);
+    });
+    return tab;
+  }
+
+  function computeBalances(members, expenses, settlements, currency) {
+    var cur = normCurrency(currency);
+    var bal = {};
+    (members || []).forEach(function (h) {
+      bal[h] = { handle: h, paidMinor: 0, owedMinor: 0, sentMinor: 0, receivedMinor: 0, netMinor: 0 };
+    });
+
+    (expenses || []).forEach(function (e) {
+      var amt = readMinor(e, cur);
+      if (bal[e.paidBy]) bal[e.paidBy].paidMinor += amt;
+      (e.splits || []).forEach(function (s) {
+        var samt = readMinor(s, cur);
+        if (bal[s.handle]) bal[s.handle].owedMinor += samt;
+      });
+    });
+
+    (settlements || []).forEach(function (st) {
+      var amt = readMinor(st, cur);
+      if (bal[st.from]) bal[st.from].sentMinor += amt;
+      if (bal[st.to]) bal[st.to].receivedMinor += amt;
+    });
+
+    Object.keys(bal).forEach(function (h) {
+      var b = bal[h];
+      b.netMinor = b.paidMinor - b.owedMinor + b.sentMinor - b.receivedMinor;
+      b.net = fromMinor(b.netMinor, cur);
+    });
+    return bal;
+  }
+
+  function simplifyDebts(balances, currency) {
+    var cur = normCurrency(currency);
+    var creditors = [];
+    var debtors = [];
+
+    Object.keys(balances || {}).forEach(function (h) {
+      var net = balances[h].netMinor;
+      if (net > 0) creditors.push({ handle: h, amt: net });
+      else if (net < 0) debtors.push({ handle: h, amt: -net });
+    });
+
+    var transfers = [];
+    while (creditors.length && debtors.length) {
+      creditors.sort(function (a, b) { return b.amt !== a.amt ? b.amt - a.amt : (a.handle < b.handle ? -1 : 1); });
+      debtors.sort(function (a, b) { return b.amt !== a.amt ? b.amt - a.amt : (a.handle < b.handle ? -1 : 1); });
+
+      var c = creditors[0];
+      var d = debtors[0];
+      var pay = Math.min(c.amt, d.amt);
+
+      transfers.push({
+        from: d.handle,
+        to: c.handle,
+        amountMinor: pay,
+        amount: fromMinor(pay, cur)
+      });
+
+      c.amt -= pay;
+      d.amt -= pay;
+      if (c.amt === 0) creditors.shift();
+      if (d.amt === 0) debtors.shift();
+    }
+    return transfers;
+  }
+
+  var api = {
+    decimalsOf: decimalsOf,
+    scaleOf: scaleOf,
+    toMinor: toMinor,
+    fromMinor: fromMinor,
+    readMinor: readMinor,
+    format: format,
+    splitEqual: splitEqual,
+    splitShares: splitShares,
+    validateSplits: validateSplits,
+    normalizeTab: normalizeTab,
+    computeBalances: computeBalances,
+    simplifyDebts: simplifyDebts
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.PulseMoney = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 /* ---------- SPLITS (Isolated Bill Splitting) ---------- */
 function computeTabLedger(t) {
   const cur = t.currency || 'PHP';
-  const eps = isZeroDec(cur) ? 0.5 : 0.01;
-  const paid = {}, share = {}, nets = {};
-  (t.members || []).forEach(h => { paid[h] = 0; share[h] = 0; nets[h] = 0; });
-  let totalSpend = 0;
+  PulseMoney.normalizeTab(t);
 
+  const memberSet = new Set(t.members || []);
   (t.expenses || []).forEach(e => {
-    const amt = roundCurrency(e.amount, cur);
-    totalSpend = roundCurrency(totalSpend + amt, cur);
-    if (paid[e.paidBy] === undefined) { paid[e.paidBy] = 0; share[e.paidBy] = 0; nets[e.paidBy] = 0; }
-    paid[e.paidBy] = roundCurrency(paid[e.paidBy] + amt, cur);
-    nets[e.paidBy] = roundCurrency(nets[e.paidBy] + amt, cur);
-    (e.splits || []).forEach(s => {
-      const sa = roundCurrency(s.amount, cur);
-      if (share[s.handle] === undefined) { paid[s.handle] = 0; share[s.handle] = 0; nets[s.handle] = 0; }
-      share[s.handle] = roundCurrency(share[s.handle] + sa, cur);
-      nets[s.handle] = roundCurrency(nets[s.handle] - sa, cur);
-    });
+    if (e.paidBy) memberSet.add(e.paidBy);
+    (e.splits || []).forEach(s => { if (s.handle) memberSet.add(s.handle); });
   });
-
   (t.settlements || []).forEach(s => {
-    const sa = roundCurrency(s.amount, cur);
-    if (nets[s.from] === undefined) nets[s.from] = 0;
-    if (nets[s.to] === undefined) nets[s.to] = 0;
-    nets[s.from] = roundCurrency(nets[s.from] + sa, cur);
-    nets[s.to] = roundCurrency(nets[s.to] - sa, cur);
+    if (s.from) memberSet.add(s.from);
+    if (s.to) memberSet.add(s.to);
+  });
+  const allHandles = Array.from(memberSet);
+
+  let totalSpendMinor = 0;
+  (t.expenses || []).forEach(e => {
+    totalSpendMinor += PulseMoney.readMinor(e, cur);
   });
 
-  // Minimum-transfer debt solver
-  const debtors = [], creditors = [];
-  Object.keys(nets).forEach(h => {
-    const v = roundCurrency(nets[h], cur);
-    if (v < -eps) debtors.push({ handle: h, amount: -v });
-    else if (v > eps) creditors.push({ handle: h, amount: v });
+  const bal = PulseMoney.computeBalances(allHandles, t.expenses, t.settlements, cur);
+  const paidMinor = {}, shareMinor = {}, netsMinor = {};
+  const paid = {}, share = {}, nets = {};
+  allHandles.forEach(h => {
+    const b = bal[h];
+    paidMinor[h] = b.paidMinor;
+    shareMinor[h] = b.owedMinor;
+    netsMinor[h] = b.netMinor;
+    paid[h] = PulseMoney.fromMinor(b.paidMinor, cur);
+    share[h] = PulseMoney.fromMinor(b.owedMinor, cur);
+    nets[h] = PulseMoney.fromMinor(b.netMinor, cur);
   });
-  debtors.sort((a, b) => b.amount - a.amount);
-  creditors.sort((a, b) => b.amount - a.amount);
 
-  const transfers = [];
-  let di = 0, ci = 0;
-  while (di < debtors.length && ci < creditors.length) {
-    const d = debtors[di], c = creditors[ci];
-    const xfer = roundCurrency(Math.min(d.amount, c.amount), cur);
-    if (xfer > eps) transfers.push({ from: d.handle, to: c.handle, amount: xfer });
-    d.amount = roundCurrency(d.amount - xfer, cur);
-    c.amount = roundCurrency(c.amount - xfer, cur);
-    if (d.amount <= eps) di++;
-    if (c.amount <= eps) ci++;
-  }
+  const transfers = PulseMoney.simplifyDebts(bal, cur);
+  const totalSpend = PulseMoney.fromMinor(totalSpendMinor, cur);
 
-  return { totalSpend, paid, share, nets, transfers };
+  return { totalSpendMinor, totalSpend, paidMinor, shareMinor, netsMinor, paid, share, nets, transfers };
 }
 
 function renderTabsHub() {
@@ -2269,12 +2871,12 @@ function renderTabsHub() {
   const archTabs = getawayTabs.filter(t => t.status === 'ARCHIVED');
 
   function tabCardHTML(t) {
-    const eps = isZeroDec(t.currency) ? 0.5 : 0.01;
     const led = computeTabLedger(t);
-    const myNet = roundCurrency(led.nets[me.handle] || 0, t.currency);
+    const myNetMinor = led.netsMinor[me.handle] || 0;
+    const myNet = PulseMoney.fromMinor(myNetMinor, t.currency);
     let badgeCls = 'zero', badgeText = 'Settled up';
-    if (myNet > eps) { badgeCls = 'pos'; badgeText = 'You are owed ' + fmtMoney(myNet, t.currency); }
-    else if (myNet < -eps) { badgeCls = 'neg'; badgeText = 'You owe ' + fmtMoney(-myNet, t.currency); }
+    if (myNetMinor > 0) { badgeCls = 'pos'; badgeText = 'You are owed ' + fmtMoney(myNet, t.currency); }
+    else if (myNetMinor < 0) { badgeCls = 'neg'; badgeText = 'You owe ' + fmtMoney(-myNet, t.currency); }
 
     const shownMems = (t.members || []).slice(0, 6);
     const extraCount = Math.max(0, (t.members || []).length - 6);
@@ -2329,11 +2931,11 @@ function renderTabDetail() {
     el.innerHTML = '<div class="empty">Split not found.</div>';
     return;
   }
-  const eps = isZeroDec(t.currency) ? 0.5 : 0.01;
   const led = computeTabLedger(t);
-  const myNet = roundCurrency(led.nets[me.handle] || 0, t.currency);
-  const myCls = myNet > eps ? 'pos' : (myNet < -eps ? 'neg' : '');
-  const myTxt = myNet > eps ? '+' + fmtMoney(myNet, t.currency) : (myNet < -eps ? fmtMoney(myNet, t.currency) : fmtMoney(0, t.currency));
+  const myNetMinor = led.netsMinor[me.handle] || 0;
+  const myNet = PulseMoney.fromMinor(myNetMinor, t.currency);
+  const myCls = myNetMinor > 0 ? 'pos' : (myNetMinor < 0 ? 'neg' : '');
+  const myTxt = myNetMinor > 0 ? '+' + fmtMoney(myNet, t.currency) : (myNetMinor < 0 ? fmtMoney(myNet, t.currency) : fmtMoney(0, t.currency));
   const isArchived = t.status === 'ARCHIVED';
 
   let html = `<div class="card">
@@ -2375,19 +2977,21 @@ function renderTabDetail() {
         const splitsHTML = (e.splits || []).map(s => {
           const isMe = s.handle === me.handle;
           const label = isMe ? 'You' : userOf(s.handle).name.split(' ')[0];
-          return `<span class="split-tag${isMe ? ' me' : ''}">${esc(label)}: ${esc(fmtMoney(s.amount, t.currency))}</span>`;
+          const sAmt = PulseMoney.fromMinor(PulseMoney.readMinor(s, t.currency), t.currency);
+          return `<span class="split-tag${isMe ? ' me' : ''}">${esc(label)}: ${esc(fmtMoney(sAmt, t.currency))}</span>`;
         }).join('');
         const hasEdits = Array.isArray(e.edits) && e.edits.length > 0;
         const receiptBtn = e.receiptId
           ? `<button type="button" class="receipt-chip" data-action="view-receipt" data-exp="${esc(e.id)}">${ICON_RECEIPT} Receipt</button>`
           : '';
+        const expAmt = PulseMoney.fromMinor(PulseMoney.readMinor(e, t.currency), t.currency);
         return `<article class="card exp-card">
           <div class="exp-top">
             <div>
               <div class="exp-title">${esc(e.title)}</div>
               <div class="exp-meta">Paid by <b>${esc(e.paidBy === me.handle ? 'You' : payer.name)}</b> · ${formatTime(e.at)} · <span class="audience-pill">${esc(e.splitType || 'equal')}</span></div>
             </div>
-            <div class="exp-amount">${esc(fmtMoney(e.amount, t.currency))}</div>
+            <div class="exp-amount">${esc(fmtMoney(expAmt, t.currency))}</div>
           </div>
           <div class="exp-splits">${splitsHTML}</div>
           <div class="exp-foot">
@@ -2402,7 +3006,6 @@ function renderTabDetail() {
       }).join('');
     }
   } else if (tabSubView === 'balances') {
-    // 1. Simplified Settle-Up Plan
     html += `<h2 class="section-title">Simplified Settle Up</h2>`;
     if (!led.transfers.length) {
       html += `<div class="card"><div class="empty small">Everyone in this split is completely settled up!</div></div>`;
@@ -2421,12 +3024,13 @@ function renderTabDetail() {
       }).join('');
     }
 
-    // 2. Per-Member Net Balances
     html += `<h2 class="section-title">Member Net Balances</h2><div class="card">`;
     html += (t.members || []).map(h => {
-      const u = userOf(h), net = roundCurrency(led.nets[h] || 0, t.currency);
-      const cls = net > eps ? 'pos' : (net < -eps ? 'neg' : 'zero');
-      const txt = net > eps ? 'gets back ' + fmtMoney(net, t.currency) : (net < -eps ? 'owes ' + fmtMoney(-net, t.currency) : 'settled up');
+      const u = userOf(h);
+      const netMinor = led.netsMinor[h] || 0;
+      const net = PulseMoney.fromMinor(netMinor, t.currency);
+      const cls = netMinor > 0 ? 'pos' : (netMinor < 0 ? 'neg' : 'zero');
+      const txt = netMinor > 0 ? 'gets back ' + fmtMoney(net, t.currency) : (netMinor < 0 ? 'owes ' + fmtMoney(-net, t.currency) : 'settled up');
       return `<div class="bal-row">
         <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">${esc(h)}</div></div></div>
         <div class="bal-amt ${cls}">${esc(txt)}</div>
@@ -2434,7 +3038,6 @@ function renderTabDetail() {
     }).join('');
     html += `</div>`;
 
-    // 3. Recorded Settlements
     const stls = t.settlements || [];
     html += `<div style="display:flex;justify-content:space-between;align-items:center;">
       <h2 class="section-title">Recorded Payments (${stls.length})</h2>
@@ -2446,9 +3049,10 @@ function renderTabDetail() {
       html += `<div class="card">` + stls.map(s => {
         const fn = s.from === me.handle ? 'You' : userOf(s.from).name;
         const tn = s.to === me.handle ? 'You' : userOf(s.to).name;
+        const sAmt = PulseMoney.fromMinor(PulseMoney.readMinor(s, t.currency), t.currency);
         return `<div class="stl-row">
           <div>
-            <div style="font-size:.92rem;"><b>${esc(fn)}</b> paid <b>${esc(tn)}</b> <b style="color:var(--success);">${esc(fmtMoney(s.amount, t.currency))}</b></div>
+            <div style="font-size:.92rem;"><b>${esc(fn)}</b> paid <b>${esc(tn)}</b> <b style="color:var(--success);">${esc(fmtMoney(sAmt, t.currency))}</b></div>
             <div class="stl-note">${formatTime(s.at)}${s.note ? ' · ' + esc(s.note) : ''}</div>
           </div>
           <button type="button" class="action-btn icon-only" data-action="del-settlement" data-stl="${esc(s.id)}" title="Undo payment" aria-label="Undo payment">${ICON_DELETE}</button>
@@ -2459,8 +3063,8 @@ function renderTabDetail() {
     html += `<h2 class="section-title">Member Spend Breakdown</h2><div class="card">`;
     html += (t.members || []).map(h => {
       const u = userOf(h);
-      const myShare = roundCurrency(led.share[h] || 0, t.currency);
-      const myPaid = roundCurrency(led.paid[h] || 0, t.currency);
+      const myShare = led.share[h] || 0;
+      const myPaid = led.paid[h] || 0;
       return `<div class="bal-row">
         <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">Paid ${esc(fmtMoney(myPaid, t.currency))}</div></div></div>
         <div style="text-align:right;"><div class="bal-amt">${esc(fmtMoney(myShare, t.currency))}</div><div class="handle">share</div></div>
@@ -2559,7 +3163,8 @@ $('tabForm').addEventListener('submit', e => {
     };
     getawayTabs.unshift(tmpTab);
     openGetawayTab(tmpTab.id);
-    queue(() => ({ action: 'CREATE_TAB', title, currency, members }),
+    const clientId = typeof newClientId === 'function' ? newClientId('tab_') : undefined;
+    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members }, clientId ? { clientId } : {}),
       (res, last) => {
         if (res.tab) {
           idMap[tmpTab.id] = res.tab.id;
@@ -2628,7 +3233,7 @@ function setExpSplitMode(mode) {
 function renderExpSplitRows(presetMap) {
   const t = findTab(activeTabId);
   if (!t) return;
-  const zeroDec = isZeroDec(t.currency);
+  const zeroDec = PulseMoney.decimalsOf(t.currency) === 0;
   const existing = presetMap || {};
   if (!presetMap) {
     document.querySelectorAll('#expSplitRows .split-row').forEach(row => {
@@ -2669,75 +3274,86 @@ function recalcExpSplits() {
   const t = findTab(activeTabId);
   if (!t) return;
   const cur = t.currency;
-  const factor = isZeroDec(cur) ? 1 : 100;
-  const unit = 1 / factor;
-  const total = roundCurrency($('expAmountInput').value, cur);
+  let totalMinor = 0;
+  try {
+    const rawTotal = $('expAmountInput').value.trim();
+    if (rawTotal !== '') totalMinor = Math.max(0, PulseMoney.toMinor(rawTotal, cur));
+  } catch (e) {
+    totalMinor = 0;
+  }
+
   const sumEl = $('expSplitSummary');
   const rows = Array.from(document.querySelectorAll('#expSplitRows .split-row'));
 
   if (expSplitMode === 'equal') {
-    const active = rows.filter(r => r.querySelector('input[type="checkbox"]').checked);
-    const n = active.length;
-    const base = n > 0 && total > 0 ? Math.floor((total * factor) / n) / factor : 0;
-    let rem = n > 0 && total > 0 ? Math.round((total - base * n) * factor) : 0;
+    const activeRows = rows.filter(r => r.querySelector('input[type="checkbox"]').checked);
+    const n = activeRows.length;
+    const minorMap = {};
+    if (n > 0 && totalMinor > 0) {
+      PulseMoney.splitEqual(totalMinor, activeRows.map(r => r.dataset.handle)).forEach(s => {
+        minorMap[s.handle] = s.amountMinor;
+      });
+    }
     rows.forEach(r => {
       const checked = r.querySelector('input[type="checkbox"]').checked;
-      let amt = 0;
-      if (checked && n > 0 && total > 0) {
-        amt = roundCurrency(base + (rem > 0 ? unit : 0), cur);
-        if (rem > 0) rem--;
-      }
-      r.dataset.computedAmt = String(amt);
+      const m = checked ? (minorMap[r.dataset.handle] || 0) : 0;
+      r.dataset.computedMinor = String(m);
+      r.dataset.computedAmt = String(PulseMoney.fromMinor(m, cur));
       const pv = r.querySelector('[data-share-preview]');
-      if (pv) pv.textContent = checked ? fmtMoney(amt, cur) : '—';
+      if (pv) pv.textContent = checked ? fmtMoney(PulseMoney.fromMinor(m, cur), cur) : '—';
     });
     sumEl.classList.toggle('bad', n === 0);
     sumEl.textContent = n ? `${n} member${n === 1 ? '' : 's'} selected` : 'Select at least 1 person';
   } else if (expSplitMode === 'exact') {
-    let entered = 0;
+    let enteredMinor = 0;
     rows.forEach(r => {
-      const val = roundCurrency(r.querySelector('input[type="number"]').value, cur);
-      r.dataset.computedAmt = String(val);
-      entered = roundCurrency(entered + val, cur);
+      let valMinor = 0;
+      try {
+        const rawCell = r.querySelector('input[type="number"]').value.trim();
+        if (rawCell !== '') valMinor = Math.max(0, PulseMoney.toMinor(rawCell, cur));
+      } catch (e) {
+        valMinor = 0;
+      }
+      r.dataset.computedMinor = String(valMinor);
+      r.dataset.computedAmt = String(PulseMoney.fromMinor(valMinor, cur));
+      enteredMinor += valMinor;
     });
-    const diff = roundCurrency(total - entered, cur);
-    const ok = total > 0 && Math.abs(diff) < (unit / 2);
-    sumEl.classList.toggle('bad', !ok && total > 0);
-    sumEl.textContent = `Assigned: ${fmtMoney(entered, cur)} · Remaining: ${fmtMoney(diff, cur)}`;
+    const diffMinor = totalMinor - enteredMinor;
+    const ok = totalMinor > 0 && diffMinor === 0;
+    sumEl.classList.toggle('bad', !ok && totalMinor > 0);
+    sumEl.textContent = `Assigned: ${fmtMoney(PulseMoney.fromMinor(enteredMinor, cur), cur)} · Remaining: ${fmtMoney(PulseMoney.fromMinor(diffMinor, cur), cur)}`;
   } else {
     let totalShares = 0;
+    const activeEntries = [];
     rows.forEach(r => {
       const sh = Math.max(0, Number(r.querySelector('input[type="number"]').value) || 0);
       r.dataset.computedShare = String(sh);
       totalShares += sh;
+      if (sh > 0) activeEntries.push({ handle: r.dataset.handle, share: sh });
     });
-    let assigned = 0;
-    const active = rows.filter(r => Number(r.dataset.computedShare) > 0);
-    active.forEach((r, idx) => {
-      const sh = Number(r.dataset.computedShare);
-      let amt = 0;
-      if (total > 0 && totalShares > 0) {
-        amt = idx === active.length - 1 ? roundCurrency(total - assigned, cur) : roundCurrency((total * sh) / totalShares, cur);
-        assigned = roundCurrency(assigned + amt, cur);
-      }
-      r.dataset.computedAmt = String(amt);
+    const minorMap = {};
+    if (activeEntries.length > 0 && totalMinor > 0) {
+      PulseMoney.splitShares(totalMinor, activeEntries).forEach(s => {
+        minorMap[s.handle] = s.amountMinor;
+      });
+    }
+    rows.forEach(r => {
+      const sh = Number(r.dataset.computedShare) || 0;
+      const m = sh > 0 ? (minorMap[r.dataset.handle] || 0) : 0;
+      r.dataset.computedMinor = String(m);
+      r.dataset.computedAmt = String(PulseMoney.fromMinor(m, cur));
       const pv = r.querySelector('[data-share-preview]');
-      if (pv) pv.textContent = fmtMoney(amt, cur);
-    });
-    rows.filter(r => !(Number(r.dataset.computedShare) > 0)).forEach(r => {
-      r.dataset.computedAmt = '0';
-      const pv = r.querySelector('[data-share-preview]');
-      if (pv) pv.textContent = '—';
+      if (pv) pv.textContent = sh > 0 ? fmtMoney(PulseMoney.fromMinor(m, cur), cur) : '—';
     });
     sumEl.classList.toggle('bad', totalShares <= 0);
-    sumEl.textContent = `Total shares: ${totalShares}`;
+    sumEl.textContent = `Total shares: ${Math.round(totalShares * 100) / 100}`;
   }
 }
 
 function openExpenseModal(expId) {
   const t = findTab(activeTabId);
   if (!t) return;
-  const zeroDec = isZeroDec(t.currency);
+  const zeroDec = PulseMoney.decimalsOf(t.currency) === 0;
   editingExpenseId = expId || null;
   const exp = editingExpenseId ? (t.expenses || []).find(e => String(e.id) === String(editingExpenseId)) : null;
 
@@ -2750,7 +3366,7 @@ function openExpenseModal(expId) {
   amtInput.inputMode = zeroDec ? 'numeric' : 'decimal';
   amtInput.placeholder = zeroDec ? '0' : '0.00';
   $('expTitleInput').value = exp ? exp.title : '';
-  amtInput.value = exp ? roundCurrency(exp.amount, t.currency) : '';
+  amtInput.value = exp ? PulseMoney.fromMinor(PulseMoney.readMinor(exp, t.currency), t.currency) : '';
   $('expenseError').hidden = true;
 
   $('expPaidByInput').innerHTML = (t.members || []).map(h => {
@@ -2772,7 +3388,7 @@ function openExpenseModal(expId) {
     (t.members || []).forEach(h => {
       const s = splitMap[h];
       if (exp.splitType === 'equal') preset[h] = { checked: !!s, val: '' };
-      else if (exp.splitType === 'exact') preset[h] = { checked: !!s, val: s ? String(roundCurrency(s.amount, t.currency)) : '' };
+      else if (exp.splitType === 'exact') preset[h] = { checked: !!s, val: s ? String(PulseMoney.fromMinor(PulseMoney.readMinor(s, t.currency), t.currency)) : '' };
       else preset[h] = { checked: !!s, val: s ? String(s.share || 1) : '0' };
     });
     expSplitMode = exp.splitType || 'equal';
@@ -2839,32 +3455,44 @@ $('expenseForm').addEventListener('submit', e => {
   if (!t) return;
   const er = $('expenseError'); er.hidden = true;
   const cur = t.currency;
-  const unit = isZeroDec(cur) ? 1 : 0.01;
 
   const title = $('expTitleInput').value.trim();
-  const amount = roundCurrency($('expAmountInput').value, cur);
+  let amountMinor = 0;
+  try {
+    amountMinor = PulseMoney.toMinor($('expAmountInput').value, cur);
+  } catch (err) {
+    er.textContent = 'Enter a valid amount greater than 0.';
+    er.hidden = false;
+    return;
+  }
   const paidBy = $('expPaidByInput').value;
   if (!title) { er.textContent = 'Enter a description for this expense.'; er.hidden = false; return; }
-  if (!(amount > 0)) { er.textContent = 'Enter an amount greater than 0.'; er.hidden = false; return; }
+  if (!(amountMinor > 0)) { er.textContent = 'Enter an amount greater than 0.'; er.hidden = false; return; }
 
   recalcExpSplits();
   const splits = [];
+  let sumMinor = 0;
   document.querySelectorAll('#expSplitRows .split-row').forEach(r => {
-    const amt = roundCurrency(r.dataset.computedAmt, cur);
-    if (amt > 0) {
-      const item = { handle: r.dataset.handle, amount: amt };
+    const minor = Number(r.dataset.computedMinor) || 0;
+    if (minor > 0) {
+      sumMinor += minor;
+      const item = {
+        handle: r.dataset.handle,
+        amountMinor: minor,
+        amount: PulseMoney.fromMinor(minor, cur)
+      };
       if (expSplitMode === 'shares') item.share = Number(r.dataset.computedShare) || 1;
       splits.push(item);
     }
   });
   if (!splits.length) { er.textContent = 'Select at least one person to split with.'; er.hidden = false; return; }
-  const sum = roundCurrency(splits.reduce((acc, s) => acc + s.amount, 0), cur);
-  if (Math.abs(sum - amount) > (unit / 2)) {
-    er.textContent = `Split total (${fmtMoney(sum, cur)}) must equal ${fmtMoney(amount, cur)}.`;
+  if (sumMinor !== amountMinor) {
+    er.textContent = `Split total (${fmtMoney(PulseMoney.fromMinor(sumMinor, cur), cur)}) must equal ${fmtMoney(PulseMoney.fromMinor(amountMinor, cur), cur)}.`;
     er.hidden = false;
     return;
   }
 
+  const amount = PulseMoney.fromMinor(amountMinor, cur);
   const receiptAlt = $('expReceiptAltInput').value.trim().slice(0, 300);
   const payloadReceipt = expPendingReceipt ? { dataUrl: expPendingReceipt.dataUrl, alt: receiptAlt } : null;
   const localPreview = expPendingReceipt ? expPendingReceipt.previewUrl : '';
@@ -2876,6 +3504,7 @@ $('expenseForm').addEventListener('submit', e => {
     if (idx > -1) {
       const curExp = t.expenses[idx];
       curExp.title = title;
+      curExp.amountMinor = amountMinor;
       curExp.amount = amount;
       curExp.paidBy = paidBy;
       curExp.splitType = expSplitMode;
@@ -2888,7 +3517,7 @@ $('expenseForm').addEventListener('submit', e => {
     closeAllModals();
     rerender();
     queue(() => ({
-      action: 'EDIT_EXPENSE', tabId: realId(tabId), expenseId: realId(expId), title, amount, paidBy,
+      action: 'EDIT_EXPENSE', tabId: realId(tabId), expenseId: realId(expId), title, amountMinor, amount, paidBy,
       splitType: expSplitMode, splits, receipt: payloadReceipt,
       removeReceipt: expRemoveExistingReceipt, receiptAlt
     }), (res, last) => {
@@ -2901,17 +3530,18 @@ $('expenseForm').addEventListener('submit', e => {
     });
   } else {
     const tmpExp = {
-      id: 'tmp_exp_' + Date.now(), title, amount, paidBy, splitType: expSplitMode, splits,
+      id: 'tmp_exp_' + Date.now(), title, amountMinor, amount, paidBy, splitType: expSplitMode, splits,
       receiptId: '', receiptAlt, addedBy: me.handle, at: new Date().toISOString(), edits: []
     };
     t.expenses.unshift(tmpExp);
     clearExpReceipt(true);
     closeAllModals();
     rerender();
-    queue(() => ({
-      action: 'ADD_EXPENSE', tabId: realId(tabId), title, amount, paidBy,
+    const expenseId = typeof newClientId === 'function' ? newClientId('exp_') : undefined;
+    queue(() => Object.assign({
+      action: 'ADD_EXPENSE', tabId: realId(tabId), title, amountMinor, amount, paidBy,
       splitType: expSplitMode, splits, receipt: payloadReceipt
-    }), (res, last) => {
+    }, expenseId ? { expenseId } : {}), (res, last) => {
       const createdExp = res.expense || (res.tab && res.tab.expenses && res.tab.expenses[0]);
       if (createdExp && createdExp.id) {
         idMap[tmpExp.id] = createdExp.id;
@@ -2931,9 +3561,11 @@ function showExpenseHistory(expId) {
   if (!t) return;
   const e = (t.expenses || []).find(x => String(x.id) === String(expId));
   if (!e || !e.edits || !e.edits.length) return;
-  let html = `<div class="history-item"><div class="history-time">Current Version</div><div><b>${esc(e.title)}</b> — ${esc(fmtMoney(e.amount, t.currency))} (paid by ${esc(userOf(e.paidBy).name)})</div></div>`;
+  const curExpAmt = PulseMoney.fromMinor(PulseMoney.readMinor(e, t.currency), t.currency);
+  let html = `<div class="history-item"><div class="history-time">Current Version</div><div><b>${esc(e.title)}</b> — ${esc(fmtMoney(curExpAmt, t.currency))} (paid by ${esc(userOf(e.paidBy).name)})</div></div>`;
   e.edits.slice().reverse().forEach(ed => {
-    html += `<div class="history-item"><div class="history-time">Edited by ${esc(userOf(ed.by).name)} • ${formatTime(ed.time)}</div><div>Previous: <b>${esc(ed.title)}</b> — ${esc(fmtMoney(ed.amount, t.currency))} (paid by ${esc(userOf(ed.paidBy).name)})</div></div>`;
+    const edAmt = PulseMoney.fromMinor(PulseMoney.readMinor(ed, t.currency), t.currency);
+    html += `<div class="history-item"><div class="history-time">Edited by ${esc(userOf(ed.by).name)} • ${formatTime(ed.time)}</div><div>Previous: <b>${esc(ed.title)}</b> — ${esc(fmtMoney(edAmt, t.currency))} (paid by ${esc(userOf(ed.paidBy).name)})</div></div>`;
   });
   $('modalHistoryContent').innerHTML = html;
   openModal('historyModal');
@@ -2943,7 +3575,7 @@ function showExpenseHistory(expId) {
 function openSettleModal(fromHandle, toHandle, amt) {
   const t = findTab(activeTabId);
   if (!t) return;
-  const zeroDec = isZeroDec(t.currency);
+  const zeroDec = PulseMoney.decimalsOf(t.currency) === 0;
   const opts = (t.members || []).map(h => {
     const u = userOf(h);
     return `<option value="${esc(h)}">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</option>`;
@@ -2972,21 +3604,30 @@ $('settleForm').addEventListener('submit', e => {
   const er = $('settleError'); er.hidden = true;
   const from = $('stlFromInput').value;
   const to = $('stlToInput').value;
-  const amount = roundCurrency($('stlAmountInput').value, t.currency);
+  let amountMinor = 0;
+  try {
+    amountMinor = PulseMoney.toMinor($('stlAmountInput').value, t.currency);
+  } catch (err) {
+    er.textContent = 'Enter a valid settlement amount.';
+    er.hidden = false;
+    return;
+  }
   const note = $('stlNoteInput').value.trim();
 
   if (from === to) { er.textContent = 'Payer and recipient must be different people.'; er.hidden = false; return; }
-  if (!(amount > 0)) { er.textContent = 'Enter a valid settlement amount.'; er.hidden = false; return; }
+  if (!(amountMinor > 0)) { er.textContent = 'Enter a valid settlement amount.'; er.hidden = false; return; }
 
+  const amount = PulseMoney.fromMinor(amountMinor, t.currency);
   const tmpStl = {
-    id: 'tmp_stl_' + Date.now(), from, to, amount, note,
+    id: 'tmp_stl_' + Date.now(), from, to, amountMinor, amount, note,
     recordedBy: me.handle, at: new Date().toISOString()
   };
   t.settlements.unshift(tmpStl);
   const tabId = t.id;
   closeAllModals();
   rerender();
-  queue(() => ({ action: 'ADD_SETTLEMENT', tabId: realId(tabId), from, to, amount, note }),
+  const settlementId = typeof newClientId === 'function' ? newClientId('stl_') : undefined;
+  queue(() => Object.assign({ action: 'ADD_SETTLEMENT', tabId: realId(tabId), from, to, amountMinor, amount, note }, settlementId ? { settlementId } : {}),
     (res, last) => {
       const createdStl = res.settlement || (res.tab && res.tab.settlements && res.tab.settlements[0]);
       if (createdStl && createdStl.id) {
