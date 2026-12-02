@@ -2065,13 +2065,16 @@ async function openActivity() {
 function maybeMarkSeen() { if (isOn('activity') && activity.unread > 0) openActivity(); }
 function renderActivity() {
   const el = $('activityList'), items = activity.items || [];
-  if (!items.length) { el.innerHTML = '<div class="empty">Nothing yet. Replies, reactions and @mentions will show up here.</div>'; return; }
+  if (!items.length) { el.innerHTML = '<div class="empty">Nothing yet. Replies, reactions, @mentions and split invites will show up here.</div>'; return; }
+  const tabIcon = typeof ICON_RECEIPT !== 'undefined' ? ICON_RECEIPT : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>';
   el.innerHTML = items.map(i => {
     const u = userOf(i.handle), isNew = i.at > (activitySeenPrev || '');
+    const isTab = i.type === 'tab_add';
     const rd = i.type === 'reaction' ? reactionDef(i.kind) : null;
-    const what = i.type === 'reply' ? 'replied to your post' : i.type === 'mention' ? 'mentioned you' : 'reacted ' + rd.label + ' to your post';
-    const icon = i.type === 'reaction' ? rd.icon : i.type === 'reply' ? ICON_REPLY : ICON_AT;
-    return `<button class="card act-item${isNew ? ' new' : ''}" data-action="open-thread" data-id="${esc(i.postId)}">${avatarHTML(u, false, 'sm')}
+    const what = isTab ? 'added you to a split' : i.type === 'reply' ? 'replied to your post' : i.type === 'mention' ? 'mentioned you' : 'reacted ' + rd.label + ' to your post';
+    const icon = isTab ? tabIcon : i.type === 'reaction' ? rd.icon : i.type === 'reply' ? ICON_REPLY : ICON_AT;
+    const target = isTab ? `data-action="open-tab" data-id="${esc(i.tabId)}"` : `data-action="open-thread" data-id="${esc(i.postId)}"`;
+    return `<button class="card act-item${isNew ? ' new' : ''}" ${target}>${avatarHTML(u, false, 'sm')}
       <div class="act-main"><div class="act-line"><b>${esc(u.name)}</b> ${esc(what)} <span class="post-meta" style="display:inline">· ${formatTime(i.at)}</span></div>
       <div class="act-snip">${esc(i.snippet)}</div></div><span class="act-icon">${icon}</span></button>`;
   }).join('');
