@@ -3751,6 +3751,18 @@ function openExportModal(tabId) {
   if (!t) return;
 
   let modal = $('exportTabModal');
+  const closeExportModal = () => {
+    if (typeof closeAllModals === 'function') closeAllModals();
+    const tpl = $('historyModal');
+    if (tpl) {
+      modal.hidden = tpl.hidden;
+      modal.className = tpl.className;
+    } else {
+      modal.hidden = true;
+      modal.classList.remove('open', 'active', 'show');
+    }
+  };
+
   if (!modal) {
     const tpl = $('historyModal');
     if (!tpl) return;
@@ -3764,6 +3776,21 @@ function openExportModal(tabId) {
       oldBody.innerHTML = '';
     }
     tpl.parentElement.appendChild(modal);
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal || e.target.classList.contains('modal-backdrop')) {
+        closeExportModal();
+        return;
+      }
+      const btn = e.target.closest('button, [role="button"], .modal-close, .close-btn, [data-close]');
+      if (btn && !btn.closest('#exportModalBody')) {
+        closeExportModal();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !modal.hidden) closeExportModal();
+    });
   }
 
   const body = $('exportModalBody');
