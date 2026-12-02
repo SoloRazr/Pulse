@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
 <meta name="theme-color" content="#f7f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
@@ -997,16 +998,22 @@ const userOf = (h) => users[h] || { handle: h, name: String(h).replace('@', ''),
 const initial = (u) => (String(u.name || u.handle || 'U').trim().charAt(0) || 'U').toUpperCase();
 const safeImg = (s) => /^data:image\//.test(s || '') ? s : '';
 const isTmp = (id) => String(id).indexOf('tmp_') === 0;
+const isZeroDec = (currency) => ZERO_DECIMAL_CURRENCIES.has(currency || 'PHP');
 const roundMoney = (n) => Math.round((Number(n) || 0) * 100) / 100;
+function roundCurrency(n, currency) {
+  const factor = isZeroDec(currency) ? 1 : 100;
+  return Math.round((Number(n) || 0) * factor) / factor;
+}
 
 function fmtMoney(amount, currency) {
   const cur = currency || 'PHP';
   const sym = CURRENCY_SYMBOLS[cur] || (cur + ' ');
   const val = Number(amount) || 0;
   const abs = Math.abs(val);
-  const digits = ZERO_DECIMAL_CURRENCIES.has(cur) ? 0 : 2;
+  const digits = isZeroDec(cur) ? 0 : 2;
+  const threshold = isZeroDec(cur) ? 0.5 : 0.004;
   const formatted = abs.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  return (val < -0.004 ? '-' : '') + sym + formatted;
+  return (val < -threshold ? '-' : '') + sym + formatted;
 }
 
 function mediaSrc(m, size) {
@@ -1593,7 +1600,11 @@ function updateTabbar() {
     if (b.dataset.tab === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   $('activityDot').hidden = !(activity.unread > 0);
-  const hasUnsettled = me && getawayTabs.some(t => t.status === 'OPEN' && Math.abs(computeTabLedger(t).nets[me.handle] || 0) > 0.01);
+  const hasUnsettled = me && getawayTabs.some(t => {
+    if (t.status !== 'OPEN') return false;
+    const eps = isZeroDec(t.currency) ? 0.5 : 0.01;
+    return Math.abs(computeTabLedger(t).nets[me.handle] || 0) > eps;
+  });
   $('tabsDot').hidden = !hasUnsettled;
 }
 function tagRegex(tag) { return new RegExp('(^|[^A-Za-z0-9_])#' + tag + '(?![A-Za-z0-9_])', 'i'); }
@@ -1794,7 +1805,7 @@ function createPost() {
 
 function toggleRecirculate(id) {
   const p = findPost(id);
-  if (!p) return;
+  if (!p || isTmp(id)) return;
   p.iRecirculated = !p.iRecirculated;
   p.recirculates = Math.max(0, (p.recirculates || 0) + (p.iRecirculated ? 1 : -1));
   rerender();
@@ -2127,38 +2138,40 @@ async function runPostSearch() {
 
 /* ---------- SPLITS (Isolated Bill Splitting) ---------- */
 function computeTabLedger(t) {
+  const cur = t.currency || 'PHP';
+  const eps = isZeroDec(cur) ? 0.5 : 0.01;
   const paid = {}, share = {}, nets = {};
   (t.members || []).forEach(h => { paid[h] = 0; share[h] = 0; nets[h] = 0; });
   let totalSpend = 0;
 
   (t.expenses || []).forEach(e => {
-    const amt = roundMoney(e.amount);
-    totalSpend = roundMoney(totalSpend + amt);
+    const amt = roundCurrency(e.amount, cur);
+    totalSpend = roundCurrency(totalSpend + amt, cur);
     if (paid[e.paidBy] === undefined) { paid[e.paidBy] = 0; share[e.paidBy] = 0; nets[e.paidBy] = 0; }
-    paid[e.paidBy] = roundMoney(paid[e.paidBy] + amt);
-    nets[e.paidBy] = roundMoney(nets[e.paidBy] + amt);
+    paid[e.paidBy] = roundCurrency(paid[e.paidBy] + amt, cur);
+    nets[e.paidBy] = roundCurrency(nets[e.paidBy] + amt, cur);
     (e.splits || []).forEach(s => {
-      const sa = roundMoney(s.amount);
+      const sa = roundCurrency(s.amount, cur);
       if (share[s.handle] === undefined) { paid[s.handle] = 0; share[s.handle] = 0; nets[s.handle] = 0; }
-      share[s.handle] = roundMoney(share[s.handle] + sa);
-      nets[s.handle] = roundMoney(nets[s.handle] - sa);
+      share[s.handle] = roundCurrency(share[s.handle] + sa, cur);
+      nets[s.handle] = roundCurrency(nets[s.handle] - sa, cur);
     });
   });
 
   (t.settlements || []).forEach(s => {
-    const sa = roundMoney(s.amount);
+    const sa = roundCurrency(s.amount, cur);
     if (nets[s.from] === undefined) nets[s.from] = 0;
     if (nets[s.to] === undefined) nets[s.to] = 0;
-    nets[s.from] = roundMoney(nets[s.from] + sa);
-    nets[s.to] = roundMoney(nets[s.to] - sa);
+    nets[s.from] = roundCurrency(nets[s.from] + sa, cur);
+    nets[s.to] = roundCurrency(nets[s.to] - sa, cur);
   });
 
   // Minimum-transfer debt solver
   const debtors = [], creditors = [];
   Object.keys(nets).forEach(h => {
-    const v = roundMoney(nets[h]);
-    if (v < -0.01) debtors.push({ handle: h, amount: -v });
-    else if (v > 0.01) creditors.push({ handle: h, amount: v });
+    const v = roundCurrency(nets[h], cur);
+    if (v < -eps) debtors.push({ handle: h, amount: -v });
+    else if (v > eps) creditors.push({ handle: h, amount: v });
   });
   debtors.sort((a, b) => b.amount - a.amount);
   creditors.sort((a, b) => b.amount - a.amount);
@@ -2167,12 +2180,12 @@ function computeTabLedger(t) {
   let di = 0, ci = 0;
   while (di < debtors.length && ci < creditors.length) {
     const d = debtors[di], c = creditors[ci];
-    const xfer = roundMoney(Math.min(d.amount, c.amount));
-    if (xfer > 0.01) transfers.push({ from: d.handle, to: c.handle, amount: xfer });
-    d.amount = roundMoney(d.amount - xfer);
-    c.amount = roundMoney(c.amount - xfer);
-    if (d.amount <= 0.01) di++;
-    if (c.amount <= 0.01) ci++;
+    const xfer = roundCurrency(Math.min(d.amount, c.amount), cur);
+    if (xfer > eps) transfers.push({ from: d.handle, to: c.handle, amount: xfer });
+    d.amount = roundCurrency(d.amount - xfer, cur);
+    c.amount = roundCurrency(c.amount - xfer, cur);
+    if (d.amount <= eps) di++;
+    if (c.amount <= eps) ci++;
   }
 
   return { totalSpend, paid, share, nets, transfers };
@@ -2184,11 +2197,12 @@ function renderTabsHub() {
   const archTabs = getawayTabs.filter(t => t.status === 'ARCHIVED');
 
   function tabCardHTML(t) {
+    const eps = isZeroDec(t.currency) ? 0.5 : 0.01;
     const led = computeTabLedger(t);
-    const myNet = roundMoney(led.nets[me.handle] || 0);
+    const myNet = roundCurrency(led.nets[me.handle] || 0, t.currency);
     let badgeCls = 'zero', badgeText = 'Settled up';
-    if (myNet > 0.01) { badgeCls = 'pos'; badgeText = 'You are owed ' + fmtMoney(myNet, t.currency); }
-    else if (myNet < -0.01) { badgeCls = 'neg'; badgeText = 'You owe ' + fmtMoney(-myNet, t.currency); }
+    if (myNet > eps) { badgeCls = 'pos'; badgeText = 'You are owed ' + fmtMoney(myNet, t.currency); }
+    else if (myNet < -eps) { badgeCls = 'neg'; badgeText = 'You owe ' + fmtMoney(-myNet, t.currency); }
 
     const shownMems = (t.members || []).slice(0, 6);
     const extraCount = Math.max(0, (t.members || []).length - 6);
@@ -2243,10 +2257,11 @@ function renderTabDetail() {
     el.innerHTML = '<div class="empty">Split not found.</div>';
     return;
   }
+  const eps = isZeroDec(t.currency) ? 0.5 : 0.01;
   const led = computeTabLedger(t);
-  const myNet = roundMoney(led.nets[me.handle] || 0);
-  const myCls = myNet > 0.01 ? 'pos' : (myNet < -0.01 ? 'neg' : '');
-  const myTxt = myNet > 0.01 ? '+' + fmtMoney(myNet, t.currency) : (myNet < -0.01 ? fmtMoney(myNet, t.currency) : fmtMoney(0, t.currency));
+  const myNet = roundCurrency(led.nets[me.handle] || 0, t.currency);
+  const myCls = myNet > eps ? 'pos' : (myNet < -eps ? 'neg' : '');
+  const myTxt = myNet > eps ? '+' + fmtMoney(myNet, t.currency) : (myNet < -eps ? fmtMoney(myNet, t.currency) : fmtMoney(0, t.currency));
   const isArchived = t.status === 'ARCHIVED';
 
   let html = `<div class="card">
@@ -2337,9 +2352,9 @@ function renderTabDetail() {
     // 2. Per-Member Net Balances
     html += `<h2 class="section-title">Member Net Balances</h2><div class="card">`;
     html += (t.members || []).map(h => {
-      const u = userOf(h), net = roundMoney(led.nets[h] || 0);
-      const cls = net > 0.01 ? 'pos' : (net < -0.01 ? 'neg' : 'zero');
-      const txt = net > 0.01 ? 'gets back ' + fmtMoney(net, t.currency) : (net < -0.01 ? 'owes ' + fmtMoney(-net, t.currency) : 'settled up');
+      const u = userOf(h), net = roundCurrency(led.nets[h] || 0, t.currency);
+      const cls = net > eps ? 'pos' : (net < -eps ? 'neg' : 'zero');
+      const txt = net > eps ? 'gets back ' + fmtMoney(net, t.currency) : (net < -eps ? 'owes ' + fmtMoney(-net, t.currency) : 'settled up');
       return `<div class="bal-row">
         <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">${esc(h)}</div></div></div>
         <div class="bal-amt ${cls}">${esc(txt)}</div>
@@ -2372,8 +2387,8 @@ function renderTabDetail() {
     html += `<h2 class="section-title">Member Spend Breakdown</h2><div class="card">`;
     html += (t.members || []).map(h => {
       const u = userOf(h);
-      const myShare = roundMoney(led.share[h] || 0);
-      const myPaid = roundMoney(led.paid[h] || 0);
+      const myShare = roundCurrency(led.share[h] || 0, t.currency);
+      const myPaid = roundCurrency(led.paid[h] || 0, t.currency);
       return `<div class="bal-row">
         <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">Paid ${esc(fmtMoney(myPaid, t.currency))}</div></div></div>
         <div style="text-align:right;"><div class="bal-amt">${esc(fmtMoney(myShare, t.currency))}</div><div class="handle">share</div></div>
@@ -2462,7 +2477,7 @@ $('tabForm').addEventListener('submit', e => {
       t.members = members;
       rerender();
       const id = t.id;
-      queue(() => ({ action: 'UPDATE_TAB', tabId: id, title, members }), mergeTabAndRender);
+      queue(() => ({ action: 'UPDATE_TAB', tabId: realId(id), title, members }), mergeTabAndRender);
     }
   } else {
     const currency = $('tabCurrencyInput').value || 'PHP';
@@ -2474,10 +2489,17 @@ $('tabForm').addEventListener('submit', e => {
     openGetawayTab(tmpTab.id);
     queue(() => ({ action: 'CREATE_TAB', title, currency, members }),
       (res, last) => {
-        const idx = getawayTabs.indexOf(tmpTab);
-        if (idx > -1 && res.tab) getawayTabs[idx] = res.tab;
-        if (activeTabId === tmpTab.id && res.tab) activeTabId = res.tab.id;
-        if (last) rerender();
+        if (res.tab) {
+          idMap[tmpTab.id] = res.tab.id;
+          if (activeTabId === tmpTab.id) activeTabId = res.tab.id;
+          if (editingTabId === tmpTab.id) editingTabId = res.tab.id;
+          if (last) {
+            mergeTab(res.tab);
+            rerender();
+          } else {
+            tmpTab.id = res.tab.id;
+          }
+        }
       });
     return;
   }
@@ -2490,7 +2512,8 @@ function toggleTabArchive(tabId) {
   const nextStatus = t.status === 'ARCHIVED' ? 'OPEN' : 'ARCHIVED';
   t.status = nextStatus;
   rerender();
-  queue(() => ({ action: 'UPDATE_TAB', tabId: t.id, status: nextStatus }), mergeTabAndRender);
+  const id = t.id;
+  queue(() => ({ action: 'UPDATE_TAB', tabId: realId(id), status: nextStatus }), mergeTabAndRender);
 }
 
 /* ---------- Expense Add / Edit Modal ---------- */
@@ -2533,6 +2556,7 @@ function setExpSplitMode(mode) {
 function renderExpSplitRows(presetMap) {
   const t = findTab(activeTabId);
   if (!t) return;
+  const zeroDec = isZeroDec(t.currency);
   const existing = presetMap || {};
   if (!presetMap) {
     document.querySelectorAll('#expSplitRows .split-row').forEach(row => {
@@ -2556,7 +2580,7 @@ function renderExpSplitRows(presetMap) {
     if (expSplitMode === 'exact') {
       return `<div class="split-row" data-handle="${esc(h)}">
         <label><span>${esc(label)}</span></label>
-        <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" value="${esc(st.val)}">
+        <input type="number" step="${zeroDec ? '1' : '0.01'}" min="0" inputmode="${zeroDec ? 'numeric' : 'decimal'}" placeholder="${zeroDec ? '0' : '0.00'}" value="${esc(st.val)}">
       </div>`;
     }
     return `<div class="split-row" data-handle="${esc(h)}">
@@ -2572,39 +2596,42 @@ function renderExpSplitRows(presetMap) {
 function recalcExpSplits() {
   const t = findTab(activeTabId);
   if (!t) return;
-  const total = roundMoney($('expAmountInput').value);
+  const cur = t.currency;
+  const factor = isZeroDec(cur) ? 1 : 100;
+  const unit = 1 / factor;
+  const total = roundCurrency($('expAmountInput').value, cur);
   const sumEl = $('expSplitSummary');
   const rows = Array.from(document.querySelectorAll('#expSplitRows .split-row'));
 
   if (expSplitMode === 'equal') {
     const active = rows.filter(r => r.querySelector('input[type="checkbox"]').checked);
     const n = active.length;
-    const base = n > 0 && total > 0 ? Math.floor((total * 100) / n) / 100 : 0;
-    let rem = n > 0 && total > 0 ? Math.round((total - base * n) * 100) : 0;
+    const base = n > 0 && total > 0 ? Math.floor((total * factor) / n) / factor : 0;
+    let rem = n > 0 && total > 0 ? Math.round((total - base * n) * factor) : 0;
     rows.forEach(r => {
       const checked = r.querySelector('input[type="checkbox"]').checked;
       let amt = 0;
       if (checked && n > 0 && total > 0) {
-        amt = roundMoney(base + (rem > 0 ? 0.01 : 0));
+        amt = roundCurrency(base + (rem > 0 ? unit : 0), cur);
         if (rem > 0) rem--;
       }
       r.dataset.computedAmt = String(amt);
       const pv = r.querySelector('[data-share-preview]');
-      if (pv) pv.textContent = checked ? fmtMoney(amt, t.currency) : '—';
+      if (pv) pv.textContent = checked ? fmtMoney(amt, cur) : '—';
     });
     sumEl.classList.toggle('bad', n === 0);
     sumEl.textContent = n ? `${n} member${n === 1 ? '' : 's'} selected` : 'Select at least 1 person';
   } else if (expSplitMode === 'exact') {
     let entered = 0;
     rows.forEach(r => {
-      const val = roundMoney(r.querySelector('input[type="number"]').value);
+      const val = roundCurrency(r.querySelector('input[type="number"]').value, cur);
       r.dataset.computedAmt = String(val);
-      entered = roundMoney(entered + val);
+      entered = roundCurrency(entered + val, cur);
     });
-    const diff = roundMoney(total - entered);
-    const ok = total > 0 && Math.abs(diff) <= 0.01;
+    const diff = roundCurrency(total - entered, cur);
+    const ok = total > 0 && Math.abs(diff) < (unit / 2);
     sumEl.classList.toggle('bad', !ok && total > 0);
-    sumEl.textContent = `Assigned: ${fmtMoney(entered, t.currency)} · Remaining: ${fmtMoney(diff, t.currency)}`;
+    sumEl.textContent = `Assigned: ${fmtMoney(entered, cur)} · Remaining: ${fmtMoney(diff, cur)}`;
   } else {
     let totalShares = 0;
     rows.forEach(r => {
@@ -2618,12 +2645,12 @@ function recalcExpSplits() {
       const sh = Number(r.dataset.computedShare);
       let amt = 0;
       if (total > 0 && totalShares > 0) {
-        amt = idx === active.length - 1 ? roundMoney(total - assigned) : roundMoney((total * sh) / totalShares);
-        assigned = roundMoney(assigned + amt);
+        amt = idx === active.length - 1 ? roundCurrency(total - assigned, cur) : roundCurrency((total * sh) / totalShares, cur);
+        assigned = roundCurrency(assigned + amt, cur);
       }
       r.dataset.computedAmt = String(amt);
       const pv = r.querySelector('[data-share-preview]');
-      if (pv) pv.textContent = fmtMoney(amt, t.currency);
+      if (pv) pv.textContent = fmtMoney(amt, cur);
     });
     rows.filter(r => !(Number(r.dataset.computedShare) > 0)).forEach(r => {
       r.dataset.computedAmt = '0';
@@ -2638,14 +2665,20 @@ function recalcExpSplits() {
 function openExpenseModal(expId) {
   const t = findTab(activeTabId);
   if (!t) return;
+  const zeroDec = isZeroDec(t.currency);
   editingExpenseId = expId || null;
   const exp = editingExpenseId ? (t.expenses || []).find(e => String(e.id) === String(editingExpenseId)) : null;
 
   $('expenseModalTitle').textContent = exp ? 'Edit Expense' : 'Add Expense';
   $('expenseSaveBtn').textContent = exp ? 'Save Changes' : 'Add Expense';
   $('expAmountLabel').textContent = `Amount (${t.currency})`;
+  const amtInput = $('expAmountInput');
+  amtInput.step = zeroDec ? '1' : '0.01';
+  amtInput.min = zeroDec ? '1' : '0.01';
+  amtInput.inputMode = zeroDec ? 'numeric' : 'decimal';
+  amtInput.placeholder = zeroDec ? '0' : '0.00';
   $('expTitleInput').value = exp ? exp.title : '';
-  $('expAmountInput').value = exp ? exp.amount : '';
+  amtInput.value = exp ? roundCurrency(exp.amount, t.currency) : '';
   $('expenseError').hidden = true;
 
   $('expPaidByInput').innerHTML = (t.members || []).map(h => {
@@ -2667,7 +2700,7 @@ function openExpenseModal(expId) {
     (t.members || []).forEach(h => {
       const s = splitMap[h];
       if (exp.splitType === 'equal') preset[h] = { checked: !!s, val: '' };
-      else if (exp.splitType === 'exact') preset[h] = { checked: !!s, val: s ? String(s.amount) : '' };
+      else if (exp.splitType === 'exact') preset[h] = { checked: !!s, val: s ? String(roundCurrency(s.amount, t.currency)) : '' };
       else preset[h] = { checked: !!s, val: s ? String(s.share || 1) : '0' };
     });
     expSplitMode = exp.splitType || 'equal';
@@ -2733,9 +2766,11 @@ $('expenseForm').addEventListener('submit', e => {
   const t = findTab(activeTabId);
   if (!t) return;
   const er = $('expenseError'); er.hidden = true;
+  const cur = t.currency;
+  const unit = isZeroDec(cur) ? 1 : 0.01;
 
   const title = $('expTitleInput').value.trim();
-  const amount = roundMoney($('expAmountInput').value);
+  const amount = roundCurrency($('expAmountInput').value, cur);
   const paidBy = $('expPaidByInput').value;
   if (!title) { er.textContent = 'Enter a description for this expense.'; er.hidden = false; return; }
   if (!(amount > 0)) { er.textContent = 'Enter an amount greater than 0.'; er.hidden = false; return; }
@@ -2743,7 +2778,7 @@ $('expenseForm').addEventListener('submit', e => {
   recalcExpSplits();
   const splits = [];
   document.querySelectorAll('#expSplitRows .split-row').forEach(r => {
-    const amt = roundMoney(r.dataset.computedAmt);
+    const amt = roundCurrency(r.dataset.computedAmt, cur);
     if (amt > 0) {
       const item = { handle: r.dataset.handle, amount: amt };
       if (expSplitMode === 'shares') item.share = Number(r.dataset.computedShare) || 1;
@@ -2751,9 +2786,9 @@ $('expenseForm').addEventListener('submit', e => {
     }
   });
   if (!splits.length) { er.textContent = 'Select at least one person to split with.'; er.hidden = false; return; }
-  const sum = roundMoney(splits.reduce((acc, s) => acc + s.amount, 0));
-  if (Math.abs(sum - amount) > 0.02) {
-    er.textContent = `Split total (${fmtMoney(sum, t.currency)}) must equal ${fmtMoney(amount, t.currency)}.`;
+  const sum = roundCurrency(splits.reduce((acc, s) => acc + s.amount, 0), cur);
+  if (Math.abs(sum - amount) > (unit / 2)) {
+    er.textContent = `Split total (${fmtMoney(sum, cur)}) must equal ${fmtMoney(amount, cur)}.`;
     er.hidden = false;
     return;
   }
@@ -2767,26 +2802,27 @@ $('expenseForm').addEventListener('submit', e => {
     const expId = editingExpenseId;
     const idx = (t.expenses || []).findIndex(x => String(x.id) === String(expId));
     if (idx > -1) {
-      const cur = t.expenses[idx];
-      cur.title = title;
-      cur.amount = amount;
-      cur.paidBy = paidBy;
-      cur.splitType = expSplitMode;
-      cur.splits = splits;
-      if (localPreview) cur.receiptAlt = receiptAlt;
-      else if (expRemoveExistingReceipt) { cur.receiptId = ''; cur.receiptAlt = ''; }
-      else if (cur.receiptId) cur.receiptAlt = receiptAlt;
+      const curExp = t.expenses[idx];
+      curExp.title = title;
+      curExp.amount = amount;
+      curExp.paidBy = paidBy;
+      curExp.splitType = expSplitMode;
+      curExp.splits = splits;
+      if (localPreview) curExp.receiptAlt = receiptAlt;
+      else if (expRemoveExistingReceipt) { curExp.receiptId = ''; curExp.receiptAlt = ''; }
+      else if (curExp.receiptId) curExp.receiptAlt = receiptAlt;
     }
     clearExpReceipt(true);
     closeAllModals();
     rerender();
     queue(() => ({
-      action: 'EDIT_EXPENSE', tabId, expenseId: expId, title, amount, paidBy,
+      action: 'EDIT_EXPENSE', tabId: realId(tabId), expenseId: realId(expId), title, amount, paidBy,
       splitType: expSplitMode, splits, receipt: payloadReceipt,
       removeReceipt: expRemoveExistingReceipt, receiptAlt
     }), (res, last) => {
       if (res.tab && localPreview) {
-        const updated = (res.tab.expenses || []).find(x => String(x.id) === String(expId));
+        const targetId = realId(expId);
+        const updated = (res.tab.expenses || []).find(x => String(x.id) === String(targetId));
         if (updated && updated.receiptId) localMediaPreviews[updated.receiptId] = localPreview;
       }
       mergeTabAndRender(res, last);
@@ -2801,11 +2837,17 @@ $('expenseForm').addEventListener('submit', e => {
     closeAllModals();
     rerender();
     queue(() => ({
-      action: 'ADD_EXPENSE', tabId, title, amount, paidBy,
+      action: 'ADD_EXPENSE', tabId: realId(tabId), title, amount, paidBy,
       splitType: expSplitMode, splits, receipt: payloadReceipt
     }), (res, last) => {
-      if (res.tab && localPreview && res.tab.expenses && res.tab.expenses[0] && res.tab.expenses[0].receiptId) {
-        localMediaPreviews[res.tab.expenses[0].receiptId] = localPreview;
+      const createdExp = res.expense || (res.tab && res.tab.expenses && res.tab.expenses[0]);
+      if (createdExp && createdExp.id) {
+        idMap[tmpExp.id] = createdExp.id;
+        if (editingExpenseId === tmpExp.id) editingExpenseId = createdExp.id;
+        tmpExp.id = createdExp.id;
+        if (localPreview && createdExp.receiptId) {
+          localMediaPreviews[createdExp.receiptId] = localPreview;
+        }
       }
       mergeTabAndRender(res, last);
     });
@@ -2829,6 +2871,7 @@ function showExpenseHistory(expId) {
 function openSettleModal(fromHandle, toHandle, amt) {
   const t = findTab(activeTabId);
   if (!t) return;
+  const zeroDec = isZeroDec(t.currency);
   const opts = (t.members || []).map(h => {
     const u = userOf(h);
     return `<option value="${esc(h)}">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</option>`;
@@ -2839,7 +2882,11 @@ function openSettleModal(fromHandle, toHandle, amt) {
   const fallbackTo = (t.members || []).find(h => h !== $('stlFromInput').value) || me.handle;
   $('stlToInput').value = toHandle || fallbackTo;
   $('stlAmountLabel').textContent = `Amount (${t.currency})`;
-  $('stlAmountInput').value = amt ? Number(amt).toFixed(ZERO_DECIMAL_CURRENCIES.has(t.currency) ? 0 : 2) : '';
+  const stlAmt = $('stlAmountInput');
+  stlAmt.step = zeroDec ? '1' : '0.01';
+  stlAmt.min = zeroDec ? '1' : '0.01';
+  stlAmt.inputMode = zeroDec ? 'numeric' : 'decimal';
+  stlAmt.value = amt ? Number(amt).toFixed(zeroDec ? 0 : 2) : '';
   $('stlNoteInput').value = '';
   $('settleError').hidden = true;
   openModal('settleModal');
@@ -2853,7 +2900,7 @@ $('settleForm').addEventListener('submit', e => {
   const er = $('settleError'); er.hidden = true;
   const from = $('stlFromInput').value;
   const to = $('stlToInput').value;
-  const amount = roundMoney($('stlAmountInput').value);
+  const amount = roundCurrency($('stlAmountInput').value, t.currency);
   const note = $('stlNoteInput').value.trim();
 
   if (from === to) { er.textContent = 'Payer and recipient must be different people.'; er.hidden = false; return; }
@@ -2867,16 +2914,27 @@ $('settleForm').addEventListener('submit', e => {
   const tabId = t.id;
   closeAllModals();
   rerender();
-  queue(() => ({ action: 'ADD_SETTLEMENT', tabId, from, to, amount, note }), mergeTabAndRender);
+  queue(() => ({ action: 'ADD_SETTLEMENT', tabId: realId(tabId), from, to, amount, note }),
+    (res, last) => {
+      const createdStl = res.settlement || (res.tab && res.tab.settlements && res.tab.settlements[0]);
+      if (createdStl && createdStl.id) {
+        idMap[tmpStl.id] = createdStl.id;
+        tmpStl.id = createdStl.id;
+      }
+      mergeTabAndRender(res, last);
+    });
 });
 
 /* ---------- modals (each sheet gets a history entry so the back gesture closes it) ---------- */
 let modalTrigger = null, modalEntry = false, modalPop = false;
 function openModal(id, noHistory) {
   modalTrigger = document.activeElement;
-  $(id).classList.add('open');
+  const overlay = $(id);
+  overlay.classList.add('open');
   document.body.classList.add('modal-open');
   if (!noHistory && !modalEntry) { histPush('modal', curView()); modalEntry = true; }
+  const closeBtn = overlay.querySelector('[data-close]');
+  if (closeBtn && closeBtn.focus) closeBtn.focus();
 }
 function hideModals() {
   peopleModalHandle = null; circleModalSnapshot = [];
@@ -2893,7 +2951,28 @@ function closeAllModals() {
 document.querySelectorAll('.modal-overlay, .lightbox-overlay').forEach(el => {
   el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) closeAllModals(); });
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAllModals(); return; }
+  if (e.key !== 'Tab') return;
+  const overlays = document.querySelectorAll('.modal-overlay.open, .lightbox-overlay.open');
+  if (!overlays.length) return;
+  const topOverlay = overlays[overlays.length - 1];
+  const dialog = topOverlay.querySelector('.modal') || topOverlay;
+  const focusables = Array.from(dialog.querySelectorAll(
+    'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter(el => el.offsetParent !== null);
+  if (!focusables.length) { e.preventDefault(); return; }
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey) {
+    if (document.activeElement === first || !dialog.contains(document.activeElement)) {
+      e.preventDefault();
+      last.focus();
+    }
+  } else if (document.activeElement === last || !dialog.contains(document.activeElement)) {
+    e.preventDefault();
+    first.focus();
+  }
+});
 
 /* ---------- rich text, drafts, cache, background refresh ---------- */
 const TOKEN_RX = /(https?:\/\/[^\s<>"')]+)|(^|[^A-Za-z0-9_])(@[A-Za-z0-9_]{3,20}|#[A-Za-z0-9_]{1,50})(?![A-Za-z0-9_])/g;
@@ -3203,7 +3282,8 @@ async function deleteExpense(expId) {
   if (!(await confirmDialog('Delete this expense?', `Remove "${exp.title}" (${fmtMoney(exp.amount, t.currency)})? Balances will recalculate automatically.`, 'Delete'))) return;
   t.expenses.splice(idx, 1);
   rerender();
-  queue(() => ({ action: 'DELETE_EXPENSE', tabId: t.id, expenseId: expId }), mergeTabAndRender);
+  const tabId = t.id;
+  queue(() => ({ action: 'DELETE_EXPENSE', tabId: realId(tabId), expenseId: realId(expId) }), mergeTabAndRender);
 }
 
 async function deleteSettlement(stlId) {
@@ -3214,7 +3294,8 @@ async function deleteSettlement(stlId) {
   if (!(await confirmDialog('Undo this settlement?', 'Remove this recorded payment and restore the previous balance?', 'Undo'))) return;
   t.settlements.splice(idx, 1);
   rerender();
-  queue(() => ({ action: 'DELETE_SETTLEMENT', tabId: t.id, settlementId: stlId }), mergeTabAndRender);
+  const tabId = t.id;
+  queue(() => ({ action: 'DELETE_SETTLEMENT', tabId: realId(tabId), settlementId: realId(stlId) }), mergeTabAndRender);
 }
 
 /* ---------- background refresh ---------- */
