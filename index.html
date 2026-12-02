@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('pulse_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
 :root {
   /* Surfaces (Light Mode - Warm Clay Paper) */
@@ -39,7 +40,7 @@
   --font-display: 'Quicksand', 'Atkinson Hyperlegible', system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     /* Surfaces (Dark Mode - Warm Charcoal) */
     --bg: #151312; --surface: #1d1a19; --surface-2: #272322;
     --text: #efe9e3; --muted: #aaa097; --subtle: #958b82; --line: rgba(239, 233, 227, 0.08); --border: rgba(239, 233, 227, 0.10);
@@ -57,6 +58,25 @@
     --scrim: rgba(0, 0, 0, 0.65);
   }
 }
+:root[data-theme="dark"] {
+    /* Surfaces (Dark Mode - Warm Charcoal) */
+    --bg: #151312; --surface: #1d1a19; --surface-2: #272322;
+    --text: #efe9e3; --muted: #aaa097; --subtle: #958b82; --line: rgba(239, 233, 227, 0.08); --border: rgba(239, 233, 227, 0.10);
+    --shadow-card: 0 0 0 0 transparent;
+    --shadow-sm: inset 0 0 0 var(--hair) var(--border);
+    --shadow-sheet: 0 -12px 40px -4px rgba(0, 0, 0, 0.72);
+
+    /* Brand & Interactive */
+    --accent: #d9a08c; --accent-hover: #e6b9a8; --accent-ink: #2a0f06; --accent-soft: rgba(217, 160, 140, 0.14);
+
+    /* Semantic Trust, Circle & Alert Tokens */
+    --success: #8fd19e; --success-soft: rgba(143, 209, 158, 0.14);
+    --circle: #b3b6ee; --circle-soft: rgba(179, 182, 238, 0.14);
+    --danger: #f58ba3; --danger-soft: rgba(245, 139, 163, 0.14); --danger-ink: #2b0a14;
+    --scrim: rgba(0, 0, 0, 0.65);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 @media (min-resolution: 2dppx) { :root { --hair: 0.5px; } }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -166,7 +186,8 @@ main {
 .btn-primary svg, .btn-secondary svg { width: 15px; height: 15px; stroke-width: 2; }
 .btn-secondary { background: var(--surface-2); padding: 0 14px; border-radius: var(--r-sm); font-weight: 600; white-space: nowrap; }
 .btn-secondary:hover { filter: brightness(0.96); }
-@media (prefers-color-scheme: dark) { .btn-secondary:hover { filter: brightness(1.12); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-secondary:hover { filter: brightness(1.12); } }
+:root[data-theme="dark"] .btn-secondary:hover { filter: brightness(1.12); }
 .btn-danger { color: var(--danger); }
 .btn-primary:active, .btn-secondary:active, .action-btn:active, .seg button:active, .icon-tool-btn:active { transform: scale(.97); }
 .btn-sm { min-height: 36px; padding: 0 14px; font-size: .85rem; }
@@ -360,7 +381,8 @@ main {
 .member-main { min-width: 0; flex: 1; }
 .member-main .name { font-family: var(--font-display); font-weight: 700; font-size: .95rem; overflow-wrap: anywhere; }
 .avatar.hue { background: hsl(var(--hue) 70% 92%); color: hsl(var(--hue) 55% 30%); box-shadow: none; }
-@media (prefers-color-scheme: dark) { .avatar.hue { background: hsl(var(--hue) 35% 22%); color: hsl(var(--hue) 70% 85%); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .avatar.hue { background: hsl(var(--hue) 35% 22%); color: hsl(var(--hue) 70% 85%); } }
+:root[data-theme="dark"] .avatar.hue { background: hsl(var(--hue) 35% 22%); color: hsl(var(--hue) 70% 85%); }
 .load-more { align-self: center; margin: 4px 0 8px; min-width: 180px; }
 .list-note { text-align: center; color: var(--muted); font-size: .8rem; padding: 4px; }
 
@@ -700,6 +722,12 @@ main {
       <div class="form-group"><label for="editHandleInput">Username</label><input type="text" id="editHandleInput" maxlength="21" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="field-hint" id="handleHint"></div></div>
       <div class="form-group"><label for="editBioInput">Bio</label><textarea id="editBioInput" rows="3" maxlength="280"></textarea></div>
       <div class="form-group"><label for="editPassInput">Recovery passphrase</label><input type="password" id="editPassInput" maxlength="64" autocomplete="new-password" placeholder="Leave blank to keep it"><div class="field-hint" id="passHint"></div></div>
+      <div class="form-group"><label id="themeLabel">Appearance</label>
+        <div class="seg" id="themeSeg" role="group" aria-labelledby="themeLabel">
+          <button type="button" data-theme-choice="system" style="flex:1;">System</button>
+          <button type="button" data-theme-choice="light" style="flex:1;">Light</button>
+          <button type="button" data-theme-choice="dark" style="flex:1;">Dark</button>
+        </div></div>
       <div class="auth-error" id="profileError" role="alert" hidden></div>
       <button type="submit" class="btn-primary" id="profileSaveBtn">Save Profile Changes</button>
       <button type="button" class="btn-secondary btn-danger" id="signOutBtn">Sign out of this device</button>
@@ -1520,8 +1548,16 @@ function applyView(v) {
 }
 function navigate(view, opts) {
   const v = { handle: view.handle || null, tag: view.tag || null, tab: view.tab || 'home', thread: view.thread || null, tabId: view.tabId || null };
-  if (sameView(v, curView())) { window.scrollTo(0, 0); return; }
-  if (opts && opts.replace) {
+  const hadModal = modalEntry; // a sheet is open: its history entry becomes this navigation
+  if (hadModal) { modalEntry = false; hideModals(); }
+  if (sameView(v, curView())) {
+    if (hadModal) { modalPop = true; try { history.back(); } catch (e) { modalPop = false; } }
+    else window.scrollTo(0, 0);
+    return;
+  }
+  if (hadModal) {
+    try { history.replaceState(Object.assign({}, history.state, v, { kind: 'view' }), ''); } catch (e) {}
+  } else if (opts && opts.replace) {
     try { history.replaceState(Object.assign({}, history.state, v), ''); } catch (e) {}
   } else {
     histPush('view', v);
@@ -2435,7 +2471,6 @@ $('tabForm').addEventListener('submit', e => {
       created: new Date().toISOString(), members, expenses: [], settlements: []
     };
     getawayTabs.unshift(tmpTab);
-    closeAllModals();
     openGetawayTab(tmpTab.id);
     queue(() => ({ action: 'CREATE_TAB', title, currency, members }),
       (res, last) => {
@@ -2835,19 +2870,25 @@ $('settleForm').addEventListener('submit', e => {
   queue(() => ({ action: 'ADD_SETTLEMENT', tabId, from, to, amount, note }), mergeTabAndRender);
 });
 
-/* ---------- modals ---------- */
-let modalTrigger = null;
-function openModal(id) {
+/* ---------- modals (each sheet gets a history entry so the back gesture closes it) ---------- */
+let modalTrigger = null, modalEntry = false, modalPop = false;
+function openModal(id, noHistory) {
   modalTrigger = document.activeElement;
   $(id).classList.add('open');
   document.body.classList.add('modal-open');
+  if (!noHistory && !modalEntry) { histPush('modal', curView()); modalEntry = true; }
 }
-function closeAllModals() {
+function hideModals() {
+  peopleModalHandle = null; circleModalSnapshot = [];
   if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
   document.querySelectorAll('.modal-overlay.open, .lightbox-overlay.open').forEach(el => el.classList.remove('open'));
   document.body.classList.remove('modal-open');
   if (modalTrigger && modalTrigger.focus) modalTrigger.focus();
   modalTrigger = null;
+}
+function closeAllModals() {
+  hideModals();
+  if (modalEntry) { modalEntry = false; modalPop = true; try { history.back(); } catch (e) { modalPop = false; } }
 }
 document.querySelectorAll('.modal-overlay, .lightbox-overlay').forEach(el => {
   el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) closeAllModals(); });
@@ -2949,7 +2990,7 @@ function confirmDialog(title, msg, okLabel) {
     $('confirmTitle').textContent = title;
     $('confirmMsg').textContent = msg;
     $('confirmOk').textContent = okLabel || 'Delete';
-    openModal('confirmModal');
+    openModal('confirmModal', true);
     $('confirmCancel').focus();
   });
 }
@@ -3002,6 +3043,13 @@ $('mainArea').addEventListener('keydown', e => {
 });
 window.addEventListener('popstate', e => {
   const s = e.state;
+  if (modalPop || modalEntry) { // back gesture (or our own pop) closed a sheet: same view, just restore scroll
+    modalPop = false; modalEntry = false;
+    hideModals();
+    navDepth = (s && s.d) || 0;
+    if (s && typeof s.y === 'number') setTimeout(() => window.scrollTo(0, s.y), 0);
+    return;
+  }
   if (s && s.pulse) {
     navDepth = s.d || 0;
     applyView(s);
@@ -3079,7 +3127,7 @@ function handleActionClick(e) {
   const el = e.target.closest('[data-action]');
   if (!el) return;
   if (el.closest('.modal-overlay') && !['people-tab', 'toggle-follow', 'toggle-circle'].includes(el.dataset.action)) {
-    closeAllModals();
+    hideModals();
   }
   const { action, id, handle } = el.dataset;
   if (action === 'profile') { e.stopPropagation(); viewUserProfile(handle); }
@@ -3170,7 +3218,7 @@ async function deleteSettlement(stlId) {
 }
 
 /* ---------- background refresh ---------- */
-setInterval(async () => {
+async function backgroundRefresh() {
   if (!loaded || pending || document.hidden || $('syncWrap').dataset.state === 'error') return;
   try {
     const res = await fetchData();
@@ -3188,7 +3236,32 @@ setInterval(async () => {
       if (isOn('activity')) renderActivity();
     }
   } catch (e) {}
-}, 30000);
+}
+setInterval(backgroundRefresh, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) backgroundRefresh(); });
+
+/* ---------- appearance: System / Light / Dark ---------- */
+const THEME_KEY = 'pulse_theme';
+const THEME_COLORS = { light: '#f7f4f0', dark: '#151312' };
+function readTheme() { try { const t = localStorage.getItem(THEME_KEY); return (t === 'light' || t === 'dark') ? t : 'system'; } catch (e) { return 'system'; } }
+function applyTheme(mode) {
+  const root = document.documentElement;
+  if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode); else root.removeAttribute('data-theme');
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+    const scheme = /dark/.test(m.getAttribute('media') || '') ? 'dark' : 'light';
+    m.setAttribute('content', THEME_COLORS[mode === 'system' ? scheme : mode]);
+  });
+  document.querySelectorAll('#themeSeg button').forEach(b => {
+    const on = b.dataset.themeChoice === mode;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+  });
+}
+function setTheme(mode) {
+  try { if (mode === 'system') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+  applyTheme(mode);
+}
+$('themeSeg').addEventListener('click', e => { const b = e.target.closest('[data-theme-choice]'); if (b) setTheme(b.dataset.themeChoice); });
+applyTheme(readTheme());
 
 boot();
 </script>
