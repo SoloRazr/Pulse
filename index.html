@@ -785,7 +785,7 @@ main {
 <!-- Create / Edit Split Modal -->
 <div class="modal-overlay" id="tabFormModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tabFormTitle">
-    <div class="modal-header"><h3 id="tabFormTitle">New Split</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
+    <div class="modal-header"><h3 id="tabFormTitle">New Tab</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
     <form id="tabForm">
       <div class="form-group">
         <label for="tabTitleInput">Trip or Group Name</label>
@@ -2304,7 +2304,7 @@ function renderTabsHub() {
         <h1>Shared Tabs</h1>
         <div class="muted" style="font-size:.85rem;">Paywall-free bill splitting with your circle</div>
       </div>
-      <button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Split</button>
+      <button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Tab</button>
     </div>`;
 
   if (!openTabs.length && !archTabs.length) {
@@ -2476,8 +2476,8 @@ function renderTabDetail() {
 function openTabFormModal(tabId) {
   editingTabId = tabId || null;
   const t = editingTabId ? findTab(editingTabId) : null;
-  $('tabFormTitle').textContent = t ? 'Edit Split' : 'New Split';
-  $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Create Split';
+  $('tabFormTitle').textContent = t ? 'Edit Tab' : 'New Tab';
+  $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Run a Tab';
   $('tabTitleInput').value = t ? t.title : '';
   $('tabCurrencyGroup').hidden = !!t;
   if (!t) $('tabCurrencyInput').value = 'PHP';
