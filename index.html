@@ -474,6 +474,39 @@ main {
 .split-summary-bar { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: var(--muted); padding: 2px 4px; font-variant-numeric: tabular-nums; }
 .split-summary-bar.bad { color: var(--danger); font-weight: 700; }
 .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.split-row label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.split-row input[type="checkbox"],
+.member-pick input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.split-row input[type="checkbox"]:focus,
+.split-row input[type="checkbox"]:focus-visible,
+.member-pick input[type="checkbox"]:focus,
+.member-pick input[type="checkbox"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}  
 
 /* Rich text, pill, tag filter, counter */
 .post-content a, .reply-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
