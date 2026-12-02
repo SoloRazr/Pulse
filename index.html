@@ -2826,11 +2826,37 @@ async function runPostSearch() {
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 /* ---------- SPLITS (Isolated Bill Splitting) ---------- */
+let modalGuests = [], modalLockedIds = new Set();
+
+function allTabParticipants(t) {
+  if (!t) return [];
+  const list = (t.members || []).slice();
+  (t.guests || []).forEach(g => {
+    if (g && g.id && !list.includes(g.id)) list.push(g.id);
+  });
+  return list;
+}
+
+function participantOf(t, id) {
+  const s = String(id || '');
+  if (s.startsWith('gst_')) {
+    const g = (t && t.guests || []).find(x => x.id === s);
+    return { handle: 'Guest', name: g ? g.name : 'Guest', avatar: '', isGuest: true };
+  }
+  return Object.assign({}, userOf(s), { isGuest: false });
+}
+
+function newGuestId() {
+  return typeof newClientId === 'function'
+    ? newClientId('gst_')
+    : 'gst_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
 function computeTabLedger(t) {
   const cur = t.currency || 'PHP';
   PulseMoney.normalizeTab(t);
 
-  const memberSet = new Set(t.members || []);
+  const memberSet = new Set(allTabParticipants(t));
   (t.expenses || []).forEach(e => {
     if (e.paidBy) memberSet.add(e.paidBy);
     (e.splits || []).forEach(s => { if (s.handle) memberSet.add(s.handle); });
@@ -2878,11 +2904,13 @@ function renderTabsHub() {
     if (myNetMinor > 0) { badgeCls = 'pos'; badgeText = 'You are owed ' + fmtMoney(myNet, t.currency); }
     else if (myNetMinor < 0) { badgeCls = 'neg'; badgeText = 'You owe ' + fmtMoney(-myNet, t.currency); }
 
-    const shownMems = (t.members || []).slice(0, 6);
-    const extraCount = Math.max(0, (t.members || []).length - 6);
-    const stack = shownMems.map(h => {
-      const u = userOf(h), img = safeImg(u.avatar);
-      return `<div class="avatar hue" style="--hue:${hueOf(h)}" title="${esc(u.name)}">${img ? `<img src="${esc(img)}" alt="">` : esc(initial(u))}</div>`;
+    const participants = allTabParticipants(t);
+    const shown = participants.slice(0, 6);
+    const extraCount = Math.max(0, participants.length - 6);
+    const stack = shown.map(h => {
+      const u = participantOf(t, h), img = safeImg(u.avatar);
+      const title = u.isGuest ? `${u.name} (Guest)` : u.name;
+      return `<div class="avatar hue" style="--hue:${hueOf(h)}" title="${esc(title)}">${img ? `<img src="${esc(img)}" alt="">` : esc(initial(u))}</div>`;
     }).join('') + (extraCount ? `<span class="stack-more">+${extraCount}</span>` : '');
 
     return `<article class="card tab-card${t.status === 'ARCHIVED' ? ' archived' : ''}" role="button" tabindex="0" data-action="open-tab" data-id="${esc(t.id)}">
@@ -2937,6 +2965,11 @@ function renderTabDetail() {
   const myCls = myNetMinor > 0 ? 'pos' : (myNetMinor < 0 ? 'neg' : '');
   const myTxt = myNetMinor > 0 ? '+' + fmtMoney(myNet, t.currency) : (myNetMinor < 0 ? fmtMoney(myNet, t.currency) : fmtMoney(0, t.currency));
   const isArchived = t.status === 'ARCHIVED';
+  const memCount = (t.members || []).length;
+  const guestCount = (t.guests || []).length;
+  const whoSummary = guestCount
+    ? `${memCount} member${memCount === 1 ? '' : 's'}, ${guestCount} guest${guestCount === 1 ? '' : 's'}`
+    : `${memCount} member${memCount === 1 ? '' : 's'}`;
 
   let html = `<div class="card">
     <div class="tab-hero-top">
@@ -2946,7 +2979,7 @@ function renderTabDetail() {
           <span class="tab-cur-tag">${esc(t.currency)}</span>
           ${isArchived ? '<span class="audience-pill">Archived</span>' : ''}
         </div>
-        <div class="post-meta">${(t.members || []).length} members · Created by ${esc(userOf(t.creator).name)}</div>
+        <div class="post-meta">${esc(whoSummary)} · Created by ${esc(userOf(t.creator).name)}</div>
       </div>
       <div class="tab-hero-actions">
         <button class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" title="Split settings">Edit</button>
@@ -2973,10 +3006,12 @@ function renderTabDetail() {
       html += `<div class="card"><div class="empty">No expenses logged yet.${isArchived ? '' : ' Tap <b>+ Add Expense</b> to log the first one.'}</div></div>`;
     } else {
       html += exps.map(e => {
-        const payer = userOf(e.paidBy);
+        const payer = participantOf(t, e.paidBy);
+        const payerLabel = e.paidBy === me.handle ? 'You' : (payer.isGuest ? `${payer.name} (Guest)` : payer.name);
         const splitsHTML = (e.splits || []).map(s => {
           const isMe = s.handle === me.handle;
-          const label = isMe ? 'You' : userOf(s.handle).name.split(' ')[0];
+          const sp = participantOf(t, s.handle);
+          const label = isMe ? 'You' : sp.name.split(' ')[0];
           const sAmt = PulseMoney.fromMinor(PulseMoney.readMinor(s, t.currency), t.currency);
           return `<span class="split-tag${isMe ? ' me' : ''}">${esc(label)}: ${esc(fmtMoney(sAmt, t.currency))}</span>`;
         }).join('');
@@ -2989,7 +3024,7 @@ function renderTabDetail() {
           <div class="exp-top">
             <div>
               <div class="exp-title">${esc(e.title)}</div>
-              <div class="exp-meta">Paid by <b>${esc(e.paidBy === me.handle ? 'You' : payer.name)}</b> · ${formatTime(e.at)} · <span class="audience-pill">${esc(e.splitType || 'equal')}</span></div>
+              <div class="exp-meta">Paid by <b>${esc(payerLabel)}</b> · ${formatTime(e.at)} · <span class="audience-pill">${esc(e.splitType || 'equal')}</span></div>
             </div>
             <div class="exp-amount">${esc(fmtMoney(expAmt, t.currency))}</div>
           </div>
@@ -3011,7 +3046,7 @@ function renderTabDetail() {
       html += `<div class="card"><div class="empty small">Everyone in this split is completely settled up!</div></div>`;
     } else {
       html += led.transfers.map(xf => {
-        const fromU = userOf(xf.from), toU = userOf(xf.to);
+        const fromU = participantOf(t, xf.from), toU = participantOf(t, xf.to);
         const fromName = xf.from === me.handle ? 'You' : fromU.name;
         const toName = xf.to === me.handle ? 'You' : toU.name;
         return `<div class="card debt-card">
@@ -3024,15 +3059,17 @@ function renderTabDetail() {
       }).join('');
     }
 
+    const participants = allTabParticipants(t);
     html += `<h2 class="section-title">Member Net Balances</h2><div class="card">`;
-    html += (t.members || []).map(h => {
-      const u = userOf(h);
+    html += participants.map(h => {
+      const u = participantOf(t, h);
       const netMinor = led.netsMinor[h] || 0;
       const net = PulseMoney.fromMinor(netMinor, t.currency);
       const cls = netMinor > 0 ? 'pos' : (netMinor < 0 ? 'neg' : 'zero');
       const txt = netMinor > 0 ? 'gets back ' + fmtMoney(net, t.currency) : (netMinor < 0 ? 'owes ' + fmtMoney(-net, t.currency) : 'settled up');
+      const sub = u.isGuest ? 'Guest' : h;
       return `<div class="bal-row">
-        <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">${esc(h)}</div></div></div>
+        <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">${esc(sub)}</div></div></div>
         <div class="bal-amt ${cls}">${esc(txt)}</div>
       </div>`;
     }).join('');
@@ -3047,8 +3084,8 @@ function renderTabDetail() {
       html += `<div class="card"><div class="empty small">No settlements recorded yet.</div></div>`;
     } else {
       html += `<div class="card">` + stls.map(s => {
-        const fn = s.from === me.handle ? 'You' : userOf(s.from).name;
-        const tn = s.to === me.handle ? 'You' : userOf(s.to).name;
+        const fn = s.from === me.handle ? 'You' : participantOf(t, s.from).name;
+        const tn = s.to === me.handle ? 'You' : participantOf(t, s.to).name;
         const sAmt = PulseMoney.fromMinor(PulseMoney.readMinor(s, t.currency), t.currency);
         return `<div class="stl-row">
           <div>
@@ -3060,13 +3097,14 @@ function renderTabDetail() {
       }).join('') + `</div>`;
     }
   } else if (tabSubView === 'totals') {
+    const participants = allTabParticipants(t);
     html += `<h2 class="section-title">Member Spend Breakdown</h2><div class="card">`;
-    html += (t.members || []).map(h => {
-      const u = userOf(h);
+    html += participants.map(h => {
+      const u = participantOf(t, h);
       const myShare = led.share[h] || 0;
       const myPaid = led.paid[h] || 0;
       return `<div class="bal-row">
-        <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</div><div class="handle">Paid ${esc(fmtMoney(myPaid, t.currency))}</div></div></div>
+        <div class="bal-person">${avatarHTML(u, false, 'xs')}<div><div class="name" style="font-size:.92rem;">${esc(h === me.handle ? u.name + ' (You)' : u.name)}${u.isGuest ? ' <span class="audience-pill">Guest</span>' : ''}</div><div class="handle">Paid ${esc(fmtMoney(myPaid, t.currency))}</div></div></div>
         <div style="text-align:right;"><div class="bal-amt">${esc(fmtMoney(myShare, t.currency))}</div><div class="handle">share</div></div>
       </div>`;
     }).join('');
@@ -3077,6 +3115,64 @@ function renderTabDetail() {
 }
 
 /* ---------- Split Create / Edit Modal ---------- */
+function renderModalGuests() {
+  const listEl = $('tabGuestsList');
+  if (!listEl) return;
+  const t = editingTabId ? findTab(editingTabId) : null;
+  const savedGuestIds = new Set((t && t.guests || []).map(g => g.id));
+  const allHandles = directory.map(d => d[0]);
+
+  if (!modalGuests.length) {
+    listEl.innerHTML = '';
+    return;
+  }
+
+  listEl.innerHTML = modalGuests.map((g, idx) => {
+    const isLocked = modalLockedIds.has(g.id);
+    const canLink = !!t && savedGuestIds.has(g.id) && allHandles.length > 0;
+    const linkOpts = canLink
+      ? `<select data-link-select="${esc(g.id)}" aria-label="Link ${esc(g.name)} to Pulse member" style="font-size:.8rem;padding:4px 6px;border-radius:var(--r-sm);background:var(--surface-2);border:var(--hair) solid var(--border,var(--line));max-width:130px;">
+          <option value="">Link to @…</option>
+          ${allHandles.map(h => `<option value="${esc(h)}">${esc(userOf(h).name)} (${esc(h)})</option>`).join('')}
+        </select>
+        <button type="button" class="btn-secondary btn-sm" data-guest-link="${esc(g.id)}" style="padding:4px 8px;font-size:.78rem;">Link</button>`
+      : '';
+    const remBtn = isLocked
+      ? `<span class="handle" title="Part of existing expenses or settlements" style="font-size:.78rem;">In use</span>`
+      : `<button type="button" class="action-btn icon-only" data-guest-remove="${idx}" title="Remove guest" aria-label="Remove guest" style="min-height:28px;padding:0 6px;">${ICON_DELETE}</button>`;
+
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--surface-2);border-radius:var(--r-sm);margin-top:6px;">
+      <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span class="avatar hue" style="--hue:${hueOf(g.id)};width:24px;height:24px;font-size:.72rem;">${esc((g.name || 'G').charAt(0).toUpperCase())}</span>
+        <b style="font-size:.9rem;overflow-wrap:anywhere;">${esc(g.name)}</b>
+        <span class="audience-pill">Guest</span>
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+        ${linkOpts}
+        ${remBtn}
+      </span>
+    </div>`;
+  }).join('');
+}
+
+function addGuestFromInput() {
+  const inp = $('tabGuestNameInput');
+  const er = $('tabFormError');
+  if (!inp) return;
+  const name = inp.value.trim().slice(0, 50);
+  if (!name) return;
+  if (modalGuests.some(g => g.name.toLowerCase() === name.toLowerCase())) {
+    er.textContent = `A guest named "${name}" is already added.`;
+    er.hidden = false;
+    return;
+  }
+  er.hidden = true;
+  modalGuests.push({ id: newGuestId(), name });
+  inp.value = '';
+  renderModalGuests();
+  inp.focus();
+}
+
 function openTabFormModal(tabId) {
   editingTabId = tabId || null;
   const t = editingTabId ? findTab(editingTabId) : null;
@@ -3088,14 +3184,15 @@ function openTabFormModal(tabId) {
   $('tabFormError').hidden = true;
 
   const selected = new Set(t ? (t.members || []) : [me.handle]);
-  const locked = new Set();
+  modalLockedIds = new Set();
   if (t) {
-    locked.add(t.creator);
-    (t.expenses || []).forEach(e => { locked.add(e.paidBy); (e.splits || []).forEach(s => locked.add(s.handle)); });
-    (t.settlements || []).forEach(s => { locked.add(s.from); locked.add(s.to); });
+    modalLockedIds.add(t.creator);
+    (t.expenses || []).forEach(e => { modalLockedIds.add(e.paidBy); (e.splits || []).forEach(s => modalLockedIds.add(s.handle)); });
+    (t.settlements || []).forEach(s => { modalLockedIds.add(s.from); modalLockedIds.add(s.to); });
   } else {
-    locked.add(me.handle);
+    modalLockedIds.add(me.handle);
   }
+  modalGuests = t ? (t.guests || []).map(g => Object.assign({}, g)) : [];
 
   const allHandles = directory.map(d => d[0]);
   selected.forEach(h => { if (!allHandles.includes(h)) allHandles.push(h); });
@@ -3103,7 +3200,7 @@ function openTabFormModal(tabId) {
   $('tabMembersPicker').innerHTML = allHandles.map(h => {
     const u = userOf(h);
     const isChecked = selected.has(h);
-    const isLocked = locked.has(h);
+    const isLocked = modalLockedIds.has(h);
     return `<label class="member-pick">
       <span style="display:flex;align-items:center;gap:8px;min-width:0;">
         ${avatarHTML(u, false, 'xs')}
@@ -3112,6 +3209,66 @@ function openTabFormModal(tabId) {
       <input type="checkbox" name="tabMember" value="${esc(h)}"${isChecked ? ' checked' : ''}${isLocked ? ' disabled' : ''}>
     </label>`;
   }).join('');
+
+  let gBox = $('tabGuestsBox');
+  if (!gBox) {
+    gBox = document.createElement('div');
+    gBox.id = 'tabGuestsBox';
+    gBox.style.marginTop = '12px';
+    gBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <label for="tabGuestNameInput" style="font-size:.86rem;font-weight:600;">Guests (non-Pulse friends)</label>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="tabGuestNameInput" maxlength="50" placeholder="Add guest name (e.g. Miggy)" style="flex:1;">
+        <button type="button" class="btn-secondary btn-sm" id="addGuestBtn">Add Guest</button>
+      </div>
+      <div id="tabGuestsList"></div>`;
+    $('tabMembersPicker').insertAdjacentElement('afterend', gBox);
+
+    $('addGuestBtn').addEventListener('click', addGuestFromInput);
+    $('tabGuestNameInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addGuestFromInput();
+      }
+    });
+    gBox.addEventListener('click', async e => {
+      const remBtn = e.target.closest('[data-guest-remove]');
+      if (remBtn) {
+        const idx = Number(remBtn.dataset.guestRemove);
+        if (idx >= 0 && idx < modalGuests.length) {
+          modalGuests.splice(idx, 1);
+          renderModalGuests();
+        }
+        return;
+      }
+      const linkBtn = e.target.closest('[data-guest-link]');
+      if (linkBtn && editingTabId) {
+        const gid = linkBtn.dataset.guestLink;
+        const sel = gBox.querySelector(`select[data-link-select="${CSS.escape(gid)}"]`);
+        const targetHandle = sel ? sel.value : '';
+        if (!targetHandle) {
+          const er = $('tabFormError');
+          er.textContent = 'Choose a Pulse member to link this guest to.';
+          er.hidden = false;
+          return;
+        }
+        const gObj = modalGuests.find(x => x.id === gid);
+        const ok = await confirmDialog(
+          `Link ${gObj ? gObj.name : 'guest'} to ${targetHandle}?`,
+          `All expenses and settlements for ${gObj ? gObj.name : 'this guest'} will transfer to ${targetHandle}.`,
+          'Link Member'
+        );
+        if (!ok) return;
+        const tabId = editingTabId;
+        closeAllModals();
+        queue(() => ({ action: 'MERGE_GUEST', tabId: realId(tabId), guestId: gid, targetHandle }), mergeTabAndRender);
+      }
+    });
+  }
+
+  $('tabGuestNameInput').value = '';
+  renderModalGuests();
 
   openModal('tabFormModal');
   setTimeout(() => $('tabTitleInput').focus(), 40);
@@ -3133,6 +3290,10 @@ $('addCircleMembersBtn').addEventListener('click', () => {
 
 $('tabForm').addEventListener('submit', e => {
   e.preventDefault();
+  if ($('tabGuestNameInput') && $('tabGuestNameInput').value.trim()) {
+    addGuestFromInput();
+    if (!$('tabFormError').hidden) return;
+  }
   const title = $('tabTitleInput').value.trim();
   const er = $('tabFormError'); er.hidden = true;
   if (!title) { er.textContent = 'Enter a name for this split.'; er.hidden = false; return; }
@@ -3140,8 +3301,9 @@ $('tabForm').addEventListener('submit', e => {
   document.querySelectorAll('#tabMembersPicker input[type="checkbox"]:checked').forEach(cb => {
     if (!members.includes(cb.value)) members.push(cb.value);
   });
-  if (members.length < 2) {
-    er.textContent = 'Select at least 1 other member to split with.';
+  const guests = modalGuests.map(g => ({ id: g.id, name: g.name }));
+  if (members.length + guests.length < 2) {
+    er.textContent = 'Select at least 1 other member or add a guest to split with.';
     er.hidden = false;
     return;
   }
@@ -3151,20 +3313,21 @@ $('tabForm').addEventListener('submit', e => {
     if (t) {
       t.title = title;
       t.members = members;
+      t.guests = guests;
       rerender();
       const id = t.id;
-      queue(() => ({ action: 'UPDATE_TAB', tabId: realId(id), title, members }), mergeTabAndRender);
+      queue(() => ({ action: 'UPDATE_TAB', tabId: realId(id), title, members, guests }), mergeTabAndRender);
     }
   } else {
     const currency = $('tabCurrencyInput').value || 'PHP';
     const tmpTab = {
       id: 'tmp_tab_' + Date.now(), title, currency, creator: me.handle, status: 'OPEN',
-      created: new Date().toISOString(), members, expenses: [], settlements: []
+      created: new Date().toISOString(), members, guests, expenses: [], settlements: []
     };
     getawayTabs.unshift(tmpTab);
     openGetawayTab(tmpTab.id);
     const clientId = typeof newClientId === 'function' ? newClientId('tab_') : undefined;
-    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members }, clientId ? { clientId } : {}),
+    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members, guests }, clientId ? { clientId } : {}),
       (res, last) => {
         if (res.tab) {
           idMap[tmpTab.id] = res.tab.id;
@@ -3244,10 +3407,11 @@ function renderExpSplitRows(presetMap) {
     });
   }
 
-  $('expSplitRows').innerHTML = (t.members || []).map(h => {
-    const u = userOf(h);
+  const participants = allTabParticipants(t);
+  $('expSplitRows').innerHTML = participants.map(h => {
+    const u = participantOf(t, h);
     const st = existing[h] || { checked: true, val: expSplitMode === 'shares' ? '1' : '' };
-    const label = h === me.handle ? u.name + ' (You)' : u.name;
+    const label = h === me.handle ? u.name + ' (You)' : (u.isGuest ? u.name + ' (Guest)' : u.name);
     if (expSplitMode === 'equal') {
       return `<div class="split-row" data-handle="${esc(h)}">
         <label><input type="checkbox"${st.checked ? ' checked' : ''}><span>${esc(label)}</span></label>
@@ -3303,7 +3467,7 @@ function recalcExpSplits() {
       if (pv) pv.textContent = checked ? fmtMoney(PulseMoney.fromMinor(m, cur), cur) : '—';
     });
     sumEl.classList.toggle('bad', n === 0);
-    sumEl.textContent = n ? `${n} member${n === 1 ? '' : 's'} selected` : 'Select at least 1 person';
+    sumEl.textContent = n ? `${n} participant${n === 1 ? '' : 's'} selected` : 'Select at least 1 person';
   } else if (expSplitMode === 'exact') {
     let enteredMinor = 0;
     rows.forEach(r => {
@@ -3356,6 +3520,7 @@ function openExpenseModal(expId) {
   const zeroDec = PulseMoney.decimalsOf(t.currency) === 0;
   editingExpenseId = expId || null;
   const exp = editingExpenseId ? (t.expenses || []).find(e => String(e.id) === String(editingExpenseId)) : null;
+  const participants = allTabParticipants(t);
 
   $('expenseModalTitle').textContent = exp ? 'Edit Expense' : 'Add Expense';
   $('expenseSaveBtn').textContent = exp ? 'Save Changes' : 'Add Expense';
@@ -3369,9 +3534,10 @@ function openExpenseModal(expId) {
   amtInput.value = exp ? PulseMoney.fromMinor(PulseMoney.readMinor(exp, t.currency), t.currency) : '';
   $('expenseError').hidden = true;
 
-  $('expPaidByInput').innerHTML = (t.members || []).map(h => {
-    const u = userOf(h);
-    return `<option value="${esc(h)}">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</option>`;
+  $('expPaidByInput').innerHTML = participants.map(h => {
+    const u = participantOf(t, h);
+    const label = h === me.handle ? u.name + ' (You)' : (u.isGuest ? u.name + ' (Guest)' : u.name);
+    return `<option value="${esc(h)}">${esc(label)}</option>`;
   }).join('');
   $('expPaidByInput').value = exp ? exp.paidBy : me.handle;
 
@@ -3385,7 +3551,7 @@ function openExpenseModal(expId) {
   if (exp) {
     const splitMap = {};
     (exp.splits || []).forEach(s => { splitMap[s.handle] = s; });
-    (t.members || []).forEach(h => {
+    participants.forEach(h => {
       const s = splitMap[h];
       if (exp.splitType === 'equal') preset[h] = { checked: !!s, val: '' };
       else if (exp.splitType === 'exact') preset[h] = { checked: !!s, val: s ? String(PulseMoney.fromMinor(PulseMoney.readMinor(s, t.currency), t.currency)) : '' };
@@ -3393,7 +3559,7 @@ function openExpenseModal(expId) {
     });
     expSplitMode = exp.splitType || 'equal';
   } else {
-    (t.members || []).forEach(h => { preset[h] = { checked: true, val: '1' }; });
+    participants.forEach(h => { preset[h] = { checked: true, val: '1' }; });
     expSplitMode = 'equal';
   }
   document.querySelectorAll('#expSplitModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.splitMode === expSplitMode));
@@ -3562,10 +3728,10 @@ function showExpenseHistory(expId) {
   const e = (t.expenses || []).find(x => String(x.id) === String(expId));
   if (!e || !e.edits || !e.edits.length) return;
   const curExpAmt = PulseMoney.fromMinor(PulseMoney.readMinor(e, t.currency), t.currency);
-  let html = `<div class="history-item"><div class="history-time">Current Version</div><div><b>${esc(e.title)}</b> — ${esc(fmtMoney(curExpAmt, t.currency))} (paid by ${esc(userOf(e.paidBy).name)})</div></div>`;
+  let html = `<div class="history-item"><div class="history-time">Current Version</div><div><b>${esc(e.title)}</b> — ${esc(fmtMoney(curExpAmt, t.currency))} (paid by ${esc(participantOf(t, e.paidBy).name)})</div></div>`;
   e.edits.slice().reverse().forEach(ed => {
     const edAmt = PulseMoney.fromMinor(PulseMoney.readMinor(ed, t.currency), t.currency);
-    html += `<div class="history-item"><div class="history-time">Edited by ${esc(userOf(ed.by).name)} • ${formatTime(ed.time)}</div><div>Previous: <b>${esc(ed.title)}</b> — ${esc(fmtMoney(edAmt, t.currency))} (paid by ${esc(userOf(ed.paidBy).name)})</div></div>`;
+    html += `<div class="history-item"><div class="history-time">Edited by ${esc(userOf(ed.by).name)} • ${formatTime(ed.time)}</div><div>Previous: <b>${esc(ed.title)}</b> — ${esc(fmtMoney(edAmt, t.currency))} (paid by ${esc(participantOf(t, ed.paidBy).name)})</div></div>`;
   });
   $('modalHistoryContent').innerHTML = html;
   openModal('historyModal');
@@ -3576,14 +3742,16 @@ function openSettleModal(fromHandle, toHandle, amt) {
   const t = findTab(activeTabId);
   if (!t) return;
   const zeroDec = PulseMoney.decimalsOf(t.currency) === 0;
-  const opts = (t.members || []).map(h => {
-    const u = userOf(h);
-    return `<option value="${esc(h)}">${esc(h === me.handle ? u.name + ' (You)' : u.name)}</option>`;
+  const participants = allTabParticipants(t);
+  const opts = participants.map(h => {
+    const u = participantOf(t, h);
+    const label = h === me.handle ? u.name + ' (You)' : (u.isGuest ? u.name + ' (Guest)' : u.name);
+    return `<option value="${esc(h)}">${esc(label)}</option>`;
   }).join('');
   $('stlFromInput').innerHTML = opts;
   $('stlToInput').innerHTML = opts;
   $('stlFromInput').value = fromHandle || me.handle;
-  const fallbackTo = (t.members || []).find(h => h !== $('stlFromInput').value) || me.handle;
+  const fallbackTo = participants.find(h => h !== $('stlFromInput').value) || me.handle;
   $('stlToInput').value = toHandle || fallbackTo;
   $('stlAmountLabel').textContent = `Amount (${t.currency})`;
   const stlAmt = $('stlAmountInput');
@@ -3614,7 +3782,7 @@ $('settleForm').addEventListener('submit', e => {
   }
   const note = $('stlNoteInput').value.trim();
 
-  if (from === to) { er.textContent = 'Payer and recipient must be different people.'; er.hidden = false; return; }
+  if (from === to) { er.textContent = 'Payer and recipient must be different participants.'; er.hidden = false; return; }
   if (!(amountMinor > 0)) { er.textContent = 'Enter a valid settlement amount.'; er.hidden = false; return; }
 
   const amount = PulseMoney.fromMinor(amountMinor, t.currency);
