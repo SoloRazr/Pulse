@@ -2392,7 +2392,7 @@ function updateTabbar() {
     return Math.abs(computeTabLedger(t).nets[me.handle] || 0) > eps;
   });
   $('tabsDot').hidden = !hasUnsettled;
-}
+
 function tagRegex(tag) { return new RegExp('(^|[^A-Za-z0-9_])#' + tag + '(?![A-Za-z0-9_])', 'i'); }
 function updateTagBar() {
   $('tagBar').hidden = !activeTag;
