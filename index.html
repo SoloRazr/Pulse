@@ -573,6 +573,11 @@ main {
 .reply-edit-input { width: 100%; min-height: 64px; max-height: 200px; padding: 8px 10px; background: var(--surface-2); border: var(--hair) solid var(--border, var(--line)); border-radius: var(--r-sm); outline: 0; font-size: .95rem; line-height: 1.5; resize: none; }
 .reply-edit-input:focus { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .reply-edit-bar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+/*----Recirculate----*/
+.recirc-banner { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--muted); font-size: .78rem; font-weight: 600; }
+.recirc-banner svg { width: 13px; height: 13px; stroke-width: 2; flex-shrink: 0; }
+
 </style>
 </head>
 <body>
@@ -2367,6 +2372,12 @@ function postCardHTML(post, opts) {
   const rx = post.reactions || {}, mine = post.myReaction || null;
   const aud = String(post.audience || 'Public');
   const audCls = aud === 'Circle' ? ' circle' : aud === 'Followers' ? ' followers' : '';
+  const isRecircOnProfile = !opts.thread && viewingProfileHandle &&
+    String(post.handle || '').toLowerCase() !== String(viewingProfileHandle).toLowerCase();
+  const recircUser = isRecircOnProfile ? userOf(viewingProfileHandle) : null;
+  const recircBanner = isRecircOnProfile
+    ? `<div class="recirc-banner">${ICON_RECIRC}<span>${String(viewingProfileHandle).toLowerCase() === String(me.handle || '').toLowerCase() ? 'You recirculated' : `${esc(recircUser.name)} recirculated`}</span></div>`
+    : '';
   let reactions = '';
   if (isOwner || tmp) {
     const earned = REACTION_DEFS.filter(r => rx[r.k] > 0).map(r => `<span class="chip static" title="${r.label}">${r.icon}<span>${r.label}</span><b>${rx[r.k]}</b></span>`).join('');
@@ -2378,7 +2389,7 @@ function postCardHTML(post, opts) {
     }).join('') + '</div>';
   }
   const bodyHTML = post.content ? `<div class="post-content"${open}>${richText(post.content)}</div>` : '';
-  return `<article class="card post-card${tmp ? ' pending' : ''}"><div class="post-header">${avatarHTML(u, true)}
+  return `<article class="card post-card${tmp ? ' pending' : ''}">${recircBanner}<div class="post-header">${avatarHTML(u, true)}
     <div class="post-id"><div class="username-row"><button class="display-name" data-action="profile" data-handle="${esc(u.handle)}">${esc(u.name)}</button>
     <span class="handle">${esc(u.handle)}</span>${u.reputation ? `<span class="reputation-badge" title="Computed from the reactions this member's posts received">${esc(u.reputation)}</span>` : ''}</div>
     <div class="post-meta"${open}>${tmp ? 'Publishing…' : formatTime(post.timestamp)} • Audience: <span class="audience-pill${audCls}">${esc(aud)}</span></div></div>
@@ -2396,7 +2407,13 @@ function renderTimeline(filterHandle) {
   updateTagBar();
   $('feedHint').hidden = !(currentFeed === 'curated' && !filterHandle);
   let list = (filterHandle ? allPosts() : posts).filter(canViewPost);
-  if (filterHandle) list = list.filter(p => p.handle === filterHandle);
+  if (filterHandle) {
+    const fh = String(filterHandle).toLowerCase();
+    list = list.filter(p =>
+      String(p.handle || '').toLowerCase() === fh ||
+      (Array.isArray(p.recirculators) && p.recirculators.some(h => String(h).toLowerCase() === fh))
+    );
+  }
   if (activeTag) { const rx = tagRegex(activeTag); list = list.filter(p => rx.test(p.content)); }
   list.sort((a, b) => {
     if (currentFeed === 'chronological' || filterHandle) return toTime(b.timestamp) - toTime(a.timestamp);
@@ -2456,6 +2473,9 @@ function toggleRecirculate(id) {
   if (!p || isTmp(id)) return;
   p.iRecirculated = !p.iRecirculated;
   p.recirculates = Math.max(0, (p.recirculates || 0) + (p.iRecirculated ? 1 : -1));
+  const by = Array.isArray(p.recirculators) ? p.recirculators.filter(h => h !== me.handle) : [];
+  if (p.iRecirculated) by.push(me.handle);
+  p.recirculators = by;
   rerender();
   const on = p.iRecirculated;
   queue(() => ({ action: 'SET_RECIRCULATE', id: realId(id), on }), mergeAndRender);
