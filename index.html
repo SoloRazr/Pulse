@@ -370,6 +370,20 @@ main {
 
 .nudge { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); font-size: .9rem; }
 
+.splits-banner {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 14px; border: 0; border-radius: var(--r-md);
+  background: var(--accent-soft); color: var(--text);
+  text-align: left; font-size: .88rem;
+  transition: background-color .15s, transform .1s;
+}
+.splits-banner:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.splits-banner:active { transform: scale(.99); }
+.splits-banner-ico { display: inline-flex; color: var(--accent); flex-shrink: 0; }
+.splits-banner-ico svg { width: 16px; height: 16px; stroke-width: 2; }
+.splits-banner-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.splits-banner-cta { font-family: var(--font-display); font-weight: 700; font-size: .82rem; color: var(--accent); white-space: nowrap; flex-shrink: 0; }  
+
 /* Tab bar (5 items: Home, Search, Splits, Activity, Me) */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border-top: var(--hair) solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
@@ -758,6 +772,8 @@ main {
         <span>Add a recovery passphrase so you can sign back in if this browser forgets you.</span>
         <button class="btn-primary btn-sm" id="nudgeBtn" type="button">Set it now</button>
       </div>
+
+      <button type="button" class="splits-banner" id="splitsBanner" hidden></button>
 
       <div class="card composer">
         <textarea id="postContent" rows="3" maxlength="500" placeholder="What's happening?"></textarea>
@@ -2328,12 +2344,47 @@ function goTab(name) {
   navigate({ tab: name }, { replace: onTab && navDepth > 0 });
   if (name === 'search') setTimeout(() => $('searchInput').focus(), 60);
 }
+function updateSplitsBanner(unsettled) {
+  const el = $('splitsBanner');
+  if (!el) return;
+  if (!unsettled || !unsettled.length) {
+    el.hidden = true;
+    return;
+  }
+  if (unsettled.length === 1) {
+    const t = unsettled[0];
+    const netMinor = computeTabLedger(t).netsMinor[me.handle] || 0;
+    const amt = fmtMoney(PulseMoney.fromMinor(Math.abs(netMinor), t.currency), t.currency);
+    const status = netMinor < 0 ? `You owe ${amt}` : `You’re owed ${amt}`;
+    el.dataset.action = 'open-tab';
+    el.dataset.id = String(t.id);
+    el.innerHTML = `<span class="splits-banner-ico">${ICON_RECEIPT}</span>
+      <span class="splits-banner-text"><b>${esc(t.title)}</b> · ${esc(status)}</span>
+      <span class="splits-banner-cta">View Split →</span>`;
+  } else {
+    delete el.dataset.id;
+    el.dataset.action = 'open-tabs-hub';
+    el.innerHTML = `<span class="splits-banner-ico">${ICON_RECEIPT}</span>
+      <span class="splits-banner-text"><b>${unsettled.length} unsettled Splits</b></span>
+      <span class="splits-banner-cta">View Splits →</span>`;
+  }
+  el.hidden = false;
+}
+
 function updateTabbar() {
   const cur = (threadPostId || activeTabId) ? '' : viewingProfileHandle ? (viewingProfileHandle === me.handle ? 'me' : '') : tab;
   document.querySelectorAll('.tab').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === cur);
     if (b.dataset.tab === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
+  $('activityDot').hidden = !(activity.unread > 0);
+  const unsettled = me ? getawayTabs.filter(t => {
+    if (t.status !== 'OPEN') return false;
+    return (computeTabLedger(t).netsMinor[me.handle] || 0) !== 0;
+  }) : [];
+  $('tabsDot').hidden = !unsettled.length;
+  updateSplitsBanner(unsettled);
+}
   $('activityDot').hidden = !(activity.unread > 0);
   const hasUnsettled = me && getawayTabs.some(t => {
     if (t.status !== 'OPEN') return false;
@@ -5057,6 +5108,7 @@ function handleActionClick(e) {
   /* Splits actions */
   else if (action === 'new-tab') openTabFormModal(null);
   else if (action === 'open-tab') openGetawayTab(id);
+  else if (action === 'open-tabs-hub') goTab('tabs');  
   else if (action === 'edit-tab') openTabFormModal(id);
   else if (action === 'toggle-tab-archive') toggleTabArchive(id);
   else if (action === 'tab-sub') { tabSubView = el.dataset.sub; renderTabDetail(); }
