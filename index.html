@@ -380,7 +380,15 @@ main {
 .splits-banner:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .splits-banner:active { transform: scale(.99); }
 .splits-banner-ico { display: inline-flex; color: var(--accent); flex-shrink: 0; }
-.splits-banner-ico svg { width: 16px; height: 16px; stroke-width: 2; }
+.splits-banner-ico svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .splits-banner-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .splits-banner-cta { font-family: var(--font-display); font-weight: 700; font-size: .82rem; color: var(--accent); white-space: nowrap; flex-shrink: 0; }  
 
