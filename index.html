@@ -114,17 +114,66 @@ button { cursor: pointer; background: none; border: 0; }
 .center-screen { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
 .boot { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--muted); text-align: center; }
 .boot .btn-secondary { background: var(--surface); box-shadow: var(--shadow-sm); }
-.auth-card { width: 100%; max-width: 400px; padding: 24px; gap: 14px; }
+
+.auth-card {
+  width: 100%; max-width: 400px; padding: 28px 24px; gap: 16px;
+  border: 0;
+  box-shadow: 0 14px 34px -10px rgba(28, 22, 18, 0.09), 0 2px 8px -2px rgba(28, 22, 18, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  .auth-card { box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.55), 0 2px 10px -2px rgba(0, 0, 0, 0.35); }
+}
+[data-theme="dark"] .auth-card, .dark .auth-card {
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.55), 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+}
+
+.auth-head { display: flex; flex-direction: column; gap: 6px; }
 .auth-card h1 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.25; }
-.muted { color: var(--muted); font-size: 0.95rem; }
+.muted { color: var(--muted); font-size: 0.94rem; line-height: 1.45; }
+
+.auth-card .form-group { display: flex; flex-direction: column; gap: 6px; }
+.auth-card .form-group label { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+.auth-card input[type="text"],
+.auth-card input[type="password"] {
+  width: 100%; min-height: 48px; padding: 0 14px;
+  background: var(--surface-2); color: var(--text);
+  border: 0; border-radius: var(--r-md); outline: 0;
+  font-size: 0.96rem; transition: box-shadow .15s;
+}
+.auth-card input[type="text"]:focus,
+.auth-card input[type="password"]:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+
 .code-input {
-  width: 100%; min-height: 52px; text-align: center; letter-spacing: .14em; text-transform: uppercase;
-  font-family: var(--font-display); font-size: 1.2rem; font-weight: 700;
-  background: var(--surface-2); border: 0; border-radius: var(--r-md); outline: 0;
+  width: 100%; min-height: 50px; padding: 0 16px;
+  text-align: left; letter-spacing: .14em; text-transform: uppercase;
+  font-family: var(--font-display); font-size: 1.12rem; font-weight: 700;
+  background: var(--surface-2); color: var(--text);
+  border: 0; border-radius: var(--r-md); outline: 0;
   transition: box-shadow .15s;
 }
+.code-input::placeholder { letter-spacing: .12em; font-weight: 600; opacity: .55; }
 .code-input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
-.auth-error { color: var(--danger); font-size: 0.9rem; }
+
+.pass-wrap { position: relative; display: flex; align-items: center; }
+.pass-wrap input { padding-right: 44px; }
+.pass-toggle {
+  position: absolute; right: 6px; width: 34px; height: 34px;
+  display: grid; place-items: center; border-radius: var(--r-md);
+  color: var(--muted); transition: color .15s, background-color .15s;
+}
+.pass-toggle:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+
+.auth-error { color: var(--danger); font-size: 0.88rem; line-height: 1.4; }
+.auth-hint { color: var(--muted); font-size: 0.82rem; line-height: 1.4; text-align: center; }
+.auth-switch {
+  padding-top: 4px; text-align: center;
+  color: var(--muted); font-size: 0.9rem;
+}
+.link-btn {
+  display: inline; padding: 0; background: none; border: 0;
+  color: var(--accent); font: inherit; font-weight: 700; cursor: pointer;
+}
+.link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Top bar */
 .topbar {
@@ -593,22 +642,42 @@ main {
 <div class="center-screen" id="authView" hidden>
   <form class="card auth-card" id="authForm" autocomplete="off">
     <div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Pulse</div>
-    <h1>Join with your invite code</h1>
-    <p class="muted">Pulse is invite-only. Enter the code your admin sent you. It works once and links this device to your account.</p>
-    <input class="code-input" id="inviteInput" placeholder="XXXXX-XXXXX" maxlength="11" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Invite code">
+    <div class="auth-head">
+      <h1>Join with your invite code</h1>
+      <p class="muted">Pulse is invite-only. Paste the single-use code shared with you to claim your handle.</p>
+    </div>
+    <div class="form-group">
+      <label for="inviteInput">Invite code</label>
+      <input class="code-input" id="inviteInput" placeholder="XXXXX-XXXXX" maxlength="11" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="one-time-code">
+    </div>
     <div class="auth-error" id="authError" role="alert" hidden></div>
     <button class="btn-primary" id="authBtn" type="submit">Join Pulse</button>
-    <button class="btn-secondary" id="toRecover" type="button">Already a member? Sign in</button>
+    <div class="auth-switch">Already a member? <button class="link-btn" id="toRecover" type="button">Sign in</button></div>
   </form>
+
   <form class="card auth-card" id="recoverForm" autocomplete="on" hidden>
     <div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Pulse</div>
-    <h1>Welcome back</h1>
-    <p class="muted">Sign in with your username and the recovery passphrase you chose.</p>
-    <div class="form-group"><label for="recoverHandle">Username</label><input type="text" id="recoverHandle" maxlength="21" placeholder="@yourname" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></div>
-    <div class="form-group"><label for="recoverPass">Recovery passphrase</label><input type="password" id="recoverPass" maxlength="64" autocomplete="current-password"></div>
+    <div class="auth-head">
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in with your username and the recovery passphrase you chose.</p>
+    </div>
+    <div class="form-group">
+      <label for="recoverHandle">Username</label>
+      <input type="text" id="recoverHandle" maxlength="21" placeholder="@yourname" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label for="recoverPass">Recovery passphrase</label>
+      <div class="pass-wrap">
+        <input type="password" id="recoverPass" maxlength="64" placeholder="Enter your recovery words" autocomplete="current-password">
+        <button class="pass-toggle" id="toggleRecoverPass" type="button" aria-label="Show passphrase" aria-pressed="false" title="Show passphrase">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
     <div class="auth-error" id="recoverError" role="alert" hidden></div>
     <button class="btn-primary" id="recoverBtn" type="submit">Sign in</button>
-    <button class="btn-secondary" id="recoverBack" type="button">I have an invite code</button>
+    <p class="auth-hint">Forgot your passphrase? Ask the friend who invited you to request a reset.</p>
+    <div class="auth-switch">Have an invite code? <button class="link-btn" id="recoverBack" type="button">Join Pulse</button></div>
   </form>
 </div>
 
@@ -4860,37 +4929,45 @@ window.addEventListener('popstate', e => {
     applyView({});
   }
 });
+const ICON_EYE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+function setPassVisible(show) {
+  const inp = $('recoverPass'), btn = $('toggleRecoverPass');
+  if (!inp || !btn) return;
+  inp.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  btn.setAttribute('aria-label', show ? 'Hide passphrase' : 'Show passphrase');
+  btn.title = show ? 'Hide passphrase' : 'Show passphrase';
+  btn.innerHTML = show ? ICON_EYE_OFF : ICON_EYE;
+}
+
+$('toggleRecoverPass').addEventListener('click', () => {
+  const inp = $('recoverPass');
+  setPassVisible(inp.type === 'password');
+  inp.focus();
+});
+
 function showAuthMode(mode) {
   const rec = mode === 'recover';
   $('authForm').hidden = rec; $('recoverForm').hidden = !rec;
   $('authError').hidden = true; $('recoverError').hidden = true;
+  setPassVisible(false);
   setTimeout(() => $(rec ? 'recoverHandle' : 'inviteInput').focus(), 40);
 }
-$('toRecover').addEventListener('click', () => showAuthMode('recover'));
-$('recoverBack').addEventListener('click', () => showAuthMode('invite'));
-$('nudgeBtn').addEventListener('click', () => { openProfileModal(); setTimeout(() => $('editPassInput').focus(), 60); });
-$('onboardHandle').addEventListener('input', e => cleanHandleInput(e.target));
-$('recoverHandle').addEventListener('input', e => cleanHandleInput(e.target));
-$('editHandleInput').addEventListener('input', e => cleanHandleInput(e.target));
-$('onboardBack').addEventListener('click', () => signOut(''));
-$('onboardForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const handle = normalizeHandle($('onboardHandle').value), name = $('onboardName').value.trim(), passphrase = $('onboardPass').value;
-  const bad = validateHandle(handle) || (!name ? 'Display name is required.' : '') || validatePass(passphrase);
-  if (bad) { setOnboardError(bad); return; }
-  const btn = $('onboardBtn');
-  btn.disabled = true; btn.textContent = 'Saving…'; setOnboardError('');
-  try {
-    const res = await api({ action: 'CLAIM_HANDLE', token, handle, name, passphrase });
-    if (res.status !== 'success') throw res;
-    await enterFromServer(await fetchData());
-  } catch (err) {
-    if (err && err.code === 'AUTH') { signOut(err.message); return; }
-    setOnboardError((err && err.message) || 'Could not save your username. Check your connection and try again.');
-  } finally {
-    btn.disabled = false; btn.textContent = 'Continue';
-  }
-});
+
+// Prefill ?code=XXXXX-XXXXX from shared invite links
+(() => {
+  const params = new URLSearchParams(location.search);
+  const rawCode = params.get('code');
+  if (!rawCode) return;
+  let v = rawCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+  if (v.length > 5) v = v.slice(0, 5) + '-' + v.slice(5);
+  $('inviteInput').value = v;
+  params.delete('code');
+  const cleanUrl = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+  history.replaceState(null, '', cleanUrl);
+})();
 $('recoverForm').addEventListener('submit', async e => {
   e.preventDefault();
   const handle = normalizeHandle($('recoverHandle').value), passphrase = $('recoverPass').value;
@@ -4902,6 +4979,7 @@ $('recoverForm').addEventListener('submit', async e => {
     const res = await api({ action: 'RECOVER', handle, passphrase });
     if (res.status !== 'success') throw res;
     clearCache(); clearDraft(); $('recoverPass').value = '';
+    setPassVisible(false);
     token = res.token;
     const saved = saveToken(token);
     await enterFromServer(await fetchData());
