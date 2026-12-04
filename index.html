@@ -371,26 +371,64 @@ main {
 .nudge { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); font-size: .9rem; }
 
 .splits-banner {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 11px 14px; border: 0; border-radius: var(--r-md);
-  background: var(--accent-soft); color: var(--text);
-  text-align: left; font-size: .88rem;
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 12px 14px; border: 0; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--text); text-align: left;
+  box-shadow: 0 10px 26px -10px rgba(28, 22, 18, 0.09), 0 2px 6px -2px rgba(28, 22, 18, 0.04);
   transition: background-color .15s, transform .1s;
 }
-.splits-banner:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.splits-banner:active { transform: scale(.99); }
-.splits-banner-ico { display: inline-flex; color: var(--accent); flex-shrink: 0; }
-.splits-banner-ico svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .splits-banner {
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+  }
 }
-.splits-banner-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.splits-banner-cta { font-family: var(--font-display); font-weight: 700; font-size: .82rem; color: var(--accent); white-space: nowrap; flex-shrink: 0; }  
+:root[data-theme="dark"] .splits-banner {
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+}
+.splits-banner:hover { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+.splits-banner:active { transform: scale(.99); }
+
+.splits-banner-ico {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.splits-banner-ico svg {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.splits-banner-body {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.splits-banner-title {
+  font-family: var(--font-display); font-weight: 700; font-size: .92rem; line-height: 1.25;
+  color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.splits-banner-sub {
+  font-size: .82rem; font-weight: 600; line-height: 1.3;
+  color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.splits-banner-sub.pos { color: var(--success); }
+.splits-banner-sub.neg { color: var(--danger); }
+
+.splits-banner-cta {
+  font-family: var(--font-display); font-weight: 700; font-size: .8rem;
+  color: var(--accent); background: var(--surface);
+  padding: 6px 11px; border-radius: 999px;
+  white-space: nowrap; flex-shrink: 0;
+  box-shadow: 0 2px 6px -2px rgba(28, 22, 18, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .splits-banner-cta {
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] .splits-banner-cta {
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+} 
 
 /* Tab bar (5 items: Home, Search, Splits, Activity, Me) */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border-top: var(--hair) solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -2446,17 +2484,24 @@ function updateSplitsBanner(unsettled) {
     const netMinor = computeTabLedger(t).netsMinor[me.handle] || 0;
     const amt = fmtMoney(PulseMoney.fromMinor(Math.abs(netMinor), t.currency), t.currency);
     const status = netMinor < 0 ? `You owe ${amt}` : `You’re owed ${amt}`;
+    const tone = netMinor < 0 ? 'neg' : 'pos';
     el.dataset.action = 'open-tab';
     el.dataset.id = String(t.id);
     el.innerHTML = `<span class="splits-banner-ico">${ICON_RECEIPT}</span>
-      <span class="splits-banner-text"><b>${esc(t.title)}</b> · ${esc(status)}</span>
-      <span class="splits-banner-cta">View Split →</span>`;
+      <span class="splits-banner-body">
+        <span class="splits-banner-title">${esc(t.title)}</span>
+        <span class="splits-banner-sub ${tone}">${esc(status)}</span>
+      </span>
+      <span class="splits-banner-cta">View →</span>`;
   } else {
     delete el.dataset.id;
     el.dataset.action = 'open-tabs-hub';
     el.innerHTML = `<span class="splits-banner-ico">${ICON_RECEIPT}</span>
-      <span class="splits-banner-text"><b>${unsettled.length} unsettled Splits</b></span>
-      <span class="splits-banner-cta">View Splits →</span>`;
+      <span class="splits-banner-body">
+        <span class="splits-banner-title">${unsettled.length} unsettled Splits</span>
+        <span class="splits-banner-sub">Tap to review balances and settle up</span>
+      </span>
+      <span class="splits-banner-cta">View →</span>`;
   }
   el.hidden = false;
 }
