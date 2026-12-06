@@ -950,6 +950,7 @@ main {
                 <option value="Circle">Close Circle</option>
               </select>
             </div>
+          </div>
           <span class="char-count" id="charCount"></span>
           <button class="btn-primary" id="publishBtn" disabled>Publish</button>
         </div>
@@ -2548,13 +2549,6 @@ function updateTabbar() {
   $('tabsDot').hidden = !unsettled.length;
   updateSplitsBanner(unsettled);
 }
-  $('activityDot').hidden = !(activity.unread > 0);
-  const hasUnsettled = me && getawayTabs.some(t => {
-    if (t.status !== 'OPEN') return false;
-    const eps = isZeroDec(t.currency) ? 0.5 : 0.01;
-    return Math.abs(computeTabLedger(t).nets[me.handle] || 0) > eps;
-  });
-  $('tabsDot').hidden = !hasUnsettled;
 
 function tagRegex(tag) { return new RegExp('(^|[^A-Za-z0-9_])#' + tag + '(?![A-Za-z0-9_])', 'i'); }
 function updateTagBar() {
@@ -5285,6 +5279,12 @@ const AUDIENCE_META = {
     icon: ICON_USERS
   }
 };
+
+const AUDIENCE_HINTS = {
+  Public: '',
+  Followers: 'Only people who follow you can see this post.',
+  Circle: 'Only your Close Circle (and mutual follows) can see this post.'
+};  
 
 function updateAudienceHint() {
   const val = $('postAudience').value;
