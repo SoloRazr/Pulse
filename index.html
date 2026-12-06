@@ -2690,7 +2690,7 @@ function postCardHTML(post, opts) {
   return `<article class="card post-card${tmp ? ' pending' : ''}">${recircBanner}<div class="post-header">${avatarHTML(u, true)}
     <div class="post-id"><div class="username-row"><button class="display-name" data-action="profile" data-handle="${esc(u.handle)}">${esc(u.name)}</button>
     <span class="handle">${esc(u.handle)}</span>${u.reputation ? `<span class="reputation-badge" title="Computed from the reactions this member's posts received">${esc(u.reputation)}</span>` : ''}</div>
-    <div class="post-meta"${open}>${tmp ? 'Publishing…' : formatTime(post.timestamp)} • Audience: <span class="audience-pill${audCls}">${esc(aud)}</span></div></div>
+    <div class="post-meta"${open}>${tmp ? 'Publishing…' : formatTime(post.timestamp)} • <span class="audience-pill${audCls}">${esc(aud)}</span></div></div>
     ${post.edits && post.edits.length ? `<button class="edited-pill" data-action="history" data-id="${id}" title="View edit history">Edited</button>` : ''}</div>
     ${bodyHTML}${postMediaHTML(post, id)}${reactions}
     <div class="post-actions">
