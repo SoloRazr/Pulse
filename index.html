@@ -5461,6 +5461,38 @@ function setTheme(mode) {
 $('themeSeg').addEventListener('click', e => { const b = e.target.closest('[data-theme-choice]'); if (b) setTheme(b.dataset.themeChoice); });
 applyTheme(readTheme());
 
+/* ---------- onboarding ---------- */
+$('onboardHandle').addEventListener('input', e => cleanHandleInput(e.target));
+
+$('onboardForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const handle = normalizeHandle($('onboardHandle').value);
+  const name = $('onboardName').value.trim();
+  const passphrase = $('onboardPass').value;
+
+  const bad = validateHandle(handle) || (!name ? 'Enter a display name.' : '') || validatePass(passphrase);
+  if (bad) { setOnboardError(bad); return; }
+
+  const btn = $('onboardBtn');
+  btn.disabled = true; btn.textContent = 'Saving…'; setOnboardError('');
+  try {
+    const claim = await api({ action: 'CLAIM_HANDLE', token, handle, name, passphrase });
+    if (claim.status !== 'success') throw claim;
+
+    const res = await fetchData();
+    if (res.onboarding) throw { message: 'Setup did not complete. Please try again.' };
+    $('onboardPass').value = '';
+    await enterFromServer(res);
+  } catch (err) {
+    if (err && err.code === 'AUTH') { signOut(err.message); return; }
+    setOnboardError((err && err.message) || 'Could not connect. Check your connection and try again.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Continue';
+  }
+});
+
+$('onboardBack').addEventListener('click', () => signOut(''));  
+
 boot();
 </script>
 </body>
