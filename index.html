@@ -1921,31 +1921,64 @@ function fmtMoney(amount, currency) {
   return (val < -threshold ? '-' : '') + sym + formatted;
 }
 
-function mediaSrc(m, size) {
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+function mediaSrc(m) {
   if (!m) return '';
   if (m.previewUrl) return m.previewUrl;
-  if (m.id && localMediaPreviews[m.id]) return localMediaPreviews[m.id];
   if (!m.id) return '';
-  return `https://lh3.googleusercontent.com/d/${encodeURIComponent(m.id)}=w${size || 1024}`;
+  return localMediaPreviews[m.id] || BLANK_IMG;
 }
 
-function resolveDriveMedia(imgEl, mediaId, size) {
-  const step = Number(imgEl.dataset.fb || 0);
-  if (step === 0) {
-    imgEl.dataset.fb = '1';
-    imgEl.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(mediaId)}&sz=w${size || 1024}`;
-    return;
-  }
-  if (step === 1 && token && !localMediaPreviews[mediaId]) {
-    imgEl.dataset.fb = '2';
-    api({ action: 'GET_MEDIA', token, id: mediaId }).then(res => {
-      if (res && res.status === 'success' && res.dataUrl) {
-        localMediaPreviews[mediaId] = res.dataUrl;
-        imgEl.src = res.dataUrl;
-      }
-    }).catch(() => {});
+const mediaInflight = {};
+const mediaQueue = [];
+let mediaActive = 0;
+
+function fetchDriveMedia(id) {
+  if (localMediaPreviews[id]) return Promise.resolve(localMediaPreviews[id]);
+  if (mediaInflight[id]) return mediaInflight[id];
+  mediaInflight[id] = (async () => {
+    try {
+      const cached = await PulseCache.getMedia(id);
+      if (cached) return (localMediaPreviews[id] = URL.createObjectURL(cached));
+      if (!token) return '';
+      const res = await api({ action: 'GET_MEDIA', token, id });
+      if (!res || res.status !== 'success' || !res.dataUrl) return '';
+      try { PulseCache.putMedia(id, await (await fetch(res.dataUrl)).blob()); } catch (e) {}
+      return (localMediaPreviews[id] = res.dataUrl);
+    } catch (e) {
+      return '';
+    } finally {
+      delete mediaInflight[id];
+    }
+  })();
+  return mediaInflight[id];
+}
+
+function loadDriveMedia(imgEl, id) {
+  if (!imgEl || !id) return;
+  if (localMediaPreviews[id]) { imgEl.src = localMediaPreviews[id]; imgEl.dataset.loaded = '1'; return; }
+  if (imgEl.dataset.loaded === 'q') return;
+  imgEl.dataset.loaded = 'q';
+  mediaQueue.push({ imgEl, id });
+  pumpMediaQueue();
+}
+
+function pumpMediaQueue() {
+  while (mediaActive < 3 && mediaQueue.length) {
+    const job = mediaQueue.shift();
+    mediaActive++;
+    fetchDriveMedia(job.id).then(url => {
+      if (url && job.imgEl.isConnected) { job.imgEl.src = url; job.imgEl.dataset.loaded = '1'; }
+      else job.imgEl.removeAttribute('data-loaded'); // allow a retry on the next render
+    }).finally(() => { mediaActive--; pumpMediaQueue(); });
   }
 }
+
+function hydrateMedia() {
+  document.querySelectorAll('img[data-media-id]:not([data-loaded])').forEach(img => loadDriveMedia(img, img.dataset.mediaId));
+}
+new MutationObserver(hydrateMedia).observe(document.getElementById('mainArea'), { childList: true, subtree: true });
 
 function dirEntry(handle) {
   const canon = dirMap[String(handle).toLowerCase()];
@@ -2649,7 +2682,7 @@ function postMediaHTML(post, id) {
   if (!m || (!m.id && !m.previewUrl)) return '';
   const src = mediaSrc(m, 1024);
   const alt = m.alt ? esc(m.alt) : 'Post image';
-  const fallback = m.id ? ` onerror="resolveDriveMedia(this,'${esc(m.id)}',1024)"` : '';
+  const fallback = (m.id && !m.previewUrl) ? ` data-media-id="${esc(m.id)}"` : '';
   const altBtn = m.alt
     ? `<button type="button" class="alt-badge" data-action="show-alt" data-id="${id}" title="View image description" aria-label="View image description">ALT</button>`
     : '';
@@ -2842,9 +2875,10 @@ function openLightboxMedia(mediaObj) {
   if (!mediaObj || (!mediaObj.id && !mediaObj.previewUrl)) return;
   const img = $('lightboxImg');
   const src = mediaSrc(mediaObj, 1600);
-  img.onerror = mediaObj.id ? () => resolveDriveMedia(img, mediaObj.id, 1600) : null;
-  delete img.dataset.fb;
+  img.onerror = null;
+  delete img.dataset.loaded;
   img.src = src;
+  if (mediaObj.id && !mediaObj.previewUrl) loadDriveMedia(img, mediaObj.id);
   img.alt = mediaObj.alt || 'Image';
   const cap = $('lightboxCaption');
   if (mediaObj.alt) { cap.textContent = mediaObj.alt; cap.hidden = false; }
@@ -4515,9 +4549,9 @@ function renderExpReceiptState() {
     wrap.hidden = false;
     remBtn.hidden = false;
   } else if (expExistingReceiptId && !expRemoveExistingReceipt) {
-    img.onerror = () => resolveDriveMedia(img, expExistingReceiptId, 1024);
-    delete img.dataset.fb;
-    img.src = mediaSrc({ id: expExistingReceiptId }, 1024);
+    delete img.dataset.loaded;
+    img.src = mediaSrc({ id: expExistingReceiptId });
+    loadDriveMedia(img, expExistingReceiptId);
     wrap.hidden = false;
     remBtn.hidden = false;
   } else {
