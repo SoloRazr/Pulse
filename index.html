@@ -1936,11 +1936,6 @@ const withTimeout = (p, ms, label) =>
 const mediaInflight = {}, mediaFails = {}, mediaQueue = [];
 let mediaActive = 0;
 
-// TEMPORARY: shows the last image error in the status line so you can read it on the iPhone
-function noteMediaIssue(msg) {
-  try { $('sessionTokenStatus').textContent = 'Image issue: ' + msg; } catch (e) {}
-}
-
 async function toDisplayUrl(dataUrl) {
   try { return URL.createObjectURL(await (await fetch(dataUrl)).blob()); }
   catch (e) { return dataUrl; }
@@ -5568,13 +5563,6 @@ $('onboardForm').addEventListener('submit', async e => {
 
 $('onboardBack').addEventListener('click', () => signOut(''));
 
-// TEMPORARY DEBUG: remove after testing
-setInterval(() => {
-  const all = [...document.querySelectorAll('img[data-media-id]')];
-  const zero = all.filter(i => i.complete && i.naturalWidth === 0).length;
-  const dims = all.map(i => i.naturalWidth + 'x' + i.naturalHeight).join(' ');
-  $('sessionTokenStatus').textContent = `imgs ${all.length} undecoded ${zero} | ${dims}`;
-}, 1500);
 
 boot();
 </script>
