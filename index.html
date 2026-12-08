@@ -1938,7 +1938,7 @@ let mediaActive = 0;
 
 async function toDisplayUrl(dataUrl) {
   try { return URL.createObjectURL(await (await fetch(dataUrl)).blob()); }
-  catch (e) { return dataUrl; }
+  catch (e) { return dataUrl; } // if the blob step fails, fall back to the raw data URL
 }
 
 function fetchDriveMedia(id, skipCache) {
