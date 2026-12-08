@@ -2727,7 +2727,7 @@ function postMediaHTML(post, id) {
   const altBtn = m.alt
     ? `<button type="button" class="alt-badge" data-action="show-alt" data-id="${id}" title="View image description" aria-label="View image description">ALT</button>`
     : '';
-  return `<div class="post-media"><img src="${esc(src)}" alt="${alt}" loading="lazy" data-action="lightbox" data-id="${id}"${fallback}>${altBtn}</div>`;
+  return `<div class="post-media"><img src="${esc(src)}" alt="${alt}" data-action="lightbox" data-id="${id}"${fallback}>${altBtn}</div>`;
 }
 
 function postCardHTML(post, opts) {
