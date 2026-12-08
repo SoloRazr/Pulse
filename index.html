@@ -5566,7 +5566,20 @@ $('onboardForm').addEventListener('submit', async e => {
   }
 });
 
-$('onboardBack').addEventListener('click', () => signOut(''));  
+$('onboardBack').addEventListener('click', () => signOut(''));
+
+// TEMPORARY DEBUG: remove after testing
+setInterval(() => {
+  const all = document.querySelectorAll('img[data-media-id]');
+  let ok = 0, wait = 0, idle = 0;
+  all.forEach(i => {
+    if (i.dataset.loaded === '1') ok++;
+    else if (i.dataset.loaded === 'q') wait++;
+    else idle++;
+  });
+  $('sessionTokenStatus').textContent =
+    `imgs ${all.length} ok ${ok} wait ${wait} idle ${idle} active ${mediaActive} fails ${Object.keys(mediaFails).length}`;
+}, 1500);  
 
 boot();
 </script>
