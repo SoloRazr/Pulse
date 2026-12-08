@@ -1922,6 +1922,7 @@ function fmtMoney(amount, currency) {
 }
 
 const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const MEDIA_CACHE_PREFIX = 'm2:'; // new key space: ignores the Blobs cached by the previous version
 
 function mediaSrc(m) {
   if (!m) return '';
@@ -1930,23 +1931,43 @@ function mediaSrc(m) {
   return localMediaPreviews[m.id] || BLANK_IMG;
 }
 
-const mediaInflight = {};
-const mediaQueue = [];
+const withTimeout = (p, ms, label) =>
+  Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(label)), ms))]);
+const mediaInflight = {}, mediaFails = {}, mediaQueue = [];
 let mediaActive = 0;
 
-function fetchDriveMedia(id) {
+// TEMPORARY: shows the last image error in the status line so you can read it on the iPhone
+function noteMediaIssue(msg) {
+  try { $('sessionTokenStatus').textContent = 'Image issue: ' + msg; } catch (e) {}
+}
+
+async function toDisplayUrl(dataUrl) {
+  try { return URL.createObjectURL(await (await fetch(dataUrl)).blob()); }
+  catch (e) { return dataUrl; }
+}
+
+function fetchDriveMedia(id, skipCache) {
   if (localMediaPreviews[id]) return Promise.resolve(localMediaPreviews[id]);
   if (mediaInflight[id]) return mediaInflight[id];
   mediaInflight[id] = (async () => {
     try {
-      const cached = await PulseCache.getMedia(id);
-      if (cached) return (localMediaPreviews[id] = URL.createObjectURL(cached));
+      if (!skipCache) {
+        let cached = null;
+        try { cached = await withTimeout(PulseCache.getMedia(MEDIA_CACHE_PREFIX + id), 3000, 'cache read timed out'); } catch (e) {}
+        if (typeof cached === 'string' && cached.indexOf('data:image/') === 0) {
+          return (localMediaPreviews[id] = await toDisplayUrl(cached));
+        }
+      }
       if (!token) return '';
-      const res = await api({ action: 'GET_MEDIA', token, id });
-      if (!res || res.status !== 'success' || !res.dataUrl) return '';
-      try { PulseCache.putMedia(id, await (await fetch(res.dataUrl)).blob()); } catch (e) {}
-      return (localMediaPreviews[id] = res.dataUrl);
+      const res = await withTimeout(api({ action: 'GET_MEDIA', token, id }), 30000, 'server timed out');
+      if (!res || res.status !== 'success' || !res.dataUrl) {
+        noteMediaIssue((res && res.message) || 'server returned no image');
+        return '';
+      }
+      PulseCache.putMedia(MEDIA_CACHE_PREFIX + id, res.dataUrl); // plain string: reliable on iOS
+      return (localMediaPreviews[id] = await toDisplayUrl(res.dataUrl));
     } catch (e) {
+      noteMediaIssue((e && (e.message || e.code)) || 'request failed');
       return '';
     } finally {
       delete mediaInflight[id];
@@ -1955,12 +1976,12 @@ function fetchDriveMedia(id) {
   return mediaInflight[id];
 }
 
-function loadDriveMedia(imgEl, id) {
+function loadDriveMedia(imgEl, id, skipCache) {
   if (!imgEl || !id) return;
   if (localMediaPreviews[id]) { imgEl.src = localMediaPreviews[id]; imgEl.dataset.loaded = '1'; return; }
   if (imgEl.dataset.loaded === 'q') return;
   imgEl.dataset.loaded = 'q';
-  mediaQueue.push({ imgEl, id });
+  mediaQueue.push({ imgEl, id, skipCache });
   pumpMediaQueue();
 }
 
@@ -1968,9 +1989,16 @@ function pumpMediaQueue() {
   while (mediaActive < 3 && mediaQueue.length) {
     const job = mediaQueue.shift();
     mediaActive++;
-    fetchDriveMedia(job.id).then(url => {
-      if (url && job.imgEl.isConnected) { job.imgEl.src = url; job.imgEl.dataset.loaded = '1'; }
-      else job.imgEl.removeAttribute('data-loaded'); // allow a retry on the next render
+    fetchDriveMedia(job.id, job.skipCache).then(url => {
+      if (url && job.imgEl.isConnected) {
+        job.imgEl.src = url; job.imgEl.dataset.loaded = '1';
+      } else {
+        job.imgEl.removeAttribute('data-loaded');
+        if (!url) { // retry a few times with a growing delay
+          const n = mediaFails[job.id] = (mediaFails[job.id] || 0) + 1;
+          if (n <= 3) setTimeout(hydrateMedia, 3000 * n);
+        }
+      }
     }).finally(() => { mediaActive--; pumpMediaQueue(); });
   }
 }
@@ -1979,6 +2007,19 @@ function hydrateMedia() {
   document.querySelectorAll('img[data-media-id]:not([data-loaded])').forEach(img => loadDriveMedia(img, img.dataset.mediaId));
 }
 new MutationObserver(hydrateMedia).observe(document.getElementById('mainArea'), { childList: true, subtree: true });
+
+// If a cached image fails to decode, drop it and refetch from the server (once per image)
+$('mainArea').addEventListener('error', e => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.dataset.mediaId || img.src === BLANK_IMG) return;
+  const id = img.dataset.mediaId;
+  if (mediaFails['bad:' + id]) return;
+  mediaFails['bad:' + id] = 1;
+  delete localMediaPreviews[id];
+  img.src = BLANK_IMG;
+  img.removeAttribute('data-loaded');
+  loadDriveMedia(img, id, true);
+}, true);
 
 function dirEntry(handle) {
   const canon = dirMap[String(handle).toLowerCase()];
