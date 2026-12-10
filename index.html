@@ -625,18 +625,27 @@ main {
 }
 .splits-modal-privacy svg { width: 14px; height: 14px; color: var(--accent); }  
 
-.tab-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.tab-hero-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.22; overflow-wrap: anywhere; }
-.tab-hero-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.tab-hero-top { display: flex; flex-direction: column; gap: 12px; }
+.tab-hero-top > div:first-child { min-width: 0; }
+.tab-hero-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.24; overflow-wrap: break-word; word-break: normal; }
+.tab-hero-top .post-meta { margin-top: 4px; }
+.tab-hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tab-hero-actions .btn-secondary.btn-sm { min-height: 34px; padding: 0 12px; font-size: .82rem; }
+@media (min-width: 540px) {
+  .tab-hero-top { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .tab-hero-actions { flex-shrink: 0; }
+}
+
 .tab-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.kpi-box { background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.kpi-box { background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kpi-lbl { font-size: .74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
-.kpi-val { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi-val { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .kpi-val.pos { color: var(--success); }
 .kpi-val.neg { color: var(--danger); }
+
 .tab-subbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.tab-subbar .seg { flex: 1; min-width: 240px; }
-.tab-subbar .seg button { flex: 1; }
+.tab-subbar .seg { flex: 1; min-width: 0; }
+.tab-subbar .seg button { flex: 1; padding: 7px 6px; font-size: .8rem; white-space: nowrap; }
 
 .exp-card { gap: 8px; padding: 14px 16px; }
 .exp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
