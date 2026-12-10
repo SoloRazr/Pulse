@@ -3852,15 +3852,15 @@ function renderTabDetail() {
       <div class="kpi-box"><span class="kpi-lbl">Your Net Balance</span><span class="kpi-val ${myCls}">${esc(myTxt)}</span></div>
     </div>
   </div>
-  <div class="tab-subbar">
+    <div class="tab-subbar">
     <div class="seg">
       <button class="${tabSubView === 'expenses' ? 'active' : ''}" data-action="tab-sub" data-sub="expenses">Expenses (${(t.expenses || []).length})</button>
       <button class="${tabSubView === 'balances' ? 'active' : ''}" data-action="tab-sub" data-sub="balances">Balances</button>
       <button class="${tabSubView === 'totals' ? 'active' : ''}" data-action="tab-sub" data-sub="totals">Totals</button>
       <button class="${tabSubView === 'snaps' ? 'active' : ''}" data-action="tab-sub" data-sub="snaps">Snaps</button>
     </div>
-    $(!isArchived && tabSubView !== 'snaps') ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
-  </div>
+    ${(!isArchived && tabSubView !== 'snaps') ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
+  </div>`;
 
   if (tabSubView === 'expenses') {
     const exps = t.expenses || [];
