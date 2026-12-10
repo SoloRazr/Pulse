@@ -797,8 +797,9 @@ main {
 .snap-by { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 2px 7px; border-radius: 999px; background: rgba(28,24,21,.72); color: #fff; font-size: .68rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lightbox-snapbar { display: flex; gap: 10px; }
 .snap-waiting { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: .85rem; }  
+.snap-develop { align-items: center; text-align: center; padding: 28px 16px; }
+.snap-film { font-size: 2rem; line-height: 1; }
   
-
 </style>
 </head>
 <body>
@@ -1118,6 +1119,16 @@ main {
           <option value="24">24 shots each</option>
           <option value="36">36 shots each</option>
         </select>
+      </div>
+        <div class="form-group" id="tabSnapRevealGroup">
+        <label for="tabSnapRevealInput">Develop photos</label>
+        <select id="tabSnapRevealInput">
+          <option value="NOW">Right away</option>
+          <option value="ARCHIVE">When the getaway is archived</option>
+          <option value="DATE">On a date and time</option>
+        </select>
+        <input type="datetime-local" id="tabSnapRevealAt" hidden>
+        <div class="field-hint" id="tabSnapRevealHint"></div>
       </div>
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -4427,6 +4438,16 @@ function openTabFormModal(tabId) {
   $('tabTitleInput').value = t ? t.title : '';
   $('tabCurrencyGroup').hidden = !!t;
   $('tabSnapRollInput').value = String(t ? (t.snapRoll || 0) : 0);
+  const rv = t ? (t.snapReveal || '') : '';
+  const canReveal = !t || t.creator === me.handle;
+  $('tabSnapRevealInput').value = !rv ? 'NOW' : rv === 'ARCHIVE' ? 'ARCHIVE' : 'DATE';
+  $('tabSnapRevealAt').value = (rv && rv !== 'ARCHIVE') ? toLocalInput(rv) : '';
+  $('tabSnapRevealAt').hidden = $('tabSnapRevealInput').value !== 'DATE';
+  $('tabSnapRevealInput').disabled = !canReveal;
+  $('tabSnapRevealAt').disabled = !canReveal;
+  $('tabSnapRevealHint').textContent = canReveal
+    ? 'Until then, every photo is hidden, including your own, like a real disposable camera.'
+    : 'Only the person who created this getaway can change this.';
   if (!t) $('tabCurrencyInput').value = 'PHP';
   $('tabFormError').hidden = true;
 
@@ -4529,6 +4550,11 @@ $('addCircleMembersBtn').addEventListener('click', () => {
     er.hidden = false;
     return;
   }
+  $('tabSnapRevealInput').addEventListener('change', () => {
+  const isDate = $('tabSnapRevealInput').value === 'DATE', at = $('tabSnapRevealAt');
+  at.hidden = !isDate;
+  if (isDate && !at.value) { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); at.value = toLocalInput(d.toISOString()); }
+});
   $('tabFormError').hidden = true;
   document.querySelectorAll('#tabMembersPicker input[type="checkbox"]').forEach(cb => {
     if (circleSet.has(cb.value)) cb.checked = true;
@@ -4550,6 +4576,15 @@ $('tabForm').addEventListener('submit', e => {
   });
   const guests = modalGuests.map(g => ({ id: g.id, name: g.name }));
   const snapRoll = Number($('tabSnapRollInput').value) || 0;
+  const canReveal = !editingTabId || (findTab(editingTabId) || {}).creator === me.handle;
+  let snapReveal = '';
+  const rm = $('tabSnapRevealInput').value;
+  if (rm === 'ARCHIVE') snapReveal = 'ARCHIVE';
+  else if (rm === 'DATE') {
+    const v = $('tabSnapRevealAt').value;
+    if (!v || isNaN(new Date(v).getTime())) { er.textContent = 'Pick a date and time for the reveal.'; er.hidden = false; return; }
+    snapReveal = new Date(v).toISOString();
+  }
   if (members.length + guests.length < 2) {
     er.textContent = 'Select at least 1 other member or add a guest to split with.';
     er.hidden = false;
@@ -4562,9 +4597,10 @@ $('tabForm').addEventListener('submit', e => {
       t.title = title;
       t.members = members;
       t.guests = guests; t.snapRoll = snapRoll;
+      if (canReveal) t.snapReveal = snapReveal;
       rerender();
       const id = t.id;
-      queue(() => ({ action: 'UPDATE_TAB', tabId: realId(id), title, members, guests, snapRoll }), mergeTabAndRender);
+      queue(() => bject.assign({ action: 'UPDATE_TAB', tabId: realId(id), title, members, guests, snapRoll, snapReveal }, canReveal ? { snapReveal } : {})
     }
   } else {
     const currency = $('tabCurrencyInput').value || 'PHP';
@@ -4575,7 +4611,7 @@ $('tabForm').addEventListener('submit', e => {
     getawayTabs.unshift(tmpTab);
     openGetawayTab(tmpTab.id);
     const clientId = typeof newClientId === 'function' ? newClientId('tab_') : undefined;
-    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members, guests, snapRoll }, clientId ? { clientId } : {}),
+    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members, guests, snapRoll, snapReveal}, clientId ? { clientId } : {}),
       (res, last) => {
         if (res.tab) {
           idMap[tmpTab.id] = res.tab.id;
@@ -5115,8 +5151,9 @@ function snapsViewHTML(t) {
     return `<div class="card"><div class="empty">Snaps is off for this getaway.<br>Turn it on to give everyone a shared disposable camera.</div>
       <button class="btn-primary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" style="align-self:center;">Turn on Snaps</button></div>`;
   }
+  const locked = st.loaded ? st.locked : snapsLocked(t);
   const left = Math.max(0, roll - st.used), canShoot = !archived && !isTmp(t.id) && left > 0, p = st.prep;
-  const saveBtn = !st.snaps.length ? ''
+  const saveBtn = (locked || !st.snaps.length) ? ''
     : (p && p.ready) ? `<button class="btn-primary btn-sm" data-action="snap-share-all">Save ${p.files.length} photos</button>`
     : p ? `<button class="btn-secondary btn-sm" disabled>Preparing ${p.done}/${p.total}…</button>`
     : '<button class="btn-secondary btn-sm" data-action="snap-save-all">Save all</button>';
@@ -5127,7 +5164,7 @@ function snapsViewHTML(t) {
   let html = `<div class="card">
     <div class="snap-head">
       <div><div class="snap-counter">${left} of ${roll} shots left</div>
-      <div class="muted" style="font-size:.82rem;">Everyone gets their own roll. Photos appear here for the whole split.</div></div>
+            <div class="muted" style="font-size:.82rem;">${locked ? 'Photos stay hidden until they are developed.' : 'Everyone gets their own roll. Photos appear here for the whole getaway.'}</div></div>
       <button class="btn-primary btn-sm" data-action="snap-shoot"${canShoot ? '' : ' disabled'}>${left > 0 ? 'Take a photo' : 'Roll finished'}</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -5143,7 +5180,8 @@ function snapsViewHTML(t) {
       : 'These photos are about to be deleted. Save any you want now.'}</span></div>`;
   }
   if (st.error) html += `<div class="auth-error">${esc(st.error)}</div>`;
-  if (!st.loaded && st.loading) html += '<div class="empty">Loading photos…</div>';
+  if (locked) html += developingHTML(t, st);
+  else if (!st.loaded && st.loading) html += '<div class="empty">Loading photos…</div>';
   else if (!st.snaps.length) html += '<div class="card"><div class="empty">No photos yet. Take the first shot!</div></div>';
   else {
     html += '<div class="snap-grid">' + st.snaps.map(s => {
@@ -5171,7 +5209,9 @@ async function loadSnaps(tabId, more) {
       const ids = new Set(fresh.map(s => s.id));
       st.snaps = st.snaps.filter(s => s.pending && !ids.has(s.id)).concat(fresh);
     }
-    st.roll = res.roll; st.used = res.used + outboxCount(tabId); st.total = res.total; st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
+    st.roll = res.roll; st.used = res.used + outboxCount(tabId); st.total = res.total + outboxCount(tabId);
+    st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
+    st.locked = !!res.locked; st.revealAt = res.revealAt || ''; st.used = res.used + outboxCount(tabId); st.total = res.total; st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
   } catch (err) {
     if (err && err.code === 'AUTH') { signOut(err.message); return; }
     st.error = (err && err.message) || 'Could not load photos. Check your connection.';
@@ -5203,6 +5243,27 @@ function compressSnap(file) {
     img.src = url;
   });
 }
+
+function snapsLocked(t) {
+  const m = t.snapReveal;
+  if (!m) return false;
+  if (m === 'ARCHIVE') return t.status !== 'ARCHIVED';
+  const ms = new Date(m).getTime();
+  return !isNaN(ms) && Date.now() < ms;
+}
+const fmtDateTime = (iso) => { const d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); };
+function toLocalInput(iso) {
+  const d = new Date(iso); if (isNaN(d.getTime())) return '';
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function developingHTML(t, st) {
+  const when = t.snapReveal === 'ARCHIVE' ? 'when this getaway is archived' : 'on ' + fmtDateTime(st.revealAt || t.snapReveal);
+  const n = Math.max(0, st.total || 0);
+  return `<div class="card snap-develop"><div class="snap-film">🎞️</div>
+    <div class="exp-title">${n} photo${n === 1 ? '' : 's'} in the can</div>
+    <div class="muted">Everyone's shots stay hidden until they're developed ${esc(when)}.</div></div>`;
+}  
 
 /* ---------- SNAP OUTBOX (survives bad signal and app restarts) ---------- */
 const SNAP_MAX_TRIES = 10;
@@ -5787,7 +5848,7 @@ function handleActionClick(e) {
   else if (action === 'toggle-tab-archive') toggleTabArchive(id);
   else if (action === 'tab-sub') {
     tabSubView = el.dataset.sub; renderTabDetail();
-    if (tabSubView === 'snaps' && !snapState(activeTabId).loaded) loadSnaps(activeTabId, false);
+        if (tabSubView === 'snaps' && (!snapState(activeTabId).loaded || snapState(activeTabId).locked)) loadSnaps(activeTabId, false);
   }
   else if (action === 'new-expense') openExpenseModal(null);
   else if (action === 'edit-expense') openExpenseModal(el.dataset.exp);
