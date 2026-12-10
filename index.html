@@ -4592,16 +4592,25 @@ $('tabForm').addEventListener('submit', e => {
   }
 
   if (editingTabId) {
-    const t = findTab(editingTabId);
-    if (t) {
-      t.title = title;
-      t.members = members;
-      t.guests = guests; t.snapRoll = snapRoll;
-      if (canReveal) t.snapReveal = snapReveal;
-      rerender();
-      const id = t.id;
-      queue(() => bject.assign({ action: 'UPDATE_TAB', tabId: realId(id), title, members, guests, snapRoll, snapReveal }, canReveal ? { snapReveal } : {})
-    }
+  const t = findTab(editingTabId);
+  if (t) {
+    t.title = title;
+    t.members = members;
+    t.guests = guests;
+    t.snapRoll = snapRoll;
+    if (canReveal) t.snapReveal = snapReveal;
+
+    rerender();
+
+    const id = t.id;
+    queue(() =>
+      Object.assign(
+        { action: 'UPDATE_TAB', tabId: realId(id), title, members, guests, snapRoll },
+        canReveal ? { snapReveal } : {}
+      )
+    );
+  }
+}
   } else {
     const currency = $('tabCurrencyInput').value || 'PHP';
     const tmpTab = {
