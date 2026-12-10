@@ -5134,7 +5134,14 @@ function snapsViewHTML(t) {
       <button class="btn-secondary btn-sm" data-action="snap-refresh"${st.loading ? ' disabled' : ''}>${st.loading ? 'Loading…' : 'Refresh'}</button>
       ${saveBtn}
     </div>
-    ${waitingHTML}</div>`;
+    ${waitingHTML}${expiryHTML}</div>`;
+    let expiryHTML = '';
+  if (archived && t.snapExpires) {
+    const days = Math.ceil((new Date(t.snapExpires).getTime() - Date.now()) / 86400000);
+    expiryHTML = `<div class="snap-waiting"><span>${days > 0
+      ? 'Photos are deleted in ' + days + ' day' + (days === 1 ? '' : 's') + ' (' + esc(fmtDate(t.snapExpires)) + '). Save them before then.'
+      : 'These photos are about to be deleted. Save any you want now.'}</span></div>`;
+  }
   if (st.error) html += `<div class="auth-error">${esc(st.error)}</div>`;
   if (!st.loaded && st.loading) html += '<div class="empty">Loading photos…</div>';
   else if (!st.snaps.length) html += '<div class="card"><div class="empty">No photos yet. Take the first shot!</div></div>';
