@@ -230,7 +230,13 @@ main {
 
 /* Buttons */
 .btn-primary, .btn-secondary { font-family: var(--font-display); font-weight: 700; font-size: .9rem; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color .15s, color .15s, transform .1s, box-shadow .15s; }
-.btn-primary { background: var(--accent); color: var(--accent-ink); padding: 0 20px; border-radius: 999px; }
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
 .btn-primary svg, .btn-secondary svg { width: 15px; height: 15px; stroke-width: 2; }
@@ -527,8 +533,27 @@ main {
 
 /* Splits (Isolated Bill Splitting) */
 #tabsView, #tabDetailView { display: flex; flex-direction: column; gap: 14px; }
-.tabs-hub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.tabs-hub-head h1 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
+.tabs-hub-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tabs-hub-head > div:first-child {
+  min-width: 0;
+}
+.tabs-hub-head h1 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.tabs-hub-head .muted {
+  margin-top: 3px;
+  line-height: 1.35;
+}
+.tabs-hub-head .btn-primary {
+  flex-shrink: 0;
+}
 .tab-card { cursor: pointer; gap: 10px; transition: transform .1s, border-color .15s; }
 .tab-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 .tab-card:active { transform: scale(.99); }
