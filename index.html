@@ -643,9 +643,42 @@ main {
 .kpi-val.pos { color: var(--success); }
 .kpi-val.neg { color: var(--danger); }
 
-.tab-subbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.tab-subbar .seg { flex: 1; min-width: 0; }
-.tab-subbar .seg button { flex: 1; padding: 7px 6px; font-size: .8rem; white-space: nowrap; }
+.tab-subbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.tab-subbar .seg {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+.tab-subbar .seg button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 6px;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.tab-subbar > .btn-primary {
+  width: 100%;
+}
+@media (min-width: 540px) {
+  .tab-subbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tab-subbar .seg {
+    flex: 1;
+    width: auto;
+  }
+  .tab-subbar > .btn-primary {
+    width: auto;
+    flex-shrink: 0;
+  }
+}
 
 .exp-card { gap: 8px; padding: 14px 16px; }
 .exp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
