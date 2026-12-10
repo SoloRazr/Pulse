@@ -3859,7 +3859,7 @@ function renderTabDetail() {
       <button class="${tabSubView === 'totals' ? 'active' : ''}" data-action="tab-sub" data-sub="totals">Totals</button>
       <button class="${tabSubView === 'snaps' ? 'active' : ''}" data-action="tab-sub" data-sub="snaps">Snaps</button>
     </div>
-    $(!isArchived && tabSubView !== 'snaps')` ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
+    $(!isArchived && tabSubView !== 'snaps') ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
   </div>
 
   if (tabSubView === 'expenses') {
