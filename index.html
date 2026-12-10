@@ -3860,7 +3860,7 @@ function renderTabDetail() {
       <button class="${tabSubView === 'snaps' ? 'active' : ''}" data-action="tab-sub" data-sub="snaps">Snaps</button>
     </div>
     $(!isArchived && tabSubView !== 'snaps')` ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
-  </div>`;
+  </div>
 
   if (tabSubView === 'expenses') {
     const exps = t.expenses || [];
