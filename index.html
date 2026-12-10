@@ -795,7 +795,9 @@ main {
 .snap-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .snap-tile.pending { opacity: .55; }
 .snap-by { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 2px 7px; border-radius: 999px; background: rgba(28,24,21,.72); color: #fff; font-size: .68rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lightbox-snapbar { display: flex; gap: 10px; }  
+.lightbox-snapbar { display: flex; gap: 10px; }
+.snap-waiting { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: .85rem; }  
+  
 
 </style>
 </head>
@@ -2106,6 +2108,7 @@ async function boot() {
     setStatus('busy', 'Updating…');
     renderMainView();
     restoreDraft();
+    loadSnapOutbox();
   }
   try {
     await enterFromServer(await fetchData());
@@ -2131,6 +2134,9 @@ function signOut(msg) {
   showView('auth');
   showAuthMode('invite');
   setAuthError(msg || '');
+  snapOutbox = []; snapOutboxLoad = null; clearTimeout(snapRetryTimer);
+  Object.keys(snapStates).forEach(k => delete snapStates[k]);
+  Object.keys(snapFull).forEach(k => delete snapFull[k]);
 }
 
 /* ---------- usernames + onboarding ---------- */
@@ -2155,6 +2161,7 @@ async function enterFromServer(res) {
   setStatus('ok', 'Connected');
   renderMainView();
   restoreDraft();
+  loadSnapOutbox();
 }
 
 /* ---------- sign in ---------- */
@@ -5100,6 +5107,10 @@ function snapsViewHTML(t) {
     : (p && p.ready) ? `<button class="btn-primary btn-sm" data-action="snap-share-all">Save ${p.files.length} photos</button>`
     : p ? `<button class="btn-secondary btn-sm" disabled>Preparing ${p.done}/${p.total}…</button>`
     : '<button class="btn-secondary btn-sm" data-action="snap-save-all">Save all</button>';
+  const waiting = outboxCount(t.id);
+  const waitingHTML = waiting
+    ? `<div class="snap-waiting"><span>${waiting} photo${waiting === 1 ? '' : 's'} waiting to upload</span><button class="btn-secondary btn-sm" data-action="snap-retry">Retry now</button></div>`
+    : '';
   let html = `<div class="card">
     <div class="snap-head">
       <div><div class="snap-counter">${left} of ${roll} shots left</div>
@@ -5109,7 +5120,8 @@ function snapsViewHTML(t) {
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-secondary btn-sm" data-action="snap-refresh"${st.loading ? ' disabled' : ''}>${st.loading ? 'Loading…' : 'Refresh'}</button>
       ${saveBtn}
-    </div></div>`;
+    </div>
+    ${waitingHTML}</div>`;
   if (st.error) html += `<div class="auth-error">${esc(st.error)}</div>`;
   if (!st.loaded && st.loading) html += '<div class="empty">Loading photos…</div>';
   else if (!st.snaps.length) html += '<div class="card"><div class="empty">No photos yet. Take the first shot!</div></div>';
@@ -5139,7 +5151,7 @@ async function loadSnaps(tabId, more) {
       const ids = new Set(fresh.map(s => s.id));
       st.snaps = st.snaps.filter(s => s.pending && !ids.has(s.id)).concat(fresh);
     }
-    st.roll = res.roll; st.used = res.used; st.total = res.total; st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
+    st.roll = res.roll; st.used = res.used + outboxCount(tabId); st.total = res.total; st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
   } catch (err) {
     if (err && err.code === 'AUTH') { signOut(err.message); return; }
     st.error = (err && err.message) || 'Could not load photos. Check your connection.';
@@ -5172,6 +5184,40 @@ function compressSnap(file) {
   });
 }
 
+/* ---------- SNAP OUTBOX (survives bad signal and app restarts) ---------- */
+const SNAP_MAX_TRIES = 10;
+const SNAP_ID_OK = /^snp_[a-z0-9]{7,24}$/;
+let snapOutbox = [], snapFlushing = false, snapRetryTimer = null, snapOutboxLoad = null, outboxWrite = Promise.resolve(true);
+const outboxCount = (tabId) => snapOutbox.filter(i => String(i.tabId) === String(tabId)).length;
+
+function persistOutbox() { // serialised, so writes never overlap
+  const run = () => PulseCache.saveOutbox(token, snapOutbox.slice());
+  outboxWrite = outboxWrite.then(run, run);
+  return outboxWrite;
+}
+
+function loadSnapOutbox() { // restores unsent photos after a restart
+  if (!token || !me) return Promise.resolve();
+  if (!snapOutboxLoad) snapOutboxLoad = readSnapOutbox().catch(() => { snapOutboxLoad = null; });
+  return snapOutboxLoad;
+}
+
+async function readSnapOutbox() {
+  const saved = await withTimeout(PulseCache.loadOutbox(token), 4000, 'outbox read timed out');
+  const have = new Set(snapOutbox.map(i => i.snapId));
+  for (const i of saved) {
+    if (!me) return;
+    if (!i || have.has(i.snapId) || !SNAP_ID_OK.test(i.snapId) || !i.tabId || typeof i.photo !== 'string' || typeof i.thumb !== 'string') continue;
+    const at = i.at || new Date().toISOString();
+    snapOutbox.push({ snapId: i.snapId, tabId: i.tabId, photo: i.photo, thumb: i.thumb, at, tries: 0 });
+    const st = snapState(i.tabId);
+    if (!st.snaps.some(s => s.id === i.snapId)) st.snaps.unshift({ id: i.snapId, handle: me.handle, at, thumb: i.thumb, pending: true });
+    snapFull[i.snapId] = await toDisplayUrl(i.photo);
+    renderIfSnaps(i.tabId);
+  }
+  flushSnapOutbox();
+}
+
 async function handleSnapSelect(e) {
   const input = e.target, file = input.files[0];
   input.value = '';
@@ -5184,24 +5230,80 @@ async function handleSnapSelect(e) {
   try { c = await compressSnap(file); }
   catch (err) { setStatus('error', (err && err.message) || 'Could not process that photo.'); return; }
 
-  const tabId = t.id, snapId = newSnapId();
-  const tmp = { id: snapId, handle: me.handle, at: new Date().toISOString(), thumb: c.thumb, pending: true };
+  await loadSnapOutbox(); // make sure earlier unsent photos are loaded before we overwrite the stored list
+  const tabId = t.id, snapId = newSnapId(), at = new Date().toISOString();
+  snapOutbox.push({ snapId, tabId, photo: c.dataUrl, thumb: c.thumb, at, tries: 0 });
+  await persistOutbox(); // saved on the device first
   snapFull[snapId] = await toDisplayUrl(c.dataUrl);
-  st.snaps.unshift(tmp); st.used++; st.total++; st.prep = null;
+  st.snaps.unshift({ id: snapId, handle: me.handle, at, thumb: c.thumb, pending: true });
+  st.used++; st.total++; st.prep = null;
   renderIfSnaps(tabId);
-  queue(() => ({ action: 'ADD_SNAP', tabId: realId(tabId), snapId, photo: c.dataUrl, thumb: c.thumb }),
-    res => {
-      const i = st.snaps.indexOf(tmp);
-      if (i > -1) st.snaps[i] = res.snap;
-      st.used = res.used; renderIfSnaps(tabId);
-    },
-    () => {
-      const i = st.snaps.indexOf(tmp);
-      if (i > -1) st.snaps.splice(i, 1);
-      st.used = Math.max(0, st.used - 1); st.total = Math.max(0, st.total - 1);
-      delete snapFull[snapId]; renderIfSnaps(tabId);
-    });
+  flushSnapOutbox();
 }
+
+function onSnapUploaded(item, res) {
+  const st = snapState(item.tabId), i = st.snaps.findIndex(s => s.id === item.snapId);
+  if (i > -1) st.snaps[i] = res.snap; else st.snaps.unshift(res.snap);
+  st.used = res.used + outboxCount(item.tabId); // server count plus anything still waiting
+  renderIfSnaps(item.tabId);
+}
+
+function onSnapDropped(item, err) {
+  const st = snapState(item.tabId);
+  st.snaps = st.snaps.filter(s => s.id !== item.snapId);
+  st.used = Math.max(0, st.used - 1); st.total = Math.max(0, st.total - 1);
+  delete snapFull[item.snapId];
+  renderIfSnaps(item.tabId);
+  setStatus('error', (err && err.message) || 'A photo could not be uploaded.');
+}
+
+async function flushSnapOutbox(force) {
+  if (snapFlushing || !token || !me) return;
+  clearTimeout(snapRetryTimer);
+  if (force) snapOutbox.forEach(i => { i.tries = 0; });
+  snapFlushing = true;
+  let stalled = false;
+  try {
+    while (!stalled) {
+      const item = snapOutbox.find(i => (i.tries || 0) < SNAP_MAX_TRIES);
+      if (!item) break;
+      setStatus('busy', 'Uploading photo…');
+      try {
+        const res = await withTimeout(
+          api({ action: 'ADD_SNAP', token, tabId: realId(item.tabId), snapId: item.snapId, photo: item.photo, thumb: item.thumb }),
+          90000, 'upload timed out');
+        if (res.status !== 'success') throw res;
+        snapOutbox = snapOutbox.filter(i => i !== item);
+        await persistOutbox();
+        onSnapUploaded(item, res);
+      } catch (err) {
+        if (err && err.code === 'AUTH') { signOut(err.message); return; }
+        const transient = !err || !err.code || err.code === 'ERROR'; // offline, timeout or server hiccup
+        if (transient) { item.tries = (item.tries || 0) + 1; stalled = true; }
+        else {
+          snapOutbox = snapOutbox.filter(i => i !== item);
+          await persistOutbox();
+          onSnapDropped(item, err);
+        }
+      }
+    }
+  } finally { snapFlushing = false; }
+
+  const n = snapOutbox.length;
+  if (!n) { if ($('syncWrap').dataset.state === 'busy') setStatus('ok', 'Saved ' + new Date().toLocaleTimeString()); }
+  else if (snapOutbox.some(i => (i.tries || 0) < SNAP_MAX_TRIES)) {
+    const worst = Math.max.apply(null, snapOutbox.map(i => i.tries || 0));
+    setStatus('busy', n + ' photo' + (n === 1 ? '' : 's') + ' waiting to upload…');
+    snapRetryTimer = setTimeout(() => flushSnapOutbox(), Math.min(120000, 5000 * Math.pow(2, Math.max(0, worst - 1))));
+  } else {
+    setStatus('error', 'Some photos could not upload. Open Snaps and tap Retry now.');
+  }
+  snapOutbox.map(i => i.tabId).forEach(renderIfSnaps);
+  if (activeTabId) renderIfSnaps(activeTabId);
+}
+
+window.addEventListener('online', () => flushSnapOutbox(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) flushSnapOutbox(); });
 
 function fetchSnapFull(id) {
   if (snapFull[id]) return Promise.resolve(snapFull[id]);
@@ -5471,7 +5573,10 @@ $('postImageInput').addEventListener('change', handlePostImageSelect);
 $('removeMediaBtn').addEventListener('click', () => clearComposerMedia(false));
 $('editProfileBtn').addEventListener('click', openProfileModal);
 $('profileForm').addEventListener('submit', saveProfile);
-$('signOutBtn').addEventListener('click', () => signOut('Signed out. Use a new invite code or your recovery passphrase to sign back in.'));
+$('signOutBtn').addEventListener('click', async () => {
+  if (snapOutbox.length && !(await confirmDialog('Sign out with unsent photos?', snapOutbox.length + ' photo(s) have not uploaded yet and will be lost if you sign out.', 'Sign out'))) return;
+  signOut('Signed out. Use a new invite code or your recovery passphrase to sign back in.');
+});
 $('editPostForm').addEventListener('submit', saveEdit);
 $('publishBtn').addEventListener('click', createPost);
 $('postContent').addEventListener('input', e => { autosize(e.target); updateComposerMeta(); saveDraft(); });
@@ -5676,6 +5781,7 @@ function handleActionClick(e) {
   else if (action === 'open-settle') openSettleModal(el.dataset.from, el.dataset.to, el.dataset.amt);
   else if (action === 'del-settlement') deleteSettlement(el.dataset.stl);
   else if (action === 'snap-shoot') $('snapInput').click();
+  else if (action === 'snap-retry') flushSnapOutbox(true);
   else if (action === 'snap-open') openSnap(id);
   else if (action === 'snap-refresh') loadSnaps(activeTabId, false);
   else if (action === 'snap-more') loadSnaps(activeTabId, true);
