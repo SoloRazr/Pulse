@@ -1936,6 +1936,19 @@ function roundCurrency(n, currency) {
   return Math.round((Number(n) || 0) * factor) / factor;
 }
 
+function newClientId(prefix) {
+  let s = '';
+  try {
+    const b = new Uint8Array(12);
+    crypto.getRandomValues(b);
+    b.forEach(x => { s += (x % 36).toString(36); });
+  } catch (e) {
+    while (s.length < 12) s += Math.random().toString(36).slice(2);
+    s = s.slice(0, 12);
+  }
+  return prefix + s;
+}  
+
 function fmtMoney(amount, currency) {
   const cur = currency || 'PHP';
   const sym = CURRENCY_SYMBOLS[cur] || (cur + ' ');
