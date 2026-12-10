@@ -787,6 +787,16 @@ main {
 .recirc-banner { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--muted); font-size: .78rem; font-weight: 600; }
 .recirc-banner svg { width: 13px; height: 13px; stroke-width: 2; flex-shrink: 0; }
 
+/* Snaps */
+.snap-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.snap-counter { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.snap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.snap-tile { position: relative; aspect-ratio: 1; padding: 0; border-radius: var(--r-sm); overflow: hidden; background: var(--surface-2); }
+.snap-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.snap-tile.pending { opacity: .55; }
+.snap-by { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 2px 7px; border-radius: 999px; background: rgba(28,24,21,.72); color: #fff; font-size: .68rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lightbox-snapbar { display: flex; gap: 10px; }  
+
 </style>
 </head>
 <body>
@@ -1099,6 +1109,14 @@ main {
           <option value="VND">VND (₫) — Vietnamese Dong</option>
         </select>
       </div>
+        <div class="form-group">
+        <label for="tabSnapRollInput">Snaps (shared disposable camera)</label>
+        <select id="tabSnapRollInput">
+          <option value="0">Off</option>
+          <option value="24">24 shots each</option>
+          <option value="36">36 shots each</option>
+        </select>
+      </div>
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <label>Members in this split</label>
@@ -1220,10 +1238,16 @@ main {
   <img class="lightbox-img" id="lightboxImg" src="" alt="">
   <div class="lightbox-caption" id="lightboxCaption" hidden></div>
 </div>
+<div class="lightbox-snapbar" id="lightboxSnapBar" hidden>
+   <button type="button" class="btn-secondary btn-sm" id="lightboxSaveBtn">Save</button>
+   <button type="button" class="btn-secondary btn-sm btn-danger" id="lightboxDeleteBtn" hidden>Delete</button>
+</div>
+  
 
 <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" style="display:none;">
 <input type="file" id="postImageInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
 <input type="file" id="expReceiptInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+<input type="file" id="snapInput" accept="image/*" capture="environment" style="display:none;">  
 
 <script src="config.js"></script>
 <script>
@@ -3833,8 +3857,9 @@ function renderTabDetail() {
       <button class="${tabSubView === 'expenses' ? 'active' : ''}" data-action="tab-sub" data-sub="expenses">Expenses (${(t.expenses || []).length})</button>
       <button class="${tabSubView === 'balances' ? 'active' : ''}" data-action="tab-sub" data-sub="balances">Balances</button>
       <button class="${tabSubView === 'totals' ? 'active' : ''}" data-action="tab-sub" data-sub="totals">Totals</button>
+      <button class="${tabSubView === 'snaps' ? 'active' : ''}" data-action="tab-sub" data-sub="snaps">Snaps</button>
     </div>
-    ${!isArchived ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
+    $(!isArchived && tabSubView !== 'snaps')` ? `<button class="btn-primary btn-sm" data-action="new-expense">${ICON_PLUS} Add Expense</button>` : ''}
   </div>`;
 
   if (tabSubView === 'expenses') {
@@ -3997,6 +4022,8 @@ function renderTabDetail() {
     }).join('');
     html += `</div>`;
   }
+
+  if (tabSubView === 'snaps') html += snapsViewHTML(t);
 
   el.innerHTML = html;
 }
@@ -4379,6 +4406,7 @@ function openTabFormModal(tabId) {
   $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Create Split';
   $('tabTitleInput').value = t ? t.title : '';
   $('tabCurrencyGroup').hidden = !!t;
+  $('tabSnapRollInput').value = String(t ? (t.snapRoll || 0) : 0);
   if (!t) $('tabCurrencyInput').value = 'PHP';
   $('tabFormError').hidden = true;
 
@@ -4501,6 +4529,7 @@ $('tabForm').addEventListener('submit', e => {
     if (!members.includes(cb.value)) members.push(cb.value);
   });
   const guests = modalGuests.map(g => ({ id: g.id, name: g.name }));
+  const snapRoll = Number($('tabSnapRollInput').value) || 0;
   if (members.length + guests.length < 2) {
     er.textContent = 'Select at least 1 other member or add a guest to split with.';
     er.hidden = false;
@@ -4512,10 +4541,10 @@ $('tabForm').addEventListener('submit', e => {
     if (t) {
       t.title = title;
       t.members = members;
-      t.guests = guests;
+      t.guests = guests; t.snapRoll = snapRoll;
       rerender();
       const id = t.id;
-      queue(() => ({ action: 'UPDATE_TAB', tabId: realId(id), title, members, guests }), mergeTabAndRender);
+      queue(() => ({ action: 'UPDATE_TAB', tabId: realId(id), title, members, guests, snapRoll }), mergeTabAndRender);
     }
   } else {
     const currency = $('tabCurrencyInput').value || 'PHP';
@@ -4526,7 +4555,7 @@ $('tabForm').addEventListener('submit', e => {
     getawayTabs.unshift(tmpTab);
     openGetawayTab(tmpTab.id);
     const clientId = typeof newClientId === 'function' ? newClientId('tab_') : undefined;
-    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members, guests }, clientId ? { clientId } : {}),
+    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members, guests, snapRoll }, clientId ? { clientId } : {}),
       (res, last) => {
         if (res.tab) {
           idMap[tmpTab.id] = res.tab.id;
@@ -5052,6 +5081,230 @@ $('settleForm').addEventListener('submit', e => {
     });
 });
 
+/* ---------- SNAPS ---------- */
+const snapStates = {}, snapFull = {}, snapFullInflight = {};
+let snapViewing = null, snapDeleteArmed = false;
+const snapState = (id) => snapStates[id] || (snapStates[id] = { snaps: [], roll: 0, used: 0, total: 0, hasMore: false, loaded: false, loading: false, error: '', prep: null });
+const newSnapId = () => 'snp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const renderIfSnaps = (tabId) => { if (activeTabId && String(activeTabId) === String(tabId) && tabSubView === 'snaps') renderTabDetail(); };
+const snapSlug = (t) => (t.title || 'split').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'split';
+
+function snapsViewHTML(t) {
+  const roll = t.snapRoll || 0, st = snapState(t.id), archived = t.status === 'ARCHIVED';
+  if (!roll) {
+    return `<div class="card"><div class="empty">Snaps is off for this split.<br>Turn it on to give everyone a shared disposable camera.</div>
+      <button class="btn-primary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" style="align-self:center;">Turn on Snaps</button></div>`;
+  }
+  const left = Math.max(0, roll - st.used), canShoot = !archived && !isTmp(t.id) && left > 0, p = st.prep;
+  const saveBtn = !st.snaps.length ? ''
+    : (p && p.ready) ? `<button class="btn-primary btn-sm" data-action="snap-share-all">Save ${p.files.length} photos</button>`
+    : p ? `<button class="btn-secondary btn-sm" disabled>Preparing ${p.done}/${p.total}…</button>`
+    : '<button class="btn-secondary btn-sm" data-action="snap-save-all">Save all</button>';
+  let html = `<div class="card">
+    <div class="snap-head">
+      <div><div class="snap-counter">${left} of ${roll} shots left</div>
+      <div class="muted" style="font-size:.82rem;">Everyone gets their own roll. Photos appear here for the whole split.</div></div>
+      <button class="btn-primary btn-sm" data-action="snap-shoot"${canShoot ? '' : ' disabled'}>${left > 0 ? 'Take a photo' : 'Roll finished'}</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-secondary btn-sm" data-action="snap-refresh"${st.loading ? ' disabled' : ''}>${st.loading ? 'Loading…' : 'Refresh'}</button>
+      ${saveBtn}
+    </div></div>`;
+  if (st.error) html += `<div class="auth-error">${esc(st.error)}</div>`;
+  if (!st.loaded && st.loading) html += '<div class="empty">Loading photos…</div>';
+  else if (!st.snaps.length) html += '<div class="card"><div class="empty">No photos yet. Take the first shot!</div></div>';
+  else {
+    html += '<div class="snap-grid">' + st.snaps.map(s => {
+      const who = s.handle === me.handle ? 'You' : userOf(s.handle).name.split(' ')[0];
+      return `<button type="button" class="snap-tile${s.pending ? ' pending' : ''}" data-action="snap-open" data-id="${esc(s.id)}" aria-label="Photo by ${esc(userOf(s.handle).name)}"><img src="${esc(safeImg(s.thumb))}" alt=""><span class="snap-by">${esc(who)}</span></button>`;
+    }).join('') + '</div>';
+    if (st.hasMore) html += `<button class="btn-secondary load-more" data-action="snap-more"${st.loading ? ' disabled' : ''}>Load older photos</button>`;
+  }
+  return html;
+}
+
+async function loadSnaps(tabId, more) {
+  const st = snapState(tabId);
+  if (st.loading || isTmp(tabId)) return;
+  st.loading = true; st.error = ''; renderIfSnaps(tabId);
+  try {
+    const offset = more ? st.snaps.filter(s => !s.pending).length : 0;
+    const res = await api({ action: 'LIST_SNAPS', token, tabId: realId(tabId), offset });
+    if (res.status !== 'success') throw res;
+    const fresh = res.snaps || [];
+    if (more) {
+      const have = new Set(st.snaps.map(s => s.id));
+      fresh.forEach(s => { if (!have.has(s.id)) st.snaps.push(s); });
+    } else {
+      const ids = new Set(fresh.map(s => s.id));
+      st.snaps = st.snaps.filter(s => s.pending && !ids.has(s.id)).concat(fresh);
+    }
+    st.roll = res.roll; st.used = res.used; st.total = res.total; st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
+  } catch (err) {
+    if (err && err.code === 'AUTH') { signOut(err.message); return; }
+    st.error = (err && err.message) || 'Could not load photos. Check your connection.';
+  }
+  st.loading = false; renderIfSnaps(tabId);
+}
+
+function compressSnap(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const draw = (maxDim, q) => {
+          const sc = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+          return c.toDataURL('image/jpeg', q);
+        };
+        let q = 0.82, dataUrl = draw(1600, q);
+        while (dataUrl.length > 1350000 && q > 0.4) { q -= 0.1; dataUrl = draw(1600, q); }
+        let tq = 0.6, thumb = draw(320, tq);
+        while (thumb.length > 26000 && tq > 0.3) { tq -= 0.1; thumb = draw(320, tq); }
+        resolve({ dataUrl, thumb });
+      } catch (e) { reject(e); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that photo.')); };
+    img.src = url;
+  });
+}
+
+async function handleSnapSelect(e) {
+  const input = e.target, file = input.files[0];
+  input.value = '';
+  const t = findTab(activeTabId);
+  if (!file || !t || isTmp(t.id)) return;
+  const st = snapState(t.id);
+  if (st.used >= (t.snapRoll || 0)) { setStatus('error', 'Your roll is finished.'); return; }
+  setStatus('busy', 'Developing photo…');
+  let c;
+  try { c = await compressSnap(file); }
+  catch (err) { setStatus('error', (err && err.message) || 'Could not process that photo.'); return; }
+
+  const tabId = t.id, snapId = newSnapId();
+  const tmp = { id: snapId, handle: me.handle, at: new Date().toISOString(), thumb: c.thumb, pending: true };
+  snapFull[snapId] = await toDisplayUrl(c.dataUrl);
+  st.snaps.unshift(tmp); st.used++; st.total++; st.prep = null;
+  renderIfSnaps(tabId);
+  queue(() => ({ action: 'ADD_SNAP', tabId: realId(tabId), snapId, photo: c.dataUrl, thumb: c.thumb }),
+    res => {
+      const i = st.snaps.indexOf(tmp);
+      if (i > -1) st.snaps[i] = res.snap;
+      st.used = res.used; renderIfSnaps(tabId);
+    },
+    () => {
+      const i = st.snaps.indexOf(tmp);
+      if (i > -1) st.snaps.splice(i, 1);
+      st.used = Math.max(0, st.used - 1); st.total = Math.max(0, st.total - 1);
+      delete snapFull[snapId]; renderIfSnaps(tabId);
+    });
+}
+
+function fetchSnapFull(id) {
+  if (snapFull[id]) return Promise.resolve(snapFull[id]);
+  if (snapFullInflight[id]) return snapFullInflight[id];
+  snapFullInflight[id] = (async () => {
+    try {
+      const res = await withTimeout(api({ action: 'GET_SNAP', token, id }), 30000, 'server timed out');
+      if (!res || res.status !== 'success' || !res.dataUrl) throw res || new Error('no image');
+      return (snapFull[id] = await toDisplayUrl(res.dataUrl));
+    } finally { delete snapFullInflight[id]; }
+  })();
+  return snapFullInflight[id];
+}
+
+async function openSnap(id) {
+  const t = findTab(activeTabId), st = t && snapState(t.id), s = st && st.snaps.find(x => x.id === id);
+  if (!s) return;
+  snapViewing = id; snapDeleteArmed = false;
+  const img = $('lightboxImg'), cap = $('lightboxCaption');
+  img.onerror = null; delete img.dataset.loaded;
+  img.src = snapFull[id] || safeImg(s.thumb);
+  img.alt = 'Photo by ' + userOf(s.handle).name;
+  cap.textContent = userOf(s.handle).name + ' · ' + formatTime(s.at); cap.hidden = false;
+  $('lightboxSnapBar').hidden = false;
+  $('lightboxSaveBtn').textContent = 'Save';
+  const del = $('lightboxDeleteBtn');
+  del.hidden = s.handle !== me.handle || !!s.pending; del.textContent = 'Delete';
+  openModal('lightboxModal');
+  if (!snapFull[id] && !s.pending) {
+    try {
+      const url = await fetchSnapFull(id);
+      if (snapViewing === id) img.src = url;
+    } catch (err) { if (snapViewing === id) { cap.textContent += ' · full photo unavailable'; } }
+  }
+}
+
+function snapFile(blob, name) { return new File([blob], name, { type: 'image/jpeg' }); }
+function downloadFile(f) {
+  const url = URL.createObjectURL(f), a = document.createElement('a');
+  a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function saveSnap(id) {
+  const btn = $('lightboxSaveBtn'); btn.textContent = 'Saving…';
+  try {
+    const url = await fetchSnapFull(id), blob = await (await fetch(url)).blob();
+    const t = findTab(activeTabId), f = snapFile(blob, (t ? snapSlug(t) : 'pulse') + '-' + id.slice(4, 10) + '.jpg');
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) {} }
+    else downloadFile(f);
+  } catch (err) { setStatus('error', 'Could not save that photo. Try again.'); }
+  btn.textContent = 'Save';
+}
+
+function deleteSnap(id) {
+  const t = findTab(activeTabId), st = t && snapState(t.id);
+  if (!st) return;
+  if (!snapDeleteArmed) { snapDeleteArmed = true; $('lightboxDeleteBtn').textContent = 'Tap again to delete'; return; }
+  const i = st.snaps.findIndex(s => s.id === id);
+  if (i === -1) return;
+  const removed = st.snaps.splice(i, 1)[0];
+  st.total = Math.max(0, st.total - 1); st.prep = null; // the shot stays used: no refunds
+  closeAllModals(); renderIfSnaps(t.id);
+  queue(() => ({ action: 'DELETE_SNAP', id }), null, () => { st.snaps.splice(Math.min(i, st.snaps.length), 0, removed); st.total++; renderIfSnaps(t.id); });
+}
+
+// Two-step save: pre-build the files, then share in one tap (iOS needs the share call inside the tap)
+async function prepareSaveAll(tabId) {
+  const t = findTab(tabId), st = snapState(tabId);
+  if (!t || st.loading || (st.prep && !st.prep.ready)) return;
+  while (st.hasMore) { await loadSnaps(tabId, true); if (st.error) return; }
+  const list = st.snaps.filter(s => !s.pending), p = st.prep = { done: 0, total: list.length, ready: false, files: [] };
+  renderIfSnaps(tabId);
+  const slots = []; let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const idx = next++;
+      try {
+        const blob = await (await fetch(await fetchSnapFull(list[idx].id))).blob();
+        slots[idx] = snapFile(blob, snapSlug(t) + '-' + String(list.length - idx).padStart(2, '0') + '.jpg');
+      } catch (e) {}
+      p.done++; renderIfSnaps(tabId);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  p.files = slots.filter(Boolean).reverse(); p.ready = true;
+  renderIfSnaps(tabId);
+}
+
+function shareAll(tabId) {
+  const p = snapState(tabId).prep;
+  if (!p || !p.ready || !p.files.length) return;
+  if (navigator.canShare && navigator.canShare({ files: p.files })) {
+    navigator.share({ files: p.files }).catch(() => {});
+    return;
+  }
+  p.files.forEach((f, i) => setTimeout(() => downloadFile(f), i * 400));
+}
+
+$('snapInput').addEventListener('change', handleSnapSelect);
+$('lightboxSaveBtn').addEventListener('click', () => { if (snapViewing) saveSnap(snapViewing); });
+$('lightboxDeleteBtn').addEventListener('click', () => { if (snapViewing) deleteSnap(snapViewing); });  
+
 /* ---------- modals (each sheet gets a history entry so the back gesture closes it) ---------- */
 let modalTrigger = null, modalEntry = false, modalPop = false;
 function openModal(id, noHistory) {
@@ -5068,6 +5321,7 @@ function hideModals() {
   if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
   document.querySelectorAll('.modal-overlay.open, .lightbox-overlay.open').forEach(el => el.classList.remove('open'));
   document.body.classList.remove('modal-open');
+  const sb = $('lightboxSnapBar'); if (sb) sb.hidden = true;
   if (modalTrigger && modalTrigger.focus) modalTrigger.focus();
   modalTrigger = null;
 }
@@ -5406,7 +5660,10 @@ function handleActionClick(e) {
   else if (action === 'open-tabs-hub') goTab('tabs');  
   else if (action === 'edit-tab') openTabFormModal(id);
   else if (action === 'toggle-tab-archive') toggleTabArchive(id);
-  else if (action === 'tab-sub') { tabSubView = el.dataset.sub; renderTabDetail(); }
+  else if (action === 'tab-sub') {
+    tabSubView = el.dataset.sub; renderTabDetail();
+    if (tabSubView === 'snaps' && !snapState(activeTabId).loaded) loadSnaps(activeTabId, false);
+  }
   else if (action === 'new-expense') openExpenseModal(null);
   else if (action === 'edit-expense') openExpenseModal(el.dataset.exp);
   else if (action === 'del-expense') deleteExpense(el.dataset.exp);
@@ -5418,6 +5675,12 @@ function handleActionClick(e) {
   }
   else if (action === 'open-settle') openSettleModal(el.dataset.from, el.dataset.to, el.dataset.amt);
   else if (action === 'del-settlement') deleteSettlement(el.dataset.stl);
+  else if (action === 'snap-shoot') $('snapInput').click();
+  else if (action === 'snap-open') openSnap(id);
+  else if (action === 'snap-refresh') loadSnaps(activeTabId, false);
+  else if (action === 'snap-more') loadSnaps(activeTabId, true);
+  else if (action === 'snap-save-all') prepareSaveAll(activeTabId);
+  else if (action === 'snap-share-all') shareAll(activeTabId);
 }
 
 $('mainArea').addEventListener('click', handleActionClick);
