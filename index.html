@@ -1001,12 +1001,12 @@ main {
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Search</span>
       </button>
-      <button class="tab" data-tab="tabs" aria-label="Splits">
+      <button class="tab" data-tab="tabs" aria-label="Getaways">
         <span class="tab-ico">
           <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
           <i class="tab-dot warn" id="tabsDot" hidden></i>
         </span>
-        <span>Splits</span>
+        <span>Getaways</span>
       </button>
       <button class="tab" data-tab="activity" aria-label="Activity">
         <span class="tab-ico">
@@ -1086,7 +1086,7 @@ main {
 <!-- Create / Edit Split Modal -->
 <div class="modal-overlay" id="tabFormModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tabFormTitle">
-    <div class="modal-header"><h3 id="tabFormTitle">New Split</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
+    <div class="modal-header"><h3 id="tabFormTitle">New Getaway</h3><button class="close-btn" data-close aria-label="Close">&times;</button></div>
     <form id="tabForm">
       <div class="form-group">
         <label for="tabTitleInput">Trip or Group Name</label>
@@ -1119,7 +1119,7 @@ main {
       </div>
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <label>Members in this split</label>
+          <label>Members in this getaway</label>
           <button type="button" class="btn-secondary btn-sm" id="addCircleMembersBtn">+ Add Close Circle</button>
         </div>
         <div class="member-pick-list" id="tabMembersPicker"></div>
@@ -1129,7 +1129,7 @@ main {
         <span>Private to selected participants — nothing here ever posts to your feed.</span>
       </div>
       <div class="auth-error" id="tabFormError" role="alert" hidden></div>
-      <button type="submit" class="btn-primary" id="tabFormSaveBtn">Create Split</button>
+      <button type="submit" class="btn-primary" id="tabFormSaveBtn">Create Getaway</button>
     </form>
   </div>
 </div>
@@ -2620,7 +2620,7 @@ function updateSplitsBanner(unsettled) {
     el.dataset.action = 'open-tabs-hub';
     el.innerHTML = `<span class="splits-banner-ico">${ICON_RECEIPT}</span>
       <span class="splits-banner-body">
-        <span class="splits-banner-title">${unsettled.length} unsettled Splits</span>
+        <span class="splits-banner-title">${unsettled.length} unsettled Getaways</span>
         <span class="splits-banner-sub">Tap to review balances and settle up</span>
       </span>
       <span class="splits-banner-cta">View →</span>`;
@@ -3178,13 +3178,13 @@ async function openActivity() {
 function maybeMarkSeen() { if (isOn('activity') && activity.unread > 0) openActivity(); }
 function renderActivity() {
   const el = $('activityList'), items = activity.items || [];
-  if (!items.length) { el.innerHTML = '<div class="empty">Nothing yet. Replies, reactions, @mentions and split invites will show up here.</div>'; return; }
+  if (!items.length) { el.innerHTML = '<div class="empty">Nothing yet. Replies, reactions, @mentions and getaway invites will show up here.</div>'; return; }
   const tabIcon = typeof ICON_RECEIPT !== 'undefined' ? ICON_RECEIPT : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>';
   el.innerHTML = items.map(i => {
     const u = userOf(i.handle), isNew = i.at > (activitySeenPrev || '');
     const isTab = i.type === 'tab_add';
     const rd = i.type === 'reaction' ? reactionDef(i.kind) : null;
-    const what = isTab ? 'added you to a split' : i.type === 'reply' ? 'replied to your post' : i.type === 'mention' ? 'mentioned you' : 'reacted ' + rd.label + ' to your post';
+    const what = isTab ? 'added you to a getaway' : i.type === 'reply' ? 'replied to your post' : i.type === 'mention' ? 'mentioned you' : 'reacted ' + rd.label + ' to your post';
     const icon = isTab ? tabIcon : i.type === 'reaction' ? rd.icon : i.type === 'reply' ? ICON_REPLY : ICON_AT;
     const target = isTab ? `data-action="open-tab" data-id="${esc(i.tabId)}"` : `data-action="open-thread" data-id="${esc(i.postId)}"`;
     return `<button class="card act-item${isNew ? ' new' : ''}" ${target}>${avatarHTML(u, false, 'sm')}
@@ -3759,16 +3759,16 @@ function renderTabsHub() {
   let html = `<div class="tabs-hub-head">
       <div>
         <h1>Splits</h1>
-        <div class="muted" style="font-size:.85rem;">Private bill splitting with your circle</div>
+        <div class="muted" style="font-size:.85rem;">Trips, bills and photos with your circle</div>
       </div>
-      ${hasAnyTabs ? `<button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Split</button>` : ''}
+      ${hasAnyTabs ? `<button class="btn-primary btn-sm" data-action="new-tab">${ICON_PLUS} New Getaway</button>` : ''}
     </div>`;
 
   if (!hasAnyTabs) {
     html += `<div class="splits-intro-card">
       <span class="splits-intro-badge">${ICON_LOCK} Private to participants</span>
       <div class="splits-intro-head">
-        <h2>Split group expenses, privately</h2>
+        <h2>Plan trips, split costs, share snaps</h2>
         <p class="muted">Keep trip costs, shared dinners, and group bookings completely separate from your social feed. Nothing here ever posts to Home or Activity.</p>
       </div>
       <div class="splits-intro-list">
@@ -3785,20 +3785,20 @@ function renderTabsHub() {
           <div class="splits-intro-feat-text"><b>Auto-simplified settle-ups</b>Calculates the fewest transfers needed to square everyone up, plus one-tap summaries to share.</div>
         </div>
       </div>
-      <button class="btn-primary" data-action="new-tab">${ICON_PLUS} Create your first split</button>
+      <button class="btn-primary" data-action="new-tab">${ICON_PLUS} Create your first getaway</button>
     </div>`;
   } else {
     if (!isSplitsIntroDismissed()) {
       html += `<div class="splits-privacy-strip" id="splitsPrivacyStrip">
         <span class="splits-privacy-ico">${ICON_LOCK}</span>
-        <div class="splits-privacy-body"><b>Private space</b> — Only people added to a split can view its expenses or balances. Nothing posts to your feed.</div>
+        <div class="splits-privacy-body"><b>Private space</b> — Only people added to a getaway can view its expenses or balances. Nothing posts to your feed.</div>
         <button type="button" class="splits-privacy-close" data-action="dismiss-splits-intro" aria-label="Dismiss privacy notice" title="Dismiss">&times;</button>
       </div>`;
     }
     if (openTabs.length) {
       html += openTabs.map(tabCardHTML).join('');
     } else {
-      html += `<div class="empty small">No open splits right now.</div>`;
+      html += `<div class="empty small">No open getaways right now.</div>`;
     }
     if (archTabs.length) {
       html += `<h2 class="section-title">Archived</h2>` + archTabs.map(tabCardHTML).join('');
@@ -3811,7 +3811,7 @@ function renderTabDetail() {
   const el = $('tabDetailView');
   const t = findTab(activeTabId);
   if (!t) {
-    el.innerHTML = '<div class="empty">Split not found.</div>';
+    el.innerHTML = '<div class="empty">Getaway not found.</div>';
     return;
   }
   if (lastRenderedTabId !== t.id) {
@@ -3843,7 +3843,7 @@ function renderTabDetail() {
       </div>
       <div class="tab-hero-actions">
         <button class="btn-secondary btn-sm" data-action="export-tab" data-id="${esc(t.id)}" title="Export settle-up summary or CSV">Export</button>
-        <button class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" title="Split settings">Edit</button>
+        <button class="btn-secondary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" title="Getaway settings">Edit</button>
         <button class="btn-secondary btn-sm" data-action="toggle-tab-archive" data-id="${esc(t.id)}">${isArchived ? 'Reopen' : 'Archive'}</button>
       </div>
     </div>
@@ -4402,8 +4402,8 @@ function addGuestFromInput() {
 function openTabFormModal(tabId) {
   editingTabId = tabId || null;
   const t = editingTabId ? findTab(editingTabId) : null;
-  $('tabFormTitle').textContent = t ? 'Edit Split' : 'New Split';
-  $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Create Split';
+  $('tabFormTitle').textContent = t ? 'Edit Getaway' : 'New Getaway';
+  $('tabFormSaveBtn').textContent = t ? 'Save Changes' : 'Create Getaway';
   $('tabTitleInput').value = t ? t.title : '';
   $('tabCurrencyGroup').hidden = !!t;
   $('tabSnapRollInput').value = String(t ? (t.snapRoll || 0) : 0);
@@ -4523,7 +4523,7 @@ $('tabForm').addEventListener('submit', e => {
   }
   const title = $('tabTitleInput').value.trim();
   const er = $('tabFormError'); er.hidden = true;
-  if (!title) { er.textContent = 'Enter a name for this split.'; er.hidden = false; return; }
+  if (!title) { er.textContent = 'Enter a name for this getaway.'; er.hidden = false; return; }
   const members = [me.handle];
   document.querySelectorAll('#tabMembersPicker input[type="checkbox"]:checked').forEach(cb => {
     if (!members.includes(cb.value)) members.push(cb.value);
@@ -5092,7 +5092,7 @@ const snapSlug = (t) => (t.title || 'split').toLowerCase().replace(/[^a-z0-9]+/g
 function snapsViewHTML(t) {
   const roll = t.snapRoll || 0, st = snapState(t.id), archived = t.status === 'ARCHIVED';
   if (!roll) {
-    return `<div class="card"><div class="empty">Snaps is off for this split.<br>Turn it on to give everyone a shared disposable camera.</div>
+    return `<div class="card"><div class="empty">Snaps is off for this getaway.<br>Turn it on to give everyone a shared disposable camera.</div>
       <button class="btn-primary btn-sm" data-action="edit-tab" data-id="${esc(t.id)}" style="align-self:center;">Turn on Snaps</button></div>`;
   }
   const left = Math.max(0, roll - st.used), canShoot = !archived && !isTmp(t.id) && left > 0, p = st.prep;
