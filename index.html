@@ -5169,6 +5169,13 @@ function snapsViewHTML(t) {
   const waitingHTML = waiting
     ? `<div class="snap-waiting"><span>${waiting} photo${waiting === 1 ? '' : 's'} waiting to upload</span><button class="btn-secondary btn-sm" data-action="snap-retry">Retry now</button></div>`
     : '';
+  let expiryHTML = '';
+  if (archived && t.snapExpires) {
+    const days = Math.ceil((new Date(t.snapExpires).getTime() - Date.now()) / 86400000);
+    expiryHTML = `<div class="snap-waiting"><span>${days > 0
+      ? 'Photos are deleted in ' + days + ' day' + (days === 1 ? '' : 's') + ' (' + esc(fmtDate(t.snapExpires)) + '). Save them before then.'
+      : 'These photos are about to be deleted. Save any you want now.'}</span></div>`;
+  }
   let html = `<div class="card">
     <div class="snap-head">
       <div><div class="snap-counter">${left} of ${roll} shots left</div>
@@ -5180,13 +5187,6 @@ function snapsViewHTML(t) {
       ${saveBtn}
     </div>
     ${waitingHTML}${expiryHTML}</div>`;
-    let expiryHTML = '';
-  if (archived && t.snapExpires) {
-    const days = Math.ceil((new Date(t.snapExpires).getTime() - Date.now()) / 86400000);
-    expiryHTML = `<div class="snap-waiting"><span>${days > 0
-      ? 'Photos are deleted in ' + days + ' day' + (days === 1 ? '' : 's') + ' (' + esc(fmtDate(t.snapExpires)) + '). Save them before then.'
-      : 'These photos are about to be deleted. Save any you want now.'}</span></div>`;
-  }
   if (st.error) html += `<div class="auth-error">${esc(st.error)}</div>`;
   if (locked) html += developingHTML(t, st);
   else if (!st.loaded && st.loading) html += '<div class="empty">Loading photos…</div>';
