@@ -4610,33 +4610,32 @@ $('tabForm').addEventListener('submit', e => {
       )
     );
   }
-}
 } else {
-    const currency = $('tabCurrencyInput').value || 'PHP';
-    const tmpTab = {
-      id: 'tmp_tab_' + Date.now(), title, currency, creator: me.handle, status: 'OPEN',
-      created: new Date().toISOString(), members, guests, expenses: [], settlements: []
-    };
-    getawayTabs.unshift(tmpTab);
-    openGetawayTab(tmpTab.id);
-    const clientId = typeof newClientId === 'function' ? newClientId('tab_') : undefined;
-    queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members, guests, snapRoll, snapReveal}, clientId ? { clientId } : {}),
-      (res, last) => {
-        if (res.tab) {
-          idMap[tmpTab.id] = res.tab.id;
-          if (activeTabId === tmpTab.id) activeTabId = res.tab.id;
-          if (editingTabId === tmpTab.id) editingTabId = res.tab.id;
-          if (last) {
-            mergeTab(res.tab);
-            rerender();
-          } else {
-            tmpTab.id = res.tab.id;
-          }
+  const currency = $('tabCurrencyInput').value || 'PHP';
+  const tmpTab = {
+    id: 'tmp_tab_' + Date.now(), title, currency, creator: me.handle, status: 'OPEN',
+    created: new Date().toISOString(), members, guests, expenses: [], settlements: []
+  };
+  getawayTabs.unshift(tmpTab);
+  openGetawayTab(tmpTab.id);
+  const clientId = typeof newClientId === 'function' ? newClientId('tab_') : undefined;
+  queue(() => Object.assign({ action: 'CREATE_TAB', title, currency, members, guests, snapRoll, snapReveal }, clientId ? { clientId } : {}),
+    (res, last) => {
+      if (res.tab) {
+        idMap[tmpTab.id] = res.tab.id;
+        if (activeTabId === tmpTab.id) activeTabId = res.tab.id;
+        if (editingTabId === tmpTab.id) editingTabId = res.tab.id;
+        if (last) {
+          mergeTab(res.tab);
+          rerender();
+        } else {
+          tmpTab.id = res.tab.id;
         }
-      });
-    return;
-  }
-  closeAllModals();
+      }
+    });
+  return;
+}
+closeAllModals();
 });
 
 function toggleTabArchive(tabId) {
