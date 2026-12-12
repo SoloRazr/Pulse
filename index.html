@@ -1305,10 +1305,10 @@ main {
   <button type="button" class="lightbox-close" data-close aria-label="Close image">&times;</button>
   <img class="lightbox-img" id="lightboxImg" src="" alt="">
   <div class="lightbox-caption" id="lightboxCaption" hidden></div>
-</div>
-<div class="lightbox-snapbar" id="lightboxSnapBar" hidden>
-   <button type="button" class="btn-secondary btn-sm" id="lightboxSaveBtn">Save</button>
-   <button type="button" class="btn-secondary btn-sm btn-danger" id="lightboxDeleteBtn" hidden>Delete</button>
+  <div class="lightbox-snapbar" id="lightboxSnapBar" hidden>
+    <button type="button" class="btn-secondary btn-sm" id="lightboxSaveBtn">Save</button>
+    <button type="button" class="btn-secondary btn-sm btn-danger" id="lightboxDeleteBtn" hidden>Delete</button>
+  </div>
 </div>
   
 
@@ -2046,7 +2046,7 @@ async function toDisplayUrl(dataUrl) {
   try { return URL.createObjectURL(await (await fetch(dataUrl)).blob()); }
   catch (e) { return dataUrl; } // if the blob step fails, fall back to the raw data URL
 }
-
+function noteMediaIssue() {}
 function fetchDriveMedia(id, skipCache) {
   if (localMediaPreviews[id]) return Promise.resolve(localMediaPreviews[id]);
   if (mediaInflight[id]) return mediaInflight[id];
@@ -4542,7 +4542,7 @@ function openTabFormModal(tabId) {
   const canReveal = !t || t.creator === me.handle;
   $('tabSnapRevealInput').value = !rv ? 'NOW' : rv === 'ARCHIVE' ? 'ARCHIVE' : 'DATE';
   $('tabSnapRevealAt').value = (rv && rv !== 'ARCHIVE') ? toLocalInput(rv) : '';
-  $('tabSnapRevealAt').hidden = $('tabSnapRevealInput').value !== 'DATE';
+  syncRevealUi();
   $('tabSnapRevealInput').disabled = !canReveal;
   $('tabSnapRevealAt').disabled = !canReveal;
   $('tabSnapRevealHint').textContent = canReveal
@@ -4650,16 +4650,22 @@ $('addCircleMembersBtn').addEventListener('click', () => {
     er.hidden = false;
     return;
   }
-  $('tabSnapRevealInput').addEventListener('change', () => {
-  const isDate = $('tabSnapRevealInput').value === 'DATE', at = $('tabSnapRevealAt');
-  at.hidden = !isDate;
-  if (isDate && !at.value) { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); at.value = toLocalInput(d.toISOString()); }
-});
   $('tabFormError').hidden = true;
   document.querySelectorAll('#tabMembersPicker input[type="checkbox"]').forEach(cb => {
     if (circleSet.has(cb.value)) cb.checked = true;
   });
 });
+
+function syncRevealUi() {
+  const sel = $('tabSnapRevealInput'), at = $('tabSnapRevealAt');
+  const isDate = sel.value === 'DATE';
+  at.hidden = !isDate;
+  if (isDate && !at.value) {
+    const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
+    at.value = toLocalInput(d.toISOString());
+  }
+}
+$('tabForm').addEventListener('change', e => { if (e.target.id === 'tabSnapRevealInput') syncRevealUi(); });
 
 $('tabForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -5319,7 +5325,7 @@ async function loadSnaps(tabId, more) {
     }
     st.roll = res.roll; st.used = res.used + outboxCount(tabId); st.total = res.total + outboxCount(tabId);
     st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
-    st.locked = !!res.locked; st.revealAt = res.revealAt || ''; st.used = res.used + outboxCount(tabId); st.total = res.total; st.hasMore = !!res.hasMore; st.loaded = true; st.prep = null;
+    st.locked = !!res.locked; st.revealAt = res.revealAt || '';
   } catch (err) {
     if (err && err.code === 'AUTH') { signOut(err.message); return; }
     st.error = (err && err.message) || 'Could not load photos. Check your connection.';
