@@ -984,6 +984,7 @@ main {
       </div>
 
       <button type="button" class="splits-banner" id="splitsBanner" hidden></button>
+      <button type="button" class="splits-banner" id="snapsBanner" hidden></button>
 
       <div class="card composer">
         <div class="composer-row">
@@ -1340,6 +1341,7 @@ const ICON_USERS = '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a
 const ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
 const ICON_AT = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>';
 const ICON_RECEIPT = '<svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>';
+const ICON_CAMERA = '<svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
 const ICON_PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
 
 /* ---------- device token ---------- */
@@ -2168,6 +2170,7 @@ function applyData(res, fromCache) {
   directory = res.directory || [];
   activity = res.activity || { items: [], unread: 0, seen: '' };
   getawayTabs = res.tabs || [];
+  getawayTabs.forEach(t => { if (typeof t.snapUsed === 'number') snapState(t.id).hint = t.snapUsed; });
   if (res.rev) lastRev = res.rev;
   dirMap = {};
   directory.forEach(d => { dirMap[String(d[0]).toLowerCase()] = d[0]; });
@@ -2712,6 +2715,44 @@ function updateSplitsBanner(unsettled) {
   el.hidden = false;
 }
 
+function snapShotsLeft(t) { // number of shots left, or null if not known yet
+  const roll = t.snapRoll || 0;
+  if (!roll) return null;
+  const st = snapState(t.id);
+  const used = st.loaded ? st.used : (typeof st.hint === 'number' ? st.hint + outboxCount(t.id) : null);
+  return used === null ? null : Math.max(0, roll - used);
+}
+
+function updateSnapsBanner() {
+  const el = $('snapsBanner');
+  if (!el) return;
+  const list = me ? getawayTabs.filter(t =>
+    t.status === 'OPEN' && (t.snapRoll || 0) > 0 && !isTmp(t.id) && snapShotsLeft(t) !== 0) : [];
+  if (!list.length) { el.hidden = true; return; }
+  if (list.length === 1) {
+    const t = list[0], left = snapShotsLeft(t);
+    let sub = left === null ? 'Snaps is on' : left + ' of ' + t.snapRoll + ' shots left';
+    if (snapsLocked(t)) sub += t.snapReveal === 'ARCHIVE' ? ' · develops when archived' : ' · develops ' + fmtDateTime(t.snapReveal);
+    el.dataset.action = 'open-tab'; el.dataset.id = String(t.id); el.dataset.sub = 'snaps';
+    el.innerHTML = `<span class="splits-banner-ico">${ICON_CAMERA}</span>
+      <span class="splits-banner-body">
+        <span class="splits-banner-title">${esc(t.title)}</span>
+        <span class="splits-banner-sub">${esc(sub)}</span>
+      </span>
+      <span class="splits-banner-cta">Snap →</span>`;
+  } else {
+    delete el.dataset.id; delete el.dataset.sub;
+    el.dataset.action = 'open-tabs-hub';
+    el.innerHTML = `<span class="splits-banner-ico">${ICON_CAMERA}</span>
+      <span class="splits-banner-body">
+        <span class="splits-banner-title">Snaps are on in ${list.length} getaways</span>
+        <span class="splits-banner-sub">Tap to pick one</span>
+      </span>
+      <span class="splits-banner-cta">View →</span>`;
+  }
+  el.hidden = false;
+}  
+
 function updateTabbar() {
   const cur = (threadPostId || activeTabId) ? '' : viewingProfileHandle ? (viewingProfileHandle === me.handle ? 'me' : '') : tab;
   document.querySelectorAll('.tab').forEach(b => {
@@ -2725,6 +2766,7 @@ function updateTabbar() {
   }) : [];
   $('tabsDot').hidden = !unsettled.length;
   updateSplitsBanner(unsettled);
+  updateSnapsBanner();
 }
 
 function tagRegex(tag) { return new RegExp('(^|[^A-Za-z0-9_])#' + tag + '(?![A-Za-z0-9_])', 'i'); }
