@@ -866,7 +866,10 @@ main {
 .snap-waiting { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: .85rem; }  
 .snap-develop { align-items: center; text-align: center; padding: 28px 16px; }
 .snap-film { font-size: 2rem; line-height: 1; }
-  
+
+.composer-row { display: flex; align-items: flex-start; gap: 12px; }
+.composer-row .avatar-btn { margin-top: 2px; }
+.composer-row textarea { flex: 1; min-width: 0; }  
 </style>
 </head>
 <body>
@@ -974,25 +977,6 @@ main {
     </div>
 
     <section id="homeView" style="display:flex;flex-direction:column;gap:14px;">
-      <div class="card">
-        <div class="profile-top">
-          <div class="profile-info">
-            <button class="avatar-btn" id="avatarBtn" title="Update profile photo" aria-label="Update profile photo"><div class="avatar" id="userAvatarContainer"></div></button>
-            <div class="profile-text profile-link" id="homeProfileLink" role="button" tabindex="0" title="View your profile">
-              <div class="name-row">
-                <span class="name" id="userNameDisplay"></span>
-                <span class="token-badge" title="This device is signed in with a private key"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Verified</span>
-              </div>
-              <div class="handle" id="userHandleDisplay"></div>
-            </div>
-          </div>
-          <button class="btn-secondary" id="editProfileBtn" aria-label="Edit profile">
-            <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
-            <span class="lbl">Edit Profile</span>
-          </button>
-        </div>
-        <div class="profile-bio" id="userBioDisplay"></div>
-      </div>
 
       <div class="card nudge" id="recoveryNudge" hidden>
         <span>Add a recovery passphrase so you can sign back in if this browser forgets you.</span>
@@ -1002,7 +986,10 @@ main {
       <button type="button" class="splits-banner" id="splitsBanner" hidden></button>
 
       <div class="card composer">
-        <textarea id="postContent" rows="3" maxlength="500" placeholder="What's happening?"></textarea>
+        <div class="composer-row">
+  <button type="button" class="avatar-btn" id="composerAvatarBtn" title="View your profile" aria-label="View your profile"><div class="avatar" id="userAvatarContainer"></div></button>
+  <textarea id="postContent" rows="3" maxlength="500" placeholder="What's happening?"></textarea>
+</div>
         <div class="composer-media" id="composerMedia" hidden>
           <div class="composer-preview-wrap">
             <img id="composerPreviewImg" src="" alt="Selected image preview">
@@ -2327,15 +2314,14 @@ const mergeTabAndRender = (res, last) => { if (last && res.tab) { mergeTab(res.t
 /* ---------- profile ---------- */
 function updateProfileUI() {
   if (!me) return;
-  $('userNameDisplay').textContent = me.name;
-  $('userHandleDisplay').textContent = me.handle;
-  $('userBioDisplay').textContent = me.bio;
   $('recoveryNudge').hidden = me.hasRecovery !== false;
   const c = $('userAvatarContainer');
   c.textContent = '';
   const img = safeImg(me.avatar);
   if (img) { const el = document.createElement('img'); el.src = img; el.alt = 'Avatar'; c.appendChild(el); }
   else { const s = document.createElement('span'); s.textContent = initial(me); c.appendChild(s); }
+  const first = String(me.name || '').trim().split(/\s+/)[0];
+  $('postContent').placeholder = first ? `What's happening, ${first}?` : "What's happening?";
 }
 
 function openProfileModal() {
@@ -5727,12 +5713,12 @@ function resolveConfirm(val) {
 }
 
 /* ---------- event wiring ---------- */
-$('avatarBtn').addEventListener('click', () => $('avatarInput').click());
+$('composerAvatarBtn').addEventListener('click', () => viewUserProfile(me.handle));
+$('nudgeBtn').addEventListener('click', openProfileModal);  
 $('avatarInput').addEventListener('change', handleAvatarUpload);
 $('addImageBtn').addEventListener('click', () => $('postImageInput').click());
 $('postImageInput').addEventListener('change', handlePostImageSelect);
 $('removeMediaBtn').addEventListener('click', () => clearComposerMedia(false));
-$('editProfileBtn').addEventListener('click', openProfileModal);
 $('profileForm').addEventListener('submit', saveProfile);
 $('signOutBtn').addEventListener('click', async () => {
   if (snapOutbox.length && !(await confirmDialog('Sign out with unsent photos?', snapOutbox.length + ' photo(s) have not uploaded yet and will be lost if you sign out.', 'Sign out'))) return;
@@ -5756,8 +5742,6 @@ $('syncStatus').addEventListener('click', async () => {
 
 $('headerBackBtn').addEventListener('click', goBack);
 $('logoBtn').addEventListener('click', goHome);
-$('homeProfileLink').addEventListener('click', () => viewUserProfile(me.handle));
-$('homeProfileLink').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewUserProfile(me.handle); } });
 $('tagClear').addEventListener('click', () => setTag(null));
 $('newPill').addEventListener('click', () => { showPill(0); window.scrollTo({ top: 0, behavior: 'smooth' }); rerender(); });
 $('confirmCancel').addEventListener('click', () => resolveConfirm(false));
