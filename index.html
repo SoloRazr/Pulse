@@ -2981,7 +2981,8 @@ function createPost() {
   clearComposerMedia(true);
   rerender();
 
-  queue(() => ({ action: 'ADD_POST', content: text, audience, media: payloadMedia }), mergeTabAndRender);
+  queue(
+    () => ({ action: 'ADD_POST', content: text, audience, media: payloadMedia }),
     res => {
       idMap[tmp.id] = res.post.id;
       if (res.post.media && res.post.media.id && localPreview) {
@@ -2995,7 +2996,8 @@ function createPost() {
     () => {
       if (!ta.value && text) { ta.value = text; autosize(ta); updateComposerMeta(); saveDraft(); }
       if (localPreview) { try { URL.revokeObjectURL(localPreview); } catch (e) {} }
-    });
+    }
+  );
 }
 
 function toggleRecirculate(id) {
