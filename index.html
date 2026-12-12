@@ -2663,7 +2663,14 @@ function navigate(view, opts) {
 function viewUserProfile(handle) { navigate({ handle: aliasOf(handle) }); }
 function setTag(tag) { navigate({ tag: String(tag || '').replace(/[^A-Za-z0-9_]/g, '') || null }); }
 function openThread(id, focus) { if (isTmp(id)) return; threadFocus = !!focus; navigate({ thread: String(id) }); }
-function openGetawayTab(id) { tabSubView = 'expenses'; navigate({ tab: 'tabs', tabId: String(id) }); }
+function openGetawayTab(id, sub) {
+  tabSubView = sub || 'expenses';
+  navigate({ tab: 'tabs', tabId: String(id) });
+  if (tabSubView === 'snaps' && !isTmp(id)) {
+    const s = snapState(id);
+    if (!s.loaded || s.locked) loadSnaps(id, false);
+  }
+}
 
 function goBack() {
   if (navDepth > 0) { try { history.back(); return; } catch (e) {} }
@@ -2974,7 +2981,7 @@ function createPost() {
   clearComposerMedia(true);
   rerender();
 
-  queue(() => ({ action: 'ADD_POST', content: text, audience, media: payloadMedia }),
+  queue(() => ({ action: 'ADD_POST', content: text, audience, media: payloadMedia }), mergeTabAndRender);
     res => {
       idMap[tmp.id] = res.post.id;
       if (res.post.media && res.post.media.id && localPreview) {
@@ -5723,7 +5730,7 @@ function buildCacheSnapshot() {
     directory,
     posts: posts.filter(p => !isTmp(p.id)),
     activity,
-    getawayTabs
+    tabs: getawayTabs
   };
 }
 
@@ -5954,7 +5961,7 @@ function handleActionClick(e) {
   /* Splits actions */
   else if (action === 'new-tab') openTabFormModal(null);
   else if (action === 'dismiss-splits-intro') dismissSplitsIntro();  
-  else if (action === 'open-tab') openGetawayTab(id);
+  else if (action === 'open-tab') openGetawayTab(id, el.dataset.sub);
   else if (action === 'open-tabs-hub') goTab('tabs');  
   else if (action === 'edit-tab') openTabFormModal(id);
   else if (action === 'toggle-tab-archive') toggleTabArchive(id);
