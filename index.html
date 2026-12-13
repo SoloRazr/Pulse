@@ -869,7 +869,10 @@ main {
 
 .composer-row { display: flex; align-items: flex-start; gap: 12px; }
 .composer-row .avatar-btn { margin-top: 2px; }
-.composer-row textarea { flex: 1; min-width: 0; }  
+.composer-row textarea { flex: 1; min-width: 0; }
+
+.nudge-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  
 </style>
 </head>
 <body>
@@ -981,6 +984,14 @@ main {
       <div class="card nudge" id="recoveryNudge" hidden>
         <span>Add a recovery passphrase so you can sign back in if this browser forgets you.</span>
         <button class="btn-primary btn-sm" id="nudgeBtn" type="button">Set it now</button>
+      </div>
+
+      <div class="card nudge" id="rescueNudge" hidden>
+        <span id="rescueNudgeText"></span>
+        <span class="nudge-actions">
+          <button class="btn-secondary btn-sm" id="rescueDiscardBtn" type="button">Discard</button>
+          <button class="btn-primary btn-sm" id="rescueBtn" type="button">Save to phone</button>
+        </span>
       </div>
 
       <button type="button" class="splits-banner" id="splitsBanner" hidden></button>
@@ -1174,6 +1185,7 @@ main {
           <option value="24">24 shots each</option>
           <option value="36">36 shots each</option>
         </select>
+        <div class="field-hint">Photos are deleted 60 days after the getaway is archived.</div>  
       </div>
         <div class="form-group" id="tabSnapRevealGroup">
         <label for="tabSnapRevealInput">Develop photos</label>
@@ -2171,6 +2183,7 @@ function applyData(res, fromCache) {
   activity = res.activity || { items: [], unread: 0, seen: '' };
   getawayTabs = res.tabs || [];
   getawayTabs.forEach(t => { if (typeof t.snapUsed === 'number') snapState(t.id).hint = t.snapUsed; });
+  syncSnapLocks();
   if (res.rev) lastRev = res.rev;
   dirMap = {};
   directory.forEach(d => { dirMap[String(d[0]).toLowerCase()] = d[0]; });
@@ -3322,6 +3335,12 @@ function renderActivity() {
   if (!items.length) { el.innerHTML = '<div class="empty">Nothing yet. Replies, reactions, @mentions and getaway invites will show up here.</div>'; return; }
   const tabIcon = typeof ICON_RECEIPT !== 'undefined' ? ICON_RECEIPT : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>';
   el.innerHTML = items.map(i => {
+        if (i.type === 'snap_ready') {
+      const fresh = i.at > (activitySeenPrev || '');
+      return `<button class="card act-item${fresh ? ' new' : ''}" data-action="open-tab" data-id="${esc(i.tabId)}" data-sub="snaps"><div class="avatar sm">🎞️</div>
+        <div class="act-main"><div class="act-line"><b>Your photos are ready</b> <span class="post-meta" style="display:inline">· ${formatTime(i.at)}</span></div>
+        <div class="act-snip">${esc(i.snippet)}</div></div></button>`;
+    }
     const u = userOf(i.handle), isNew = i.at > (activitySeenPrev || '');
     const isTab = i.type === 'tab_add';
     const rd = i.type === 'reaction' ? reactionDef(i.kind) : null;
@@ -4956,6 +4975,18 @@ $('settleForm').addEventListener('submit', e => {
 
 /* ---------- SNAPS ---------- */
 const snapStates = {}, snapFull = {}, snapFullInflight = {};
+const SNAP_RETAIN_DAYS = 60; // keep in sync with LIMITS.snapRetainDays in Code.gs  
+let lockedTabIds = new Set();
+function syncSnapLocks() {
+  const nowLocked = new Set(getawayTabs.filter(t => (t.snapRoll || 0) > 0 && snapsLocked(t)).map(t => String(t.id)));
+  lockedTabIds.forEach(id => {
+    if (nowLocked.has(id)) return;
+    const st = snapState(id); st.loaded = false; st.locked = false; // just developed
+    if (activeTabId && String(activeTabId) === id && tabSubView === 'snaps') loadSnaps(id, false);
+  });
+  lockedTabIds = nowLocked;
+}
+const revealDue = () => getawayTabs.some(t => lockedTabIds.has(String(t.id)) && !snapsLocked(t));  
 let snapViewing = null, snapDeleteArmed = false;
 const snapState = (id) => snapStates[id] || (snapStates[id] = { snaps: [], roll: 0, used: 0, total: 0, hasMore: false, loaded: false, loading: false, error: '', prep: null });
 const newSnapId = () => 'snp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -4988,7 +5019,8 @@ function snapsViewHTML(t) {
   let html = `<div class="card">
     <div class="snap-head">
       <div><div class="snap-counter">${left} of ${roll} shots left</div>
-            <div class="muted" style="font-size:.82rem;">${locked ? 'Photos stay hidden until they are developed.' : 'Everyone gets their own roll. Photos appear here for the whole getaway.'}</div></div>
+            <div class="muted" style="font-size:.82rem;">${locked ? 'Photos stay hidden until they are developed.' : 'Everyone gets their own roll. Photos appear here for the whole getaway.'}</div>
+      <div class="muted" style="font-size:.78rem;">Photos are deleted ${SNAP_RETAIN_DAYS} days after the getaway is archived. Save the ones you love.</div></div>
       <button class="btn-primary btn-sm" data-action="snap-shoot"${canShoot ? '' : ' disabled'}>${left > 0 ? 'Take a photo' : 'Roll finished'}</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -5086,7 +5118,7 @@ function developingHTML(t, st) {
 const SNAP_MAX_TRIES = 10;
 const SNAP_ID_OK = /^snp_[a-z0-9]{7,24}$/;
 let snapOutbox = [], snapFlushing = false, snapRetryTimer = null, snapOutboxLoad = null, outboxWrite = Promise.resolve(true);
-const outboxCount = (tabId) => snapOutbox.filter(i => String(i.tabId) === String(tabId)).length;
+const outboxCount = (tabId) => snapOutbox.filter(i => !i.dead && String(i.tabId) === String(tabId)).length;
 
 function persistOutbox() { // serialised, so writes never overlap
   const run = () => PulseCache.saveOutbox(token, snapOutbox.slice());
@@ -5107,12 +5139,17 @@ async function readSnapOutbox() {
     if (!me) return;
     if (!i || have.has(i.snapId) || !SNAP_ID_OK.test(i.snapId) || !i.tabId || typeof i.photo !== 'string' || typeof i.thumb !== 'string') continue;
     const at = i.at || new Date().toISOString();
+    if (i.dead) { // rejected earlier: keep it so it can be saved to the phone
+      snapOutbox.push({ snapId: i.snapId, tabId: i.tabId, photo: i.photo, thumb: i.thumb, at, tries: 0, dead: true, reason: i.reason || '', saved: !!i.saved });
+      continue;
+    }
     snapOutbox.push({ snapId: i.snapId, tabId: i.tabId, photo: i.photo, thumb: i.thumb, at, tries: 0 });
     const st = snapState(i.tabId);
     if (!st.snaps.some(s => s.id === i.snapId)) st.snaps.unshift({ id: i.snapId, handle: me.handle, at, thumb: i.thumb, pending: true });
     snapFull[i.snapId] = await toDisplayUrl(i.photo);
     renderIfSnaps(i.tabId);
   }
+  updateRescueNudge();
   flushSnapOutbox();
 }
 
@@ -5152,18 +5189,19 @@ function onSnapDropped(item, err) {
   st.used = Math.max(0, st.used - 1); st.total = Math.max(0, st.total - 1);
   delete snapFull[item.snapId];
   renderIfSnaps(item.tabId);
-  setStatus('error', (err && err.message) || 'A photo could not be uploaded.');
+  updateRescueNudge();
+  setStatus('error', ((err && err.message) || 'A photo could not be uploaded.') + ' A copy is kept: open Home to save it to your phone.');
 }
 
 async function flushSnapOutbox(force) {
   if (snapFlushing || !token || !me) return;
   clearTimeout(snapRetryTimer);
-  if (force) snapOutbox.forEach(i => { i.tries = 0; });
+  if (force) snapOutbox.forEach(i => { if (!i.dead) i.tries = 0; });
   snapFlushing = true;
   let stalled = false;
   try {
     while (!stalled) {
-      const item = snapOutbox.find(i => (i.tries || 0) < SNAP_MAX_TRIES);
+      const item = snapOutbox.find(i => !i.dead && (i.tries || 0) < SNAP_MAX_TRIES);
       if (!item) break;
       setStatus('busy', 'Uploading photo…');
       try {
@@ -5178,8 +5216,8 @@ async function flushSnapOutbox(force) {
         if (err && err.code === 'AUTH') { signOut(err.message); return; }
         const transient = !err || !err.code || err.code === 'ERROR'; // offline, timeout or server hiccup
         if (transient) { item.tries = (item.tries || 0) + 1; stalled = true; }
-        else {
-          snapOutbox = snapOutbox.filter(i => i !== item);
+        else { // permanent: keep the photo so it can be saved to the phone
+          item.dead = true; item.reason = (err && err.message) || '';
           await persistOutbox();
           onSnapDropped(item, err);
         }
@@ -5187,10 +5225,10 @@ async function flushSnapOutbox(force) {
     }
   } finally { snapFlushing = false; }
 
-  const n = snapOutbox.length;
+  const live = snapOutbox.filter(i => !i.dead), n = live.length;
   if (!n) { if ($('syncWrap').dataset.state === 'busy') setStatus('ok', 'Saved ' + new Date().toLocaleTimeString()); }
-  else if (snapOutbox.some(i => (i.tries || 0) < SNAP_MAX_TRIES)) {
-    const worst = Math.max.apply(null, snapOutbox.map(i => i.tries || 0));
+  else if (live.some(i => (i.tries || 0) < SNAP_MAX_TRIES)) {
+    const worst = Math.max.apply(null, live.map(i => i.tries || 0));
     setStatus('busy', n + ' photo' + (n === 1 ? '' : 's') + ' waiting to upload…');
     snapRetryTimer = setTimeout(() => flushSnapOutbox(), Math.min(120000, 5000 * Math.pow(2, Math.max(0, worst - 1))));
   } else {
@@ -5202,6 +5240,49 @@ async function flushSnapOutbox(force) {
 
 window.addEventListener('online', () => flushSnapOutbox(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) flushSnapOutbox(); });
+
+function dataUrlToFile(dataUrl, name) { // synchronous on purpose, so iOS still counts it as a tap
+  const head = /^data:([^;]+);base64,/.exec(dataUrl);
+  const bin = atob(dataUrl.slice(head[0].length)), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], name, { type: head[1] });
+}
+
+function updateRescueNudge() {
+  const el = $('rescueNudge');
+  if (!el) return;
+  const dead = snapOutbox.filter(i => i.dead);
+  el.hidden = !dead.length;
+  if (!dead.length) return;
+  const saved = dead.every(i => i.saved), n = dead.length, s = n === 1 ? '' : 's';
+  $('rescueNudgeText').textContent = saved
+    ? 'Copies of ' + n + ' photo' + s + ' were sent to your phone. Dismiss this once you have checked your Photos app.'
+    : n + ' photo' + s + ' could not be uploaded (' + (dead[0].reason || 'the getaway is no longer available') + ').';
+  $('rescueBtn').textContent = saved ? 'Dismiss' : 'Save to phone';
+  $('rescueDiscardBtn').hidden = saved;
+}
+
+function rescueDeadPhotos() {
+  const dead = snapOutbox.filter(i => i.dead), files = [];
+  dead.forEach((i, n) => { try { files.push(dataUrlToFile(i.photo, 'pulse-photo-' + String(n + 1).padStart(2, '0') + '.jpg')); } catch (e) {} });
+  if (!files.length) { setStatus('error', 'Could not read the saved photos.'); return; }
+  const markSaved = () => { dead.forEach(i => { i.saved = true; }); persistOutbox(); updateRescueNudge(); };
+  if (navigator.canShare && navigator.canShare({ files })) navigator.share({ files }).then(markSaved).catch(() => {});
+  else { files.forEach((f, n) => setTimeout(() => downloadFile(f), n * 400)); markSaved(); }
+}
+
+function discardDeadPhotos() {
+  snapOutbox = snapOutbox.filter(i => !i.dead);
+  persistOutbox(); updateRescueNudge();
+}
+
+$('rescueBtn').addEventListener('click', () => {
+  const dead = snapOutbox.filter(i => i.dead);
+  if (dead.length && dead.every(i => i.saved)) discardDeadPhotos(); else rescueDeadPhotos();
+});
+$('rescueDiscardBtn').addEventListener('click', async () => {
+  if (await confirmDialog('Discard these photos?', 'They were never uploaded and will be deleted from this device.', 'Discard')) discardDeadPhotos();
+});  
 
 function fetchSnapFull(id) {
   if (snapFull[id]) return Promise.resolve(snapFull[id]);
@@ -5738,6 +5819,7 @@ async function deleteSettlement(stlId) {
 let lastRev = null, pingBroken = false;
 async function somethingChanged() {
   if (pingBroken) return true;
+  if (revealDue()) return true;
   try {
     const r = await api({ action: 'PING', token });
     if (r.status !== 'success') throw r;
@@ -5765,7 +5847,7 @@ async function backgroundRefresh() {
       if (incoming > 0 && !atTop) { showPill(newCount + incoming); updateTabbar(); }
       else rerender();
     } else if (res.activity) {
-      activity = res.activity; maybeMarkSeen(); updateTabbar();
+      activity = res.activity; syncSnapLocks(); maybeMarkSeen(); updateTabbar();
       if (isOn('activity')) renderActivity();
     }
   } catch (e) {}
